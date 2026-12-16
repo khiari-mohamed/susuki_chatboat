@@ -47,6 +47,52 @@ describe('buildSearchLogEntry', () => {
     expect(entry?.proposedReferences).toEqual([{ reference: 'R1', designation: 'PARE CHOC AV' }]);
   });
 
+  it('records the identified part for the initial clarification question', () => {
+    const entry = buildSearchLogEntry('traverse', vehicle, answer({
+      intent: 'CLARIFICATION_NEEDED',
+      metadata: {
+        productsFound: 12,
+        conversationLength: 1,
+        queryClarity: 0,
+      },
+    }));
+
+    expect(entry).toMatchObject({
+      customerMessage: 'traverse',
+      identifiedPart: 'traverse',
+      proposedReferences: [],
+    });
+  });
+
+  it('records the identified part, not the side word, on a clarification follow-up', () => {
+    const clarifiedProduct = {
+      ...shown,
+      reference: '58641M74L00',
+      designation: 'TRAVERSE TABLEAU DE BORD SUP D',
+      designation2: 'TRAVERSE TABLEAU DE BORD SUP D',
+    };
+    const entry = buildSearchLogEntry('Droite', vehicle, answer({
+      response: responses.buildProductResponse([clarifiedProduct], vehicle),
+      products: [clarifiedProduct],
+      metadata: {
+        productsFound: 1,
+        conversationLength: 3,
+        queryClarity: 10,
+        trace: {
+          identifiedPart: 'traverse',
+          modelCode: 'AVB415-TYPE2',
+          proposedReferences: [{ reference: '58641M74L00', designation: 'TRAVERSE TABLEAU DE BORD SUP D' }],
+        },
+      },
+    }));
+
+    expect(entry).toMatchObject({
+      customerMessage: 'Droite',
+      identifiedPart: 'traverse',
+      modelCode: 'AVB415-TYPE2',
+    });
+  });
+
   it('logs a withheld answer as a redirect with its reason', () => {
     const entry = buildSearchLogEntry('pare choc', vehicle, answer({
       intent: 'SECURISATION',

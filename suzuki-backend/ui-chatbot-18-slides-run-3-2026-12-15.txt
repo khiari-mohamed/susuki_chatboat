@@ -1,0 +1,746 @@
+SUZUKI CHATBOT — EXACT 18-CLIENT-SLIDE UI REPLAY
+Generated: 2026-12-15T20:47:44.618Z
+UI: http://localhost:3000
+API: http://localhost:32130
+Database: local application configuration; no staging/production target.
+Policies: {"UNKNOWN_WORD_RESOLVER_MODE":"off","SEARCH_PARTIAL_POLICY":"block","SEARCH_DROPPED_WORD_POLICY":"block"}
+Cold replay run: 3/3; backend restarted between runs.
+Replay rule: one fresh UI chat and exactly one client typed_phrase per slide.
+For clarification, the first displayed option is selected, except slide 15 selects the offered "Droite" to reproduce the client follow-up.
+Scope caveat: CELERIO VIN uses AVH310-TYPE1; earlier model-only replay used ARL415-TYPE1.
+Progress: 18/18 cases captured.
+
+========== SLIDE 1 ==========
+Typed phrase sent: filtre climatiseur
+Expected part: FILTRE HABITACLE
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: PARTS_SEARCH
+Evaluation: EXPECTED_PART_RETURNED
+Returned products: FILTRE HABITACLE
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: FILTRE A AIR 65.958 TND, Disponible
+Client diagnosis/class: WRONG PART (air filter instead of cabin filter) / A
+Message 1 sent: filtre climatiseur
+Raw API response text:
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• FILTRE HABITACLE — 70.869 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+Rendered UI bot message (exact visible text):
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• FILTRE HABITACLE — 70.869 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+
+FILTRE HABITACLE
+70.869 TND
+▼ Debug response
+09:45 PM
+
+
+========== SLIDE 2 ==========
+Typed phrase sent: cache antibrouillard
+Expected part: BEZEL COMP,FRONT FOG LAMP,L (71760M55T30-C48) - CACHE ANTIBROUILLARD G CHROME
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: PARTS_SEARCH
+Evaluation: EXPECTED_PART_RETURNED
+Returned products: CACHE ANTIBROUILLARD G CHROME
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Asked side, then CACHE RADIATEUR D 28.812 TND, Disponible
+Client diagnosis/class: WRONG PART (radiator cover; 'antibrouillard' ignored) / A
+Message 1 sent: cache antibrouillard
+Raw API response text:
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• CACHE ANTIBROUILLARD G CHROME — 194.570 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+Rendered UI bot message (exact visible text):
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• CACHE ANTIBROUILLARD G CHROME — 194.570 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+
+CACHE ANTIBROUILLARD G CHROME
+194.570 TND
+▼ Debug response
+09:46 PM
+
+
+========== SLIDE 3 ==========
+Typed phrase sent: radiateur
+Expected part: RADIATEUR
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: PARTS_SEARCH
+Evaluation: EXPECTED_PART_RETURNED
+Returned products: RADIATEUR
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Asked type: Chauffage / Core / Heater / Radiator
+Client diagnosis/class: OVER-ASKING, English catalog words as choices / C
+Message 1 sent: radiateur
+Raw API response text:
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• RADIATEUR — 1271.210 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+Rendered UI bot message (exact visible text):
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• RADIATEUR — 1271.210 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+
+RADIATEUR
+1271.210 TND
+▼ Debug response
+09:46 PM
+
+
+========== SLIDE 4 ==========
+Typed phrase sent: traverse
+Expected part: TRAVERSE
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201, 201, 201
+Intent: CLARIFICATION_NEEDED -> CLARIFICATION_NEEDED -> PARTS_SEARCH
+Evaluation: OTHER_PART_RETURNED
+Returned products: TRAVERSE TABLEAU DE BORD SUP G
+Clarification options: Tableau bord | Radiateur -> Gauche | Droite
+Follow-up choices sent: Tableau bord | Gauche
+Client's prior bot answer: Asked type: Member / Upper / Bord / Bumper / Cross
+Client diagnosis/class: OVER-ASKING, English catalog words as choices / C
+Message 1 sent: traverse
+Raw API response text:
+Merci pour votre demande.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le type :
+• Tableau bord
+• Radiateur
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+Rendered UI bot message (exact visible text):
+Merci pour votre demande.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le type :
+• Tableau bord
+• Radiateur
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+
+Tableau bord
+Radiateur
+▼ Debug response
+09:46 PM
+Message 2 sent: Tableau bord
+Raw API response text:
+Merci pour votre demande.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le côté :
+• Gauche
+• Droite
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+Rendered UI bot message (exact visible text):
+Merci pour votre demande.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le côté :
+• Gauche
+• Droite
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+
+Gauche
+Droite
+▼ Debug response
+09:46 PM
+Message 3 sent: Gauche
+Raw API response text:
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• TRAVERSE TABLEAU DE BORD SUP G — 206.209 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+Rendered UI bot message (exact visible text):
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• TRAVERSE TABLEAU DE BORD SUP G — 206.209 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+
+TRAVERSE TABLEAU DE BORD SUP G
+206.209 TND
+▼ Debug response
+09:46 PM
+
+
+========== SLIDE 5 ==========
+Typed phrase sent: porte de coffre
+Expected part: MALLE AR
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: PARTS_SEARCH
+Evaluation: EXPECTED_PART_RETURNED
+Returned products: MALLE
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Asked position Avant/Arriere (concernant 'coffre'); answer after 'Arriere' not captured
+Client diagnosis/class: Head noun reduced to 'coffre'; result unknown / E
+Message 1 sent: porte de coffre
+Raw API response text:
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• MALLE — 1252.068 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+Rendered UI bot message (exact visible text):
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• MALLE — 1252.068 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+
+MALLE
+1252.068 TND
+▼ Debug response
+09:46 PM
+
+
+========== SLIDE 6 ==========
+Typed phrase sent: antibrouillard
+Expected part: ANTIBROUILLARD (fog lamp)
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201, 201
+Intent: CLARIFICATION_NEEDED -> PARTS_SEARCH
+Evaluation: OTHER_PART_RETURNED
+Returned products: CACHE ANTIBROUILLARD G CHROME
+Clarification options: Cache chrome | Ampoule
+Follow-up choices sent: Cache chrome
+Client's prior bot answer: Asked side for 'feu', then FEU AR G, Indisponible
+Client diagnosis/class: Probably WRONG PART (rear lamp instead of front fog lamp) / A
+Message 1 sent: antibrouillard
+Raw API response text:
+Merci pour votre demande concernant antibrouillard.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le type :
+• Cache chrome
+• Ampoule
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+Rendered UI bot message (exact visible text):
+Merci pour votre demande concernant antibrouillard.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le type :
+• Cache chrome
+• Ampoule
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+
+Cache chrome
+Ampoule
+▼ Debug response
+09:46 PM
+Message 2 sent: Cache chrome
+Raw API response text:
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• CACHE ANTIBROUILLARD G CHROME — 194.570 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+Rendered UI bot message (exact visible text):
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• CACHE ANTIBROUILLARD G CHROME — 194.570 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+
+CACHE ANTIBROUILLARD G CHROME
+194.570 TND
+▼ Debug response
+09:46 PM
+
+
+========== SLIDE 7 ==========
+Typed phrase sent: galet tendeur
+Expected part: POULIE TENDEUR
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: SECURISATION
+Evaluation: EXPECTED_SAFE_REDIRECT
+Returned products: (none)
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: TENDEUR CHAINE DE DISTRIBUTION, Indisponible
+Client diagnosis/class: WRONG PART (timing chain tensioner) / A
+Message 1 sent: galet tendeur
+Raw API response text:
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+Rendered UI bot message (exact visible text):
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+
+▼ Debug response
+09:46 PM
+
+
+========== SLIDE 8 ==========
+Typed phrase sent: hayon
+Expected part: MALLE AR
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: PARTS_SEARCH
+Evaluation: EXPECTED_PART_RETURNED
+Returned products: MALLE
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Cannot confirm, redirected (twice)
+Client diagnosis/class: SYNONYM GAP (hayon = malle/coffre) / B
+Message 1 sent: hayon
+Raw API response text:
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• MALLE — 1252.068 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+Rendered UI bot message (exact visible text):
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• MALLE — 1252.068 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+
+MALLE
+1252.068 TND
+▼ Debug response
+09:46 PM
+
+
+========== SLIDE 9 ==========
+Typed phrase sent: COTE DE CAISSE DR
+Expected part: BAS DE CAISSE D
+Vehicle field: CELERIO; verified: CELERIO; type: AVH310-TYPE1
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: PARTS_SEARCH
+Evaluation: EXPECTED_PART_RETURNED
+Returned products: BAS DE CAISSE D
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Asked side again ('DR' not read as droite), then cannot confirm
+Client diagnosis/class: Abbreviation + head noun reduced to 'caisse' / D
+Message 1 sent: COTE DE CAISSE DR
+Raw API response text:
+Pièces trouvées pour votre SUZUKI CELERIO :
+
+• BAS DE CAISSE D — Indisponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.
+Rendered UI bot message (exact visible text):
+Pièces trouvées pour votre SUZUKI CELERIO :
+
+• BAS DE CAISSE D — Indisponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.
+
+BAS DE CAISSE D
+▼ Debug response
+09:46 PM
+
+
+========== SLIDE 10 ==========
+Typed phrase sent: barre stabilisatrice
+Expected part: BARRE STABILISATRICE
+Vehicle field: CIAZ?; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: SECURISATION
+Evaluation: REDIRECT_CHECK_CATALOG_PRESENCE
+Returned products: (none)
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Asked side Gauche/Droite; answer after 'Droite' not captured (slide marked !!)
+Client diagnosis/class: Likely needless side question; result unknown / C
+Message 1 sent: barre stabilisatrice
+Raw API response text:
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+Rendered UI bot message (exact visible text):
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+
+▼ Debug response
+09:46 PM
+
+
+========== SLIDE 11 ==========
+Typed phrase sent: ciel de toit
+Expected part: REVETEMENT DE TOIT
+Vehicle field: CELERIO; verified: CELERIO; type: AVH310-TYPE1
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: SECURISATION
+Evaluation: EXPECTED_SAFE_REDIRECT
+Returned products: (none)
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: TOIT 1160.565 TND, Disponible
+Client diagnosis/class: WRONG PART (roof panel instead of headliner) / A
+Message 1 sent: ciel de toit
+Raw API response text:
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+Rendered UI bot message (exact visible text):
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+
+▼ Debug response
+09:47 PM
+
+
+========== SLIDE 12 ==========
+Typed phrase sent: PLAGE INF
+Expected part: TRAVERSE RADIATEUR
+Vehicle field: CELERIO; verified: CELERIO; type: AVH310-TYPE1
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: NO_RESULTS
+Evaluation: WAITING_FOR_CARPRO_DEFINITION
+Returned products: (none)
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Je n'ai pas trouve plage en position inferieur; only 'avant' exists
+Client diagnosis/class: SYNONYM GAP + position blocks the match / B/D
+Message 1 sent: PLAGE INF
+Raw API response text:
+Je n'ai pas trouvé « plage » en position inférieur pour votre SUZUKI CELERIO.
+
+Positions existantes pour cette pièce : avant.
+
+💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.
+Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+Rendered UI bot message (exact visible text):
+Je n'ai pas trouvé « plage » en position inférieur pour votre SUZUKI CELERIO.
+
+Positions existantes pour cette pièce : avant.
+
+💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.
+Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+
+▼ Debug response
+09:47 PM
+
+
+========== SLIDE 13 ==========
+Typed phrase sent: TETON RADIATEUR SUP + INF
+Expected part: SUPPORT RADIATEUR INF
+Vehicle field: CELERIO; verified: CELERIO; type: AVH310-TYPE1
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: NO_RESULTS
+Evaluation: WAITING_FOR_CARPRO_DEFINITION
+Returned products: (none)
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: 'radiateur en position superieur inferieur' not found
+Client diagnosis/class: Compound position + 'teton' not understood / D
+Message 1 sent: TETON RADIATEUR SUP + INF
+Raw API response text:
+Je n'ai pas trouvé « support radiateur » en position supérieur inférieur pour votre SUZUKI CELERIO.
+
+💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.
+Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+Rendered UI bot message (exact visible text):
+Je n'ai pas trouvé « support radiateur » en position supérieur inférieur pour votre SUZUKI CELERIO.
+
+💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.
+Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+
+▼ Debug response
+09:47 PM
+
+
+========== SLIDE 14 ==========
+Typed phrase sent: CACHE PLAGE
+Expected part: GUIDAGE D'AIR
+Vehicle field: CELERIO; verified: CELERIO; type: AVH310-TYPE1
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: SECURISATION
+Evaluation: EXPECTED_SAFE_REDIRECT
+Returned products: (none)
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Asked side, then CACHE RADIATEUR G 42.207 TND, Disponible
+Client diagnosis/class: WRONG PART / A
+Message 1 sent: CACHE PLAGE
+Raw API response text:
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+Rendered UI bot message (exact visible text):
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+
+▼ Debug response
+09:47 PM
+
+
+========== SLIDE 15 ==========
+Typed phrase sent: Clignoteur
+Expected part: CLIGNOTANT
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201, 201
+Intent: CLARIFICATION_NEEDED -> PARTS_SEARCH
+Evaluation: OTHER_PART_RETURNED
+Returned products: CLIGNOTANT RETRO DROIT
+Clarification options: Gauche | Droite
+Follow-up choices sent: Droite
+Client's prior bot answer: Cannot confirm, redirected
+Client diagnosis/class: TYPO not corrected (clignoteur -> clignotant) / B
+Message 1 sent: Clignoteur
+Raw API response text:
+Merci pour votre demande concernant clignotant.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le côté :
+• Gauche
+• Droite
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+Rendered UI bot message (exact visible text):
+Merci pour votre demande concernant clignotant.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le côté :
+• Gauche
+• Droite
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+
+Gauche
+Droite
+▼ Debug response
+09:47 PM
+Message 2 sent: Droite
+Raw API response text:
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• CLIGNOTANT RETRO DROIT — 185.491 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+Rendered UI bot message (exact visible text):
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• CLIGNOTANT RETRO DROIT — 185.491 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+
+CLIGNOTANT RETRO DROIT
+185.491 TND
+▼ Debug response
+09:47 PM
+
+
+========== SLIDE 16 ==========
+Typed phrase sent: Swiglas / Moutour
+Expected part: ESSUIE GLACE / MOTEUR
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: SECURISATION
+Evaluation: REDIRECT
+Returned products: (none)
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Both: cannot confirm, redirected
+Client diagnosis/class: DIALECT gap (Tunisian spelling) / B
+Message 1 sent: Swiglas / Moutour
+Raw API response text:
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+Rendered UI bot message (exact visible text):
+Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.
+
+💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519
+
+▼ Debug response
+09:47 PM
+
+
+========== SLIDE 17 ==========
+Typed phrase sent: lembrayage
+Expected part: DISQUE ou PLATEAU EMBRAYAGE (client note: should ask which)
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201, 201, 201
+Intent: CLARIFICATION_NEEDED -> CLARIFICATION_NEEDED -> PARTS_SEARCH
+Evaluation: OTHER_PART_RETURNED
+Returned products: DURITE HUILE EMBRAYAGES
+Clarification options: Durite | Huile | Récepteur | Capteur | Dembrayage -> Huile | Support huile
+Follow-up choices sent: Durite | Huile
+Client's prior bot answer: Asked side Gauche/Droite
+Client diagnosis/class: Wrong clarification (should ask disque or plateau) / C
+Message 1 sent: lembrayage
+Raw API response text:
+Merci pour votre demande concernant embrayage.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le type :
+• Durite
+• Huile
+• Récepteur
+• Capteur
+• Dembrayage
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+Rendered UI bot message (exact visible text):
+Merci pour votre demande concernant embrayage.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le type :
+• Durite
+• Huile
+• Récepteur
+• Capteur
+• Dembrayage
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+
+Durite
+Huile
+Récepteur
+Capteur
+Dembrayage
+▼ Debug response
+09:47 PM
+Message 2 sent: Durite
+Raw API response text:
+Merci pour votre demande concernant embrayage.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le type :
+• Huile
+• Support huile
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+Rendered UI bot message (exact visible text):
+Merci pour votre demande concernant embrayage.
+
+Afin d'identifier précisément la pièce compatible, merci de préciser le type :
+• Huile
+• Support huile
+
+Dès confirmation, je pourrai vous communiquer la référence et le prix.
+
+Huile
+Support huile
+▼ Debug response
+09:47 PM
+Message 3 sent: Huile
+Raw API response text:
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• DURITE HUILE EMBRAYAGES — 198.196 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+Rendered UI bot message (exact visible text):
+Pièces disponibles pour votre SUZUKI CIAZ :
+
+• DURITE HUILE EMBRAYAGES — 198.196 TND
+
+Statut: Disponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.
+
+DURITE HUILE EMBRAYAGES
+198.196 TND
+▼ Debug response
+09:47 PM
+
+
+========== SLIDE 18 ==========
+Typed phrase sent: barbriz
+Expected part: PARE BRISE
+Vehicle field: CIAZ; verified: CIAZ; type: AVB415-TYPE2
+VIN verification HTTP: 201
+Chat HTTP statuses: 201
+Intent: PARTS_SEARCH
+Evaluation: EXPECTED_PART_RETURNED
+Returned products: PARE BRISE
+Clarification options: (none)
+Follow-up choices sent: (none)
+Client's prior bot answer: Asked side, Gauche, then no matching part found
+Client diagnosis/class: PHONETIC spelling gap + needless side question / B/C
+Message 1 sent: barbriz
+Raw API response text:
+Pièces trouvées pour votre SUZUKI CIAZ :
+
+• PARE BRISE — Indisponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.
+Rendered UI bot message (exact visible text):
+Pièces trouvées pour votre SUZUKI CIAZ :
+
+• PARE BRISE — Indisponible
+
+💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.
+
+PARE BRISE
+▼ Debug response
+09:47 PM
+

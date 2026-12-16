@@ -65,6 +65,12 @@ temp/
 
 # Misc
 npm-debug.log
+backup/
+**/backup/
+*-backup-*/
+chat-ia-evaluation-*.txt
+suzuki-search-investigation-*.txt
+suzuki-backend/scripts/test-ai-keys.js
 
 # Keep project folders (frontend/backend) tracked. Do NOT ignore these:
 # suzuki-backend/

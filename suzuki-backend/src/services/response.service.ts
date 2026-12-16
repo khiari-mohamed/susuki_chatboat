@@ -8,7 +8,7 @@
 import { Injectable } from '@nestjs/common';
 import { COMPTOIR_PR_PHONES, COMPTOIR_REDIRECT_MESSAGE, hasKnownStock } from '../constants/business-rules.constants';
 import { publicPrice, stockIsAvailable } from '../chat/catalog-verifier';
-import { formatCodeLabel, formatPositionLabel } from '../chat/part-constraints';
+import { dedupeAdjacentWords, formatCodeLabel, formatPositionLabel } from '../chat/part-constraints';
 import type { ConstraintOutcome } from '../chat/part-constraints';
 
 // Re-exported so existing imports keep working; the values live in one place.
@@ -163,10 +163,11 @@ export class ResponseService {
    * positions are listed only when the part's identity was verified.
    */
   buildNoExactMatchResponse(constraint: ConstraintOutcome, vehicle: any): string {
-    const part = constraint.requestedPart ?? 'cette pièce';
+    const part = dedupeAdjacentWords(constraint.requestedPart ?? 'cette pièce');
     const wanted = formatPositionLabel(constraint.requestedPositions);
     const existing =
-      constraint.identityMode === 'strict-head' && constraint.availablePositions.length > 0
+      ['strict-head', 'word-containment'].includes(constraint.identityMode) &&
+      constraint.availablePositions.length > 0
         ? `Positions existantes pour cette pièce : ${constraint.availablePositions.map((code) => formatCodeLabel(code)).join(', ')}.\n\n`
         : '';
     return (

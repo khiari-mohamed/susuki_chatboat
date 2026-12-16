@@ -180,6 +180,7 @@ const STATIC_TYPO_FALLBACK: Readonly<Record<string, string>> = {
   souffelt: 'soufflet', souflet: 'soufflet',
   enjolivuer: 'enjoliveur', enjolivueur: 'enjoliveur',
   essuiglace: 'essuie glace', leveglace: 'leve glace', monteglace: 'monte glace', laveglace: 'lave glace',
+  moutour: 'moteur',
   swtche: 'switche', douile: 'douille',
 };
 
@@ -340,12 +341,17 @@ export class AIQueryNormalizerService {
         this.shortlistCandidates(text, index, context, allowedConcepts),
         compatibleParts,
       );
+      const correctedText = this.applyDatabaseTypoCorrections(text);
+      const correctedNormalized = this.applyDatabaseTypoCorrections(aiResult.normalized);
+      const correctedCatalogPart = aiResult.catalogPart
+        ? this.applyDatabaseTypoCorrections(aiResult.catalogPart)
+        : null;
       const requiresCatalogPart =
         ['SEARCH', 'PRICE_INQUIRY', 'STOCK_CHECK'].includes(aiResult.intent) || isCarPart || isContextualFollowUp;
       const grounded = await this.validateCatalogPart(
-        text,
-        aiResult.normalized,
-        aiResult.catalogPart,
+        correctedText,
+        correctedNormalized,
+        correctedCatalogPart,
         index,
         context,
         allowedConcepts,
@@ -353,25 +359,25 @@ export class AIQueryNormalizerService {
 
       // A price/stock follow-up with no part of its own ("et c'est combien ?") has nothing to ground:
       // the part comes from the conversation context, so this is not an AI failure.
-      const followUpWithoutPart = isContextualFollowUp && !isCarPart && !aiResult.catalogPart;
+      const followUpWithoutPart = isContextualFollowUp && !isCarPart && !correctedCatalogPart;
       if (requiresCatalogPart && !grounded && !followUpWithoutPart) {
-        return reject('aiRejectedUngrounded', `AI interpretation not grounded in catalog vocabulary: "${aiResult.catalogPart ?? ''}"`);
+        return reject('aiRejectedUngrounded', `AI interpretation not grounded in catalog vocabulary: "${correctedCatalogPart ?? ''}"`);
       }
 
       if (!isContextualFollowUp) {
-        const added = this.findAddedWord(text, aiResult.normalized, vehicleTokens);
+        const added = this.findAddedWord(correctedText, correctedNormalized, vehicleTokens);
         if (added) return reject('aiRejectedWordChanged', `AI added a word the customer never wrote: "${added}"`);
       }
 
-      const drift = this.findLexicalDrift(text, aiResult.normalized, isContextualFollowUp || !!grounded);
+      const drift = this.findLexicalDrift(correctedText, correctedNormalized, isContextualFollowUp || !!grounded);
       if (drift) return reject(drift.counter, drift.reason);
 
       // The model may fix words, but it may NOT add, drop or change a position.
       const guarded = isContextualFollowUp
-        ? aiResult.normalized.trim()
-        : this.enforcePositionFidelity(text, aiResult.normalized);
+        ? correctedNormalized.trim()
+        : this.enforcePositionFidelity(correctedText, correctedNormalized);
       const normalized = this.canonicalizePositionWording(
-        this.restoreCatalogSpelling(text, guarded, candidateEvidence),
+        this.restoreCatalogSpelling(correctedText, guarded, candidateEvidence),
       );
       this.stats.aiAccepted++;
       this.recordAiOutcome(true);
@@ -630,6 +636,20 @@ export class AIQueryNormalizerService {
         (candidate) => !allowedConcepts || allowedConcepts.has(normalizeTerm(candidate.canonical)),
       );
     if (!entry || (allowedConcepts && !allowedConcepts.has(normalizeTerm(entry.canonical)))) return null;
+
+    const customerText = normalizeTerm(`${source} ${this.applyTunisianNormalization(source)}`);
+    const customerWords = customerText.split(' ').filter(Boolean);
+    const hasWiperCompound = customerWords.some(
+      (word, tokenIndex) => word === 'essuie' && customerWords[tokenIndex + 1] === 'glace',
+    );
+    // "Glace" alone can mean a window, but not inside the compound "essuie-glace".
+    if (
+      normalizeTerm(entry.canonical) === 'vitre' &&
+      hasWiperCompound &&
+      !customerWords.includes('vitre')
+    ) {
+      return null;
+    }
 
     // The customer's own words (plus their dialect translation) must contain the
     // concept, and so must the AI's rewrite: the model may not invent a part.
@@ -926,6 +946,14 @@ export class AIQueryNormalizerService {
     for (const [typo, fix] of Object.entries(STATIC_TYPO_FALLBACK)) add(typo, fix);
     for (const [typo, fix] of Object.entries(this.synonymsService.getTypoMap())) add(typo, fix); // DB wins
     return corrections;
+  }
+
+  private applyDatabaseTypoCorrections(text: string): string {
+    const corrections = this.synonymsService.getTypoMap();
+    return text.replace(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu, (word) => {
+      const lower = word.toLowerCase();
+      return corrections[lower] ?? corrections[normalizeForMatch(lower)] ?? word;
+    });
   }
 
   /** Used only when the AI is unavailable. Whole-word corrections, then a conservative fuzzy pass. */

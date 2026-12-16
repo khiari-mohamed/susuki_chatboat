@@ -168,10 +168,10 @@ export class StrictValidatorService {
 
   private isSubordinatePart(designationTokens: string[], mainType: string): boolean {
     if (!StrictValidatorService.MAIN_CONSUMABLE_TYPES.includes(mainType)) return false;
-    // The designation must contain the main type word (otherwise it wouldn't have
-    // passed hasPartType). Check if the FIRST substantive token is a subordinate prefix.
-    const firstToken = designationTokens[0];
-    return StrictValidatorService.SUBORDINATE_PREFIXES.includes(firstToken);
+    if (!designationTokens.includes(mainType)) return false;
+    return designationTokens.some((token) =>
+      StrictValidatorService.SUBORDINATE_PREFIXES.includes(token),
+    );
   }
 
   private canonicalizeQueryToken(token: string): string {

@@ -42,6 +42,8 @@ export interface AdaptiveDecisionInput {
   requireVehicleScope?: boolean;
   vehicle?: Record<string, any> | null;
   selectedProduct?: { reference?: string | null } | null;
+  /** True only when the selected VIN-scoped row has the explicitly requested French head noun. */
+  catalogHeadConfirmed?: boolean;
   interpretation?: AdaptiveInterpretation | null;
   /** True when the DB resolved at least one compatible type code for the vehicle. */
   vehicleModelResolved: boolean;
@@ -195,6 +197,10 @@ export class AdaptiveDecisionEngine {
     const effective: AiFlag[] = [];
     const ignored: AiFlag[] = [];
     const shownReference = input.selectedProduct?.reference?.trim().toUpperCase();
+    const identityNeedsJudgeReview = [
+      'inactive-no-standalone-form',
+      'word-containment',
+    ].includes(input.constraintOutcome?.identityMode ?? '') && !input.catalogHeadConfirmed;
 
     for (const flag of input.aiFlags ?? []) {
       const checkName = this.flagChecks[flag.type];
@@ -206,8 +212,10 @@ export class AdaptiveDecisionEngine {
 
       const status = input.deterministicChecks[checkName];
       const isSemantic = this.semanticChecks.includes(checkName);
-      // A flag matters only where the database could not settle the question.
-      const open = status === 'unverifiable' || (status === 'not-applicable' && isSemantic);
+      // Word containment is weaker than a standalone head match; an identity
+      // warning must remain effective even when the fallback found the words.
+      const open = status === 'unverifiable' || (status === 'not-applicable' && isSemantic) ||
+        (flag.type === 'PART_IDENTITY' && identityNeedsJudgeReview);
       (open ? effective : ignored).push(flag);
     }
     return { effective, ignored };

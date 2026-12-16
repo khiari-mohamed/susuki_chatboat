@@ -34,6 +34,7 @@ function createNormalizer(
     getInterpretationCandidates: () => ({
       retroviseur: ['retroviseur', 'miroir'],
       filtre: ['filtre', 'filter'],
+      moteur: ['moteur'],
       'pare brise': ['pare brise', 'pare-brise', 'windshield'],
       'pare choc': ['pare choc', 'pare-choc', 'bumper'],
       joint: ['joint', 'seal'],
@@ -83,6 +84,66 @@ describe('AIQueryNormalizerService conversation context', () => {
     await expect(service.repairTypos('SWTCHE MALLE AR; DOUILE DE FEU DE RECUL; glass')).resolves.toBe(
       'switche MALLE AR; douille DE FEU DE RECUL; glass',
     );
+  });
+
+  it('repairs the Tunisian spelling Moutour without requiring a database typo row', async () => {
+    const { service } = createNormalizer(() => false);
+
+    await expect(service.repairTypos('Moutour')).resolves.toBe('moteur');
+  });
+
+  it('does not ground the "glace" in essuie-glace as a separate vitre request', async () => {
+    const { service } = createNormalizer(
+      (text) => /essuie|glace|moteur/.test(text),
+      true,
+      {
+        normalized: 'essuie glace',
+        intent: 'SEARCH',
+        catalogPart: 'vitre',
+        positions: { axes: [], sides: [], levels: [] },
+        qualifiers: [],
+        isGreeting: false,
+        isThanks: false,
+        confidence: 0.9,
+        uncertainty: 0.1,
+      },
+    );
+    (service as any).synonymsService.getInterpretationCandidates = () => ({
+      'essuie glace': ['essuie glace', 'essuie-glace'],
+      'moteur essuie glace': ['moteur essuie glace', 'moteur essuie-glace', 'wiper motor'],
+      vitre: ['vitre', 'glace', 'glass', 'window'],
+    });
+
+    await expect(service.normalizeQuery('moteur essuie-glace')).resolves.toMatchObject({
+      normalized: 'moteur essuie-glace',
+      catalogPart: 'moteur essuie glace',
+      source: 'deterministic',
+    });
+  });
+
+  it('applies database typo corrections to accepted AI output', async () => {
+    const { service } = createNormalizer(
+      () => false,
+      true,
+      {
+        normalized: 'Moutour',
+        intent: 'SEARCH',
+        catalogPart: 'moutour',
+        positions: { axes: [], sides: [], levels: [] },
+        qualifiers: [],
+        isGreeting: false,
+        isThanks: false,
+        confidence: 0.85,
+        uncertainty: 0.15,
+      },
+    );
+    (service as any).synonymsService.getTypoMap = () => ({ moutour: 'moteur' });
+
+    await expect(service.normalizeQuery('Moutour')).resolves.toMatchObject({
+      normalized: 'moteur',
+      catalogPart: 'moteur',
+      source: 'ai',
+    });
   });
 
   it('preserves an exact catalog word even when it is listed as a typo', async () => {

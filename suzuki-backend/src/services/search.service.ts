@@ -4,6 +4,7 @@ import type { VehicleSearchScope } from '../chat/advanced-search.service';
 import { SearchValidatorService } from './search-validator.service';
 import { isQuantityAvailable } from '../constants/business-rules.constants';
 import type { ConstraintOutcome } from '../chat/part-constraints';
+import type { UnknownWordProposal } from '../chat/unknown-word-resolver';
 
 const QUERY_LOG_LIMIT = 120;
 
@@ -35,14 +36,22 @@ export class SearchService {
     constraint: ConstraintOutcome | null;
     scope: VehicleSearchScope | null;
     truncated: boolean;
+    unknownWordProposals?: UnknownWordProposal[];
   }> {
-    const { results, constraint, scope, truncated } = await this.advancedSearch.searchPartsDetailed(query, vehicle);
+    const { results, constraint, scope, truncated, unknownWordProposals } =
+      await this.advancedSearch.searchPartsDetailed(query, vehicle);
     this.logger.debug(
       `"${query.slice(0, QUERY_LOG_LIMIT)}" → ${results.length} candidate(s)${truncated ? ' (truncated)' : ''}`,
     );
 
     if (options.validate !== false) this.validateInBackground(query, results, vehicle);
-    return { products: this.annotateAvailability(results), constraint, scope, truncated };
+    return {
+      products: this.annotateAvailability(results),
+      constraint,
+      scope,
+      truncated,
+      unknownWordProposals,
+    };
   }
 
   /** One extractor for detection and extraction, shared with the search engine. */

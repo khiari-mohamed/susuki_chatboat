@@ -187,6 +187,31 @@ describe('AdaptiveDecisionEngine', () => {
       expect(decision.aiFlags.effective).toHaveLength(0);
     });
 
+    it.each(['inactive-no-standalone-form', 'word-containment'] as const)(
+      'keeps PART_IDENTITY flags effective when identity mode is %s',
+      (identityMode) => {
+        const decision = engine.evaluate(makeInput({
+          constraintOutcome: {
+            applied: true,
+            requestedPart: 'embrayage',
+            requestedPositions: { axes: [], sides: [], levels: [] },
+            identityMode,
+            candidatesBefore: 1,
+            rejectedByIdentity: 0,
+            rejectedByPosition: 0,
+            kept: 1,
+            availablePositions: [],
+            noExactMatch: false,
+          },
+          aiFlags: [{ type: 'PART_IDENTITY', reference: 'REF-1', detail: 'wrong family' }],
+        }));
+
+        expect(decision.allowed).toBe(false);
+        expect(decision.aiFlags.effective).toHaveLength(1);
+        expect(decision.aiFlags.ignored).toHaveLength(0);
+      },
+    );
+
     it('keeps a semantic flag effective when the database has nothing to check against', () => {
       const decision = engine.evaluate(
         withChecks({ identity: 'not-applicable' }, { aiFlags: [{ type: 'PART_IDENTITY', detail: 'wrong family' }] }),

@@ -12,8 +12,10 @@ import type { VehicleSearchScope } from '../chat/advanced-search.service';
 import { VehicleModelsService } from '../constants/vehicle-models.service';
 import { SynonymsService } from '../synonyms/synonyms.service';
 import {
+  dedupeAdjacentWords,
   extractRequestedPositions,
   getCatalogPositions,
+  getCoreTokens,
   hasAnyPosition,
   isColorToken,
   isFillerToken,
@@ -237,6 +239,14 @@ export class ChatOrchestratorService implements OnModuleDestroy {
     };
   }
 
+  /** Build verifier aliases from the head words of a catalog-selected type. */
+  private headPhrasesOf(product: any): string[] {
+    const core = getCoreTokens(product) ?? [];
+    const heads: string[] = [];
+    for (let k = 1; k <= Math.min(3, core.length); k++) heads.push(core.slice(0, k).join(' '));
+    return heads;
+  }
+
   // ─────────────────────────────────────────────────────────────────
   private isFilterOperation(message: string): boolean {
     const lower = message.toLowerCase();
@@ -347,6 +357,11 @@ export class ChatOrchestratorService implements OnModuleDestroy {
     const scope = { scoped: exactReferenceExempt ? false : vehicleScoped, compatibleTypeCodes };
     const constrainedPart = options.constraint?.requestedPart?.trim() ?? '';
     const constrainedPartHead = constrainedPart.split(/\s+/)[0] || null;
+    const synonymLookup = this.synonymsService?.getNormalizedLookup?.() ?? {};
+    const synonymAliases = [options.message, constrainedPart, constrainedPartHead]
+      .filter((phrase): phrase is string => !!phrase)
+      .map((phrase) => synonymLookup[normalizeForMatch(phrase)])
+      .filter((alias): alias is string => typeof alias === 'string' && alias.length > 0);
     const vehicleWords = new Set(
       [
         vehicle?.marque,
@@ -362,6 +377,7 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       catalogPart: interpretation.catalogPart || constrainedPartHead,
       catalogAliases: [...new Set([
         ...(interpretation.catalogAliases ?? []),
+        ...synonymAliases,
         ...(constrainedPart ? [constrainedPart] : []),
         ...(constrainedPartHead ? [constrainedPartHead] : []),
       ])],
@@ -425,6 +441,14 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       }
     }
     const decisionEngine = this.adaptiveDecisionEngine ??= new AdaptiveDecisionEngine();
+    const hasConfirmedRequestedFrenchHead = (product: any, verification: ProductVerification): boolean => {
+      const head = getCoreTokens(product)?.[0];
+      if (candidates.length !== 1 || verification.identity !== 'confirmed' || !head) return false;
+      return [interpretation.catalogPart, options.constraint?.requestedPart]
+        .filter((phrase): phrase is string => typeof phrase === 'string' && phrase.length > 0)
+        .flatMap((phrase) => tokenizeName(phrase))
+        .includes(head);
+    };
     const candidateDecision = (product: any, verification: ProductVerification) => decisionEngine.evaluate({
       requireUnderstanding: options.requireUnderstanding ?? true,
       allowLowUnderstandingToJudge: false,
@@ -432,6 +456,7 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       query: message,
       vehicle,
       selectedProduct: product,
+      catalogHeadConfirmed: hasConfirmedRequestedFrenchHead(product, verification),
       interpretation,
       vehicleModelResolved,
       deterministicChecks: {
@@ -503,6 +528,7 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       query: message,
       vehicle,
       selectedProduct: primary,
+      catalogHeadConfirmed: hasConfirmedRequestedFrenchHead(primary, primaryVerification),
       interpretation,
       vehicleModelResolved,
       deterministicChecks: {
@@ -597,6 +623,22 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       return this.synonymsService.isKnownAutomotiveTerm(translated) ||
         this.synonymsService.isKnownAutomotiveTerm(canonical);
     });
+  }
+
+  /** Translate known dialect terms without changing French catalog or vehicle words. */
+  private async translateKnownDialect(text: string): Promise<string> {
+    const map = this.synonymsService.getTunisianMap?.() ?? {};
+    const lookup = this.synonymsService.getNormalizedLookup?.() ?? {};
+    const vehicleWords = this.vehicleModels.getNameTokens();
+    const translated = await Promise.all(text.split(/\s+/).map(async (token) => {
+      const key = normalizeForMatch(token);
+      const french = map[token.toLowerCase()] ?? map[key];
+      if (!french || key.length < 4) return token;
+      if (vehicleWords.has(key) || lookup[key] !== undefined) return token;
+      if (await this.synonymsService.hasCatalogWord?.(key)) return token;
+      return french;
+    }));
+    return dedupeAdjacentWords(translated.join(' '));
   }
 
   /** Whether the request carries a vehicle at all, and whether a VIN is among its identifiers. */
@@ -700,7 +742,8 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
   ): Promise<ProcessMessageResponse> {
     const startTime = Date.now();
     // Repair typos first: the preflight search, follow-up detection and AI all see the corrected words.
-    const message = await this.aiNormalizer.repairTypos(rawMessage, vehicle);
+    const repaired = await this.aiNormalizer.repairTypos(rawMessage, vehicle);
+    const message = await this.translateKnownDialect(repaired);
 
     // Resolve context and vehicle-compatible candidates before interpretation.
     const session = await this.sessionService.getOrCreate(sessionId, vehicle);
@@ -711,6 +754,41 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
     const pendingClarification = this.clarificationService.getPending(session.id);
     const isRawClarificationAnswer = !!pendingClarification &&
       this.clarificationService.isAnswer(message, pendingClarification);
+    const messageTokens = tokenizeName(message);
+    const isPositionOnlyReply = messageTokens.length > 0 && messageTokens.every(isPositionToken);
+    const replyPositions = extractRequestedPositions(message);
+    if (
+      (pendingClarification?.dimension === 'type' ||
+        (pendingClarification?.dimension === 'side' && replyPositions.sides.length === 0)) &&
+      !pendingClarification.confirmationCanonical &&
+      isPositionOnlyReply
+    ) {
+      const response = this.clarificationService.buildQuestion(
+        this.extractPartName(pendingClarification.originalQuery),
+        pendingClarification.variants ?? [],
+        pendingClarification.dimension,
+      );
+      const userMessageId = await this.sessionService.saveUserMessage(session.id, rawMessage);
+      await this.saveBot(session.id, response, { intent: 'CLARIFICATION_NEEDED' });
+      this.logger.log(
+        `Position reply did not answer the ${pendingClarification.dimension} clarification; asking again`,
+      );
+      return {
+        response,
+        sessionId: session.id,
+        products: [],
+        confidence: 'MEDIUM',
+        intent: 'CLARIFICATION_NEEDED',
+        metadata: {
+          productsFound: pendingClarification.products.length,
+          conversationLength: conversationHistory.length,
+          queryClarity: 0,
+          duration: Date.now() - startTime,
+          userMessageId,
+        },
+      };
+    }
+
     const lastQuery = this.contextService.getLastQuery(session.id);
     const preflightQuery = isRawClarificationAnswer
       ? `${pendingClarification.originalQuery} ${message}`.trim()
@@ -788,6 +866,38 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       };
     }
 
+    const requestedLevels = extractRequestedPositions(message).levels;
+    if (requestedLevels.includes('SUP') && requestedLevels.includes('INF')) {
+      const clarifiedPart = tokenizeName(message).filter((token) => !isPositionToken(token)).join(' ');
+      if (clarifiedPart) {
+        const variants = ['Supérieur (SUP)', 'Inférieur (INF)'];
+        const response = this.clarificationService.buildQuestion(clarifiedPart, variants, 'position');
+        this.clarificationService.setPending(
+          session.id,
+          clarifiedPart,
+          'position',
+          [],
+          undefined,
+          variants,
+        );
+        await this.saveBot(session.id, response, { intent: 'CLARIFICATION_NEEDED' });
+        return {
+          response,
+          sessionId: session.id,
+          products: [],
+          confidence: 'MEDIUM',
+          intent: 'CLARIFICATION_NEEDED',
+          metadata: {
+            productsFound: preflightSearch.products.length,
+            conversationLength: conversationHistory.length,
+            queryClarity: 0,
+            duration: Date.now() - startTime,
+            userMessageId,
+          },
+        };
+      }
+    }
+
     // Interpret only within the designations returned by the vehicle-filtered search.
     const normalized = await this.aiNormalizer.normalizeQuery(
       message,
@@ -797,7 +907,7 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
     );
     const processedMessage = normalized.normalized;
     const safeLog = (s: string) => s.replace(/[\r\n\t]/g, ' ').slice(0, 200);
-    this.logger.log(`Original: "${safeLog(message)}" → Normalized: "${safeLog(processedMessage)}"`);
+    this.logger.log(`Original: "${safeLog(rawMessage)}" → Normalized: "${safeLog(processedMessage)}"`);
 
     // Handle greetings / thanks
     if (normalized.isGreeting || normalized.isThanks) {
@@ -920,7 +1030,20 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       this.logger.log(`Clarification answer: "${processedMessage}" for original: "${pendingClarification.originalQuery}"`);
 
       const isPositionAnswer = /^\s*(avant|arriere|arrière|av|ar|gauche|droite|g|d|droit|gosh)\s*(avant|arriere|arrière|av|ar|gauche|droite|g|d|droit|gosh)?\s*$/i.test(message.trim());
-      const enrichedQuery    = `${pendingClarification.originalQuery} ${processedMessage}`.trim();
+      const confirmationCanonical = pendingClarification.confirmationCanonical;
+      const confirmationWord = pendingClarification.confirmationWord;
+      const identifiedPart = confirmationCanonical || pendingClarification.originalQuery;
+      const followUpTrace = (trace?: AnswerTrace): AnswerTrace => ({
+        identifiedPart,
+        modelCode: trace?.modelCode ?? null,
+        proposedReferences: trace?.proposedReferences ?? [],
+      });
+      const enrichedQuery = confirmationCanonical && confirmationWord
+        ? pendingClarification.originalQuery.replace(
+            new RegExp(`(^|\\s)${confirmationWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|\\s)`, 'i'),
+            (_match, prefix: string) => `${prefix}${confirmationCanonical}`.trim(),
+          )
+        : `${pendingClarification.originalQuery} ${processedMessage}`.trim();
       this.logger.log(`Enriched query: "${enrichedQuery}"`);
 
       if (pendingClarification.dimension === 'type') {
@@ -931,12 +1054,16 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       const clarifiedConstraint: ConstraintOutcome | null = clarifiedSearch.constraint;
 
       this.clarificationService.clearPending(session.id);
-      if (partName) this.contextService.setLastPart(session.id, partName);
+      this.contextService.setLastPart(
+        session.id,
+        confirmationCanonical ?? pendingClarification.originalQuery,
+      );
 
 
       // A type clarification is a hard constraint on the selected variant.
       // Match the answer against catalog words so "Base" cannot fall back to
       // the available but different "Antenne radio" product.
+      let clarificationNarrowed = false;
       if (pendingClarification.dimension === 'type') {
         const answerTokens = processedMessage
           .toLowerCase()
@@ -954,7 +1081,10 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
               .filter((token) => token.length > 1);
             return answerTokens.every((token) => catalogTokens.includes(token));
           });
-          if (typedProducts.length > 0) products = typedProducts;
+          if (typedProducts.length > 0) {
+            products = typedProducts;
+            clarificationNarrowed = true;
+          }
         }
       }
 
@@ -962,7 +1092,7 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       // FIX-8: French-priority resolution instead of scanning a merged
       // French+English blob — see header comment for full rationale.
       if (isPositionAnswer) {
-        products = products.filter((p) => {
+        const positionMatchedProducts = products.filter((p) => {
           const { hasAvant, hasArriere, hasGauche, hasDroite } = this.getPositionFlags(p);
           const answer = processedMessage.toLowerCase().trim();
 
@@ -978,12 +1108,23 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
 
           return true;
         });
+        products = positionMatchedProducts;
+        if (positionMatchedProducts.length > 0) {
+          clarificationNarrowed = true;
+        }
       }
 
       const clarificationCheck = this.clarificationService.checkNeeded(products, enrichedQuery);
       if (clarificationCheck.needed) {
         const response = this.clarificationService.buildQuestion(partName, clarificationCheck.variants, clarificationCheck.dimension);
-        this.clarificationService.setPending(session.id, enrichedQuery, clarificationCheck.dimension, products);
+        this.clarificationService.setPending(
+          session.id,
+          enrichedQuery,
+          clarificationCheck.dimension,
+          products,
+          undefined,
+          clarificationCheck.variants,
+        );
         await this.saveBot(session.id, response, { intent: 'CLARIFICATION_NEEDED' });
         return {
           response,
@@ -991,7 +1132,13 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
           products:   [],
           confidence: 'MEDIUM',
           intent:     'CLARIFICATION_NEEDED',
-          metadata:   { productsFound: products.length, conversationLength: conversationHistory.length, queryClarity: 0, duration: Date.now() - startTime },
+          metadata:   {
+            productsFound: products.length,
+            conversationLength: conversationHistory.length,
+            queryClarity: 0,
+            duration: Date.now() - startTime,
+            trace: followUpTrace(),
+          },
         };
       }
 
@@ -1014,9 +1161,17 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
             vehicle,
             compatibleCandidates,
           );
+          const chosenHeads = clarificationNarrowed ? this.headPhrasesOf(primaryProduct) : [];
+          const interpretationForCheck: StructuredQueryInterpretation = chosenHeads.length > 0
+            ? {
+                ...clarificationInterpretation,
+                catalogPart: chosenHeads[chosenHeads.length - 1],
+                catalogAliases: chosenHeads,
+              }
+            : clarificationInterpretation;
           const checked = await this.answerFromVerifiedProducts({
             message,
-            interpretation: clarificationInterpretation,
+            interpretation: interpretationForCheck,
             vehicle,
             products,
             scope: clarifiedSearch.scope,
@@ -1044,7 +1199,15 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
           products:   productToReturn ? [productToReturn] : [],
           confidence: productToReturn ? 'HIGH' : 'LOW',
           intent:     resolvedIntent,
-          metadata:   { productsFound: products.length, conversationLength: conversationHistory.length, queryClarity: 10, duration: Date.now() - startTime, verification: clarifiedVerification, trace: clarifiedTrace, redirectedToCounter: resolvedIntent === 'SECURISATION' },
+          metadata:   {
+            productsFound: products.length,
+            conversationLength: conversationHistory.length,
+            queryClarity: 10,
+            duration: Date.now() - startTime,
+            verification: clarifiedVerification,
+            trace: followUpTrace(clarifiedTrace),
+            redirectedToCounter: resolvedIntent === 'SECURISATION',
+          },
         };
       } else {
         const response = clarifiedConstraint?.noExactMatch
@@ -1057,7 +1220,13 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
           products:   [],
           confidence: 'LOW',
           intent:     'NO_RESULTS',
-          metadata:   { productsFound: 0, conversationLength: conversationHistory.length, queryClarity: 0, duration: Date.now() - startTime },
+          metadata:   {
+            productsFound: 0,
+            conversationLength: conversationHistory.length,
+            queryClarity: 0,
+            duration: Date.now() - startTime,
+            trace: followUpTrace(),
+          },
         };
       }
     }
@@ -1295,8 +1464,51 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
           queryClarity: 0,
           duration: Date.now() - startTime,
           userMessageId,
+          trace: {
+            identifiedPart: this.extractPartName(searchQuery) || searchQuery,
+            modelCode: null,
+            proposedReferences: [],
+          },
         },
       };
+    }
+
+    if ((process.env.UNKNOWN_WORD_RESOLVER_MODE ?? 'off').toLowerCase() === 'suggest') {
+      const proposal = mainSearch.unknownWordProposals?.find(
+        (item) => item.confidence === 'high',
+      );
+      if (proposal) {
+        const response =
+          `Vouliez-vous dire « ${proposal.canonical} » ` +
+          `pour « ${proposal.word} » ?`;
+        this.clarificationService.setPending(
+          session.id,
+          searchQuery,
+          'type',
+          preFilteredProducts,
+          { word: proposal.word, canonical: proposal.canonical },
+        );
+        await this.saveBot(session.id, response, { intent: 'UNKNOWN_WORD_CONFIRMATION' });
+        return {
+          response,
+          sessionId: session.id,
+          products: [],
+          confidence: 'MEDIUM',
+          intent: 'UNKNOWN_WORD_CONFIRMATION',
+          metadata: {
+            productsFound: preFilteredProducts.length,
+            conversationLength: conversationHistory.length,
+            queryClarity: 0,
+            duration: Date.now() - startTime,
+            userMessageId,
+            trace: {
+              identifiedPart: proposal.canonical,
+              modelCode: null,
+              proposedReferences: [],
+            },
+          },
+        };
+      }
     }
 
     if (preFilteredProducts.length === 0 && mainConstraint?.noExactMatch) {
@@ -1348,7 +1560,14 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
     if (clarificationCheck.needed && !hasExplicitFilterType) {
       const clPartName = this.extractPartName(processedMessage);
       const response   = this.clarificationService.buildQuestion(clPartName, clarificationCheck.variants, clarificationCheck.dimension);
-      this.clarificationService.setPending(session.id, searchQuery, clarificationCheck.dimension, preFilteredProducts);
+      this.clarificationService.setPending(
+        session.id,
+        searchQuery,
+        clarificationCheck.dimension,
+        preFilteredProducts,
+        undefined,
+        clarificationCheck.variants,
+      );
       await this.saveBot(session.id, response, { intent: 'CLARIFICATION_NEEDED' });
       return {
         response,
@@ -1356,7 +1575,16 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
         products:   [],
         confidence: 'MEDIUM',
         intent:     'CLARIFICATION_NEEDED',
-        metadata:   { productsFound: preFilteredProducts.length, conversationLength: conversationHistory.length, queryClarity: 0 },
+        metadata:   {
+          productsFound: preFilteredProducts.length,
+          conversationLength: conversationHistory.length,
+          queryClarity: 0,
+          trace: {
+            identifiedPart: searchQuery,
+            modelCode: null,
+            proposedReferences: [],
+          },
+        },
       };
     }
 

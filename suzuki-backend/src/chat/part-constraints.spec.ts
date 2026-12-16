@@ -5,20 +5,32 @@ import {
   extractColorTokens,
   extractNumericSpecifications,
   extractRequestedPositions,
+  getOptionalQueryWords,
   getCatalogPositions,
   keysMatch,
+  positionsSatisfy,
 } from './part-constraints';
 
 // Designations below are real catalog names (Base_Articles export / Sept-2026 backup).
-const part = (designation2: string | null, designation = '') => ({ designation2, designation });
+const part = (designation2: string | null, designation = '', searchDescription = '') => ({
+  designation2,
+  designation,
+  searchDescription,
+});
 
 function run(query: string, catalog: any[], variants: Record<string, string[]> = {}) {
   const partTokens = buildRequestedPartTokens(query.split(/\s+/));
-  const keys = buildIdentityKeys([partTokens], (p) => variants[p] ?? []);
+  const variantsOf = (phrase: string) => variants[phrase] ?? [];
+  const keys = buildIdentityKeys([partTokens], variantsOf);
+  const identityAlternatives = [
+    partTokens,
+    ...variantsOf(partTokens.join(' ')).map((variant) => buildRequestedPartTokens(variant.split(/\s+/))),
+  ];
   return applyCatalogConstraints(catalog, {
     requestedPositions: extractRequestedPositions(query),
     requestedPartTokens: partTokens,
     identityKeys: keys,
+    identityAlternatives,
   });
 }
 const names = (r: { kept: any[] }) => r.kept.map((p) => p.designation2 ?? p.designation);
@@ -28,6 +40,17 @@ describe('position parsing', () => {
     expect(extractRequestedPositions('aile avant gauche')).toEqual({ axes: ['AV'], sides: ['G'], levels: [] });
     expect(extractRequestedPositions('amortisseur avd')).toEqual({ axes: ['AV'], sides: ['D'], levels: [] });
     expect(extractRequestedPositions('pare choc ar')).toEqual({ axes: ['AR'], sides: [], levels: [] });
+    expect(extractRequestedPositions('cote de caisse dr').sides).toEqual(['D']);
+  });
+
+  describe('optional catalog-name qualifiers', () => {
+    it('treats only context-appropriate words as optional', () => {
+      expect(getOptionalQueryWords(['capot', 'moteur'])).toEqual(new Set(['moteur']));
+      expect(getOptionalQueryWords(['retroviseur', 'electrique'])).toEqual(new Set(['electrique']));
+      expect(getOptionalQueryWords(['kit', 'complet'])).toEqual(new Set(['complet']));
+      expect(getOptionalQueryWords(['moteur'])).toEqual(new Set());
+      expect(getOptionalQueryWords(['pompe', 'moteur'])).toEqual(new Set());
+    });
   });
 
   it('repairs a uniquely close typo of a long position word', () => {
@@ -35,15 +58,67 @@ describe('position parsing', () => {
     expect(extractRequestedPositions('filtre a air').sides).toEqual([]);
   });
 
+  it('requires catalog level metadata even when SUP and INF are both requested', () => {
+    expect(positionsSatisfy(
+      { axes: [], sides: [], levels: ['SUP', 'INF'] },
+      { axes: [], sides: [], levels: ['INF'] },
+    )).toBe(true);
+    expect(positionsSatisfy(
+      { axes: [], sides: [], levels: ['SUP', 'INF'] },
+      { axes: [], sides: [], levels: [] },
+    )).toBe(false);
+    expect(positionsSatisfy(
+      { axes: [], sides: [], levels: ['INF'] },
+      { axes: [], sides: [], levels: [] },
+    )).toBe(false);
+  });
+
   it('never reads a French elision as "droite"', () => {
     expect(extractRequestedPositions("filtre d'air").sides).toEqual([]);
     expect(extractRequestedPositions("bougie d'allumage").sides).toEqual([]);
+    expect(extractRequestedPositions('filtre d air').sides).toEqual([]);
+    expect(extractRequestedPositions('pompe d injection').sides).toEqual([]);
+    expect(extractRequestedPositions('ligne d echappement').sides).toEqual([]);
+    expect(extractRequestedPositions('retroviseur g electrique').sides).toEqual(['G']);
+    expect(extractRequestedPositions('porte g interieure').sides).toEqual(['G']);
+    expect(extractRequestedPositions('filtre d droite').sides).toEqual(['D']);
     expect(getCatalogPositions(part("BOUGIE D'ALLUMAGE")).sides).toEqual([]);
   });
 
   it('reads catalog position from the FRENCH name, not from the English OEM name', () => {
     const p = part('DURITE CARBURANT', 'PIPE FUEL FEED (LH)');
     expect(getCatalogPositions(p).sides).toEqual([]);
+  });
+
+  it('uses explicit radiator-support level data when the French name omits the level', () => {
+    expect(getCatalogPositions(part('SUPPORT RADIATEUR H', 'MOUNTING RDTR SUPPORT UPPER')).levels)
+      .toEqual(['SUP']);
+    expect(getCatalogPositions(part('SUPPORT RADIATEUR BAR', 'MOUNT,RADIATOR SUPPORT LOWER')).levels)
+      .toEqual(['INF']);
+    expect(getCatalogPositions(part(
+      'SUPPORT RADIATEUR BAR',
+      'MOUNT,RADIATOR SUPPORT',
+      'MOUNT,RADIATOR SUPPORT LOWER',
+    )).levels).toEqual(['INF']);
+    expect(getCatalogPositions(part('SUPPORT RADIATEUR BAS', 'MOUNTING RDTR SUPPORT LOWER')).levels)
+      .toEqual(['INF']);
+    expect(getCatalogPositions(part(
+      'SUPPORT RADIATEUR D',
+      'BRACKET,RDTR',
+      'BRACKET,RDTR SUPPORT UPPER R',
+    ))).toMatchObject({ sides: ['D'], levels: ['SUP'], origin: 'mixed' });
+    expect(getCatalogPositions(part(
+      'SUPPORT RADIATEUR D',
+      'BRACKET,RDTR SUPPORT UPPE',
+      'SUPPORT RADIATEUR D ; BRACKET,RDTR SUPPORT UPPE',
+    )).levels).toEqual(['SUP']);
+    expect(getCatalogPositions(part(
+      'SUPPORT RADIATEUR BAR',
+      'MOUNT, RADIATOR SUPPORT LOWE',
+      'SUPPORT RADIATEUR BAR ; MOUNT, RADIATOR SUPPORT LOWE',
+    )).levels).toEqual(['INF']);
+    expect(getCatalogPositions(part('DURITE CARBURANT', 'PIPE FUEL FEED (LH)')).levels)
+      .toEqual([]);
   });
 
   it('falls back to the English name only when there is no French name', () => {
@@ -87,11 +162,34 @@ describe('identity + position gate', () => {
     expect(r.outcome.availablePositions).toEqual(['AV', 'AR']);
   });
 
-  it('stays inactive when the catalog has no standalone part of that kind', () => {
+  it('requires French identity words when the catalog has no standalone head', () => {
     const wipers = [part('BRAS ESSUIE GLACE'), part('BALAI ESSUIE GLACE AV'), part('MOTEUR ESSUIE GLACE')];
-    const r = run('essuie glace', wipers);
-    expect(r.outcome.identityMode).toBe('inactive-no-standalone-form');
-    expect(r.kept).toHaveLength(3);
+    const r = run('essuie glace', [
+      ...wipers,
+      Object.assign(part('TRAVERSE AV'), { searchDescription: 'ESSUIE GLACE' }),
+    ]);
+    expect(r.outcome.identityMode).toBe('word-containment');
+    expect(names(r)).toEqual(['BRAS ESSUIE GLACE', 'BALAI ESSUIE GLACE AV', 'MOTEUR ESSUIE GLACE']);
+    expect(r.outcome.rejectedByIdentity).toBe(1);
+  });
+
+  it('matches fallback identity words in any order and accepts supplied synonyms', () => {
+    const catalog = [part('SUPPORT CAPOT'), part('TRAVERSE AV')];
+    expect(names(run('capot support', catalog))).toEqual(['SUPPORT CAPOT']);
+    expect(names(run('phare gauche', [part('OPTIQUE G')], { phare: ['optique'] }))).toEqual(['OPTIQUE G']);
+  });
+
+  it('does not let a matching head bypass another requested word', () => {
+    const result = applyCatalogConstraints([part('TOIT')], {
+      requestedPositions: { axes: [], sides: [], levels: [] },
+      requestedPartTokens: ['ciel', 'toit'],
+      identityKeys: ['toit'],
+      identityAlternatives: [['ciel', 'toit']],
+    });
+
+    expect(result.outcome.identityMode).toBe('strict-head');
+    expect(result.kept).toEqual([]);
+    expect(result.outcome.rejectedByIdentity).toBe(1);
   });
 
   it('a part without the requested position is rejected ("bougie droite")', () => {

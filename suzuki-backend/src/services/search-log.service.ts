@@ -220,7 +220,7 @@ export function buildSearchLogEntry(
     // "Le code modèle utilisé" = the code the engine resolved, not the model name.
     modelCode: clip(trace?.modelCode ?? firstPresent(vehicle, TYPE_CODE_KEYS), LIMITS.modelCode),
     customerMessage: message,
-    identifiedPart: clip(trace?.identifiedPart ?? shown?.designation, LIMITS.identifiedPart),
+    identifiedPart: clip(trace?.identifiedPart ?? shown?.designation ?? message, LIMITS.identifiedPart),
     proposedReferences: proposed.slice(0, MAX_PROPOSED_REFERENCES).map((item) => ({
       reference: item.reference,
       designation: item.designation.slice(0, LIMITS.designation),

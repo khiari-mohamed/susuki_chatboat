@@ -105,6 +105,155 @@ describe('chat message part-mention detection', () => {
   });
 });
 
+describe('known dialect translation before interpretation', () => {
+  it('translates dialect terms but preserves French catalog words and vehicle names', async () => {
+    const orchestrator = Object.create(ChatOrchestratorService.prototype) as any;
+    const hasCatalogWord = jest.fn(async (word: string) => word === 'glace');
+    orchestrator.synonymsService = {
+      getTunisianMap: () => ({
+        swiglas: 'essuie-glace',
+        caisse: 'cache',
+        glace: 'vitre',
+        celerio: 'vehicle',
+      }),
+      getNormalizedLookup: () => ({ caisse: 'caisse' }),
+      hasCatalogWord,
+    };
+    orchestrator.vehicleModels = {
+      getNameTokens: () => new Set(['celerio']),
+    };
+
+    await expect(orchestrator.translateKnownDialect('Swiglas caisse glace Celerio'))
+      .resolves.toBe('essuie-glace caisse glace Celerio');
+    expect(hasCatalogWord).toHaveBeenCalledWith('glace');
+    expect(hasCatalogWord).not.toHaveBeenCalledWith('caisse');
+    expect(hasCatalogWord).not.toHaveBeenCalledWith('celerio');
+  });
+
+  it('does not duplicate a catalog word when a dialect term expands to a phrase', async () => {
+    const orchestrator = Object.create(ChatOrchestratorService.prototype) as any;
+    orchestrator.synonymsService = {
+      getTunisianMap: () => ({ teton: 'support radiateur' }),
+      getNormalizedLookup: () => ({}),
+      hasCatalogWord: jest.fn(async () => false),
+    };
+    orchestrator.vehicleModels = { getNameTokens: () => new Set<string>() };
+
+    await expect(orchestrator.translateKnownDialect('TETON RADIATEUR SUP + INF'))
+      .resolves.toBe('support radiateur SUP + INF');
+  });
+});
+
+describe('clarification answer dimension', () => {
+  it('asks the customer to choose SUP or INF when both radiator-support levels are requested', async () => {
+    const setPending = jest.fn();
+    const buildQuestion = jest.fn(() => 'Merci de préciser la position.');
+    const orchestrator = Object.create(ChatOrchestratorService.prototype) as any;
+    orchestrator.aiNormalizer = {
+      repairTypos: jest.fn(async (message: string) => message),
+      normalizeQuery: jest.fn(),
+    };
+    orchestrator.translateKnownDialect = jest.fn(async () => 'support radiateur SUP + INF');
+    orchestrator.sessionService = {
+      getOrCreate: jest.fn(async () => ({ id: 'session-radiator-level' })),
+      getHistory: jest.fn(async () => []),
+      saveUserMessage: jest.fn(async () => 'user-message'),
+      saveBotResponse: jest.fn(async () => undefined),
+    };
+    orchestrator.contextService = {
+      get: jest.fn(async () => ({})),
+      getLastPart: jest.fn(() => null),
+      getLastQuery: jest.fn(() => null),
+      buildSearchQuery: jest.fn((message: string) => message),
+    };
+    orchestrator.clarificationService = {
+      getPending: jest.fn(() => undefined),
+      buildQuestion,
+      setPending,
+    };
+    orchestrator.searchService = {
+      isReferenceQuery: jest.fn(() => false),
+      searchWithDiagnostics: jest.fn(async () => ({
+        products: [],
+        scope: { active: true, typeCodeSource: 'explicit' },
+      })),
+    };
+    orchestrator.synonymsService = { isKnownAutomotiveTerm: jest.fn(() => true) };
+    orchestrator.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
+
+    const result = await orchestrator.processMessage('TETON RADIATEUR SUP + INF', {
+      vin: 'MA3AVC71S00359093',
+      typeCode: 'AVB415-TYPE2',
+    });
+
+    expect(result.intent).toBe('CLARIFICATION_NEEDED');
+    expect(buildQuestion).toHaveBeenCalledWith(
+      'support radiateur',
+      ['Supérieur (SUP)', 'Inférieur (INF)'],
+      'position',
+    );
+    expect(setPending).toHaveBeenCalledWith(
+      'session-radiator-level',
+      'support radiateur',
+      'position',
+      [],
+      undefined,
+      ['Supérieur (SUP)', 'Inférieur (INF)'],
+    );
+    expect(orchestrator.aiNormalizer.normalizeQuery).not.toHaveBeenCalled();
+  });
+
+  it('re-asks a type question instead of searching a position-only reply as the part', async () => {
+    const pending = {
+      originalQuery: 'embrayage',
+      dimension: 'type' as const,
+      products: [row({ designation2: 'DISQUE EMBRAYAGE' }), row({ designation2: 'PLATEAU EMBRAYAGE' })],
+      variants: ['disque', 'plateau'],
+      timestamp: Date.now(),
+    };
+    const searchWithDiagnostics = jest.fn();
+    const buildQuestion = jest.fn(() => 'Merci de préciser le type.');
+    const orchestrator = Object.create(ChatOrchestratorService.prototype) as any;
+    orchestrator.aiNormalizer = { repairTypos: jest.fn(async (message: string) => message) };
+    orchestrator.translateKnownDialect = jest.fn(async (message: string) => message);
+    orchestrator.sessionService = {
+      getOrCreate: jest.fn(async () => ({ id: 'session-type' })),
+      getHistory: jest.fn(async () => []),
+      saveUserMessage: jest.fn(async () => 'user-message'),
+      saveBotResponse: jest.fn(async () => undefined),
+    };
+    orchestrator.contextService = {
+      get: jest.fn(async () => ({})),
+      getLastPart: jest.fn(() => 'embrayage'),
+    };
+    orchestrator.clarificationService = {
+      getPending: jest.fn(() => pending),
+      isAnswer: jest.fn(() => false),
+      buildQuestion,
+    };
+    orchestrator.searchService = { searchWithDiagnostics };
+    orchestrator.extractPartName = jest.fn(() => 'embrayage');
+    orchestrator.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
+
+    const result = await orchestrator.processMessage('avant', vehicle, 'session-type');
+
+    expect(result.intent).toBe('CLARIFICATION_NEEDED');
+    expect(result.response).toBe('Merci de préciser le type.');
+    expect(searchWithDiagnostics).not.toHaveBeenCalled();
+    expect(buildQuestion).toHaveBeenCalledWith('embrayage', ['disque', 'plateau'], 'type');
+  });
+});
+
+describe('clarification-selected catalog identity', () => {
+  it('builds head phrases from the selected French catalog row', () => {
+    const orchestrator = Object.create(ChatOrchestratorService.prototype) as any;
+
+    expect(orchestrator.headPhrasesOf({
+      designation2: 'CACHE ANTIBROUILLARD G CHROME',
+    })).toEqual(['cache', 'cache antibrouillard', 'cache antibrouillard chrome']);
+  });
+});
+
 describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
   it('builds the response from a verified DB row and sends its evidence to the advisory pass', async () => {
     const { run, completeJson } = setup();
@@ -118,6 +267,49 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
     expect(result.verification.aiAudit).toBe('ran');
     expect(completeJson.mock.calls[0][0]).toContain('cannot approve');
     expect(completeJson.mock.calls[0][1]).toContain('T1');
+  });
+
+  it('uses a single candidate French head match to settle a false AI identity warning', async () => {
+    const { run } = setup(JSON.stringify({
+      flags: [{
+        type: 'PART_IDENTITY',
+        reference: '38100M79M01',
+        detail: 'The designation does not match because its words are in a different order.',
+      }],
+    }));
+    const motor = row({
+      reference: '38100M79M01',
+      designation: 'WIPER ASSY,WINDSHIELD',
+      designation2: 'MOTEUR ESSUIE GLACE',
+      stock: { stockConsolide: 2 },
+    });
+    const result = await run([motor], {
+      message: 'essuie glace moteur',
+      interpretation: {
+        normalized: 'essuie glace moteur',
+        catalogPart: 'moteur',
+        catalogAliases: ['moteur'],
+        positions: { axes: [], sides: [], levels: [] },
+        confidence: 0.9,
+      },
+      constraint: {
+        applied: true,
+        requestedPart: 'essuie glace moteur',
+        requestedPositions: { axes: [], sides: [], levels: [] },
+        identityMode: 'word-containment',
+        candidatesBefore: 1,
+        rejectedByIdentity: 0,
+        rejectedByPosition: 0,
+        kept: 1,
+        availablePositions: [],
+        noExactMatch: false,
+      },
+    });
+
+    expect(result.accepted).toBe(true);
+    expect(result.products.map((product: any) => product.reference)).toEqual(['38100M79M01']);
+    expect(result.verification.checks.identity).toBe('confirmed');
+    expect(result.verification.aiFlags).toMatchObject({ effective: [], ignored: [{ type: 'PART_IDENTITY' }] });
   });
 
   it('answers the compound-bearing request with the exact color-matched catalog row', async () => {
@@ -365,6 +557,48 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
     expect(result.products).toEqual([]);
   });
 
+  it('verifies a catalog synonym against the canonical French designation', async () => {
+    const { orchestrator, run } = setup();
+    orchestrator.synonymsService = {
+      getNormalizedLookup: () => ({
+        ciel: 'revetement de toit',
+        'ciel de toit': 'revetement de toit',
+      }),
+    };
+    const result = await run([row({
+      reference: '78110M82R30-V6N',
+      designation: 'LINING, ROOF (GRAY)',
+      designation2: 'REVETTEMENT DE TOIT',
+      stock: { stockConsolide: 3 },
+    })], {
+      message: 'ciel de toit',
+      interpretation: {
+        normalized: 'ciel de toit',
+        catalogPart: null,
+        catalogAliases: [],
+        positions: { axes: [], sides: [], levels: [] },
+        confidence: 0.5,
+        source: 'deterministic',
+      },
+      constraint: {
+        applied: true,
+        requestedPart: 'ciel toit',
+        requestedPositions: { axes: [], sides: [], levels: [] },
+        identityMode: 'strict-head',
+        candidatesBefore: 1,
+        rejectedByIdentity: 0,
+        rejectedByPosition: 0,
+        kept: 1,
+        availablePositions: [],
+        noExactMatch: false,
+      },
+    });
+
+    expect(result.accepted).toBe(true);
+    expect(result.verification.checks.identity).toBe('confirmed');
+    expect(result.products.map((product: any) => product.reference)).toEqual(['78110M82R30-V6N']);
+  });
+
   it('withholds an identity-unverifiable row without even calling the AI', async () => {
     const { run, completeJson } = setup();
     const result = await run([row({ designation2: 'SUPPORT RETROVISEUR D' })]);
@@ -392,6 +626,41 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
 
     expect(result.accepted).toBe(true);
     expect(result.verification.aiFlags.ignored).toHaveLength(1);
+  });
+
+  it('redirects when the AI flags identity during word-containment fallback', async () => {
+    const { run } = setup(JSON.stringify({ flags: [
+      { type: 'PART_IDENTITY', reference: 'REF-1', detail: 'Possible component, not the requested part' },
+    ] }));
+    const result = await run([row({
+      designation2: 'DURITE EMBRAYAGE',
+      designation: 'CLUTCH HOSE',
+    })], {
+      message: 'embrayage',
+      interpretation: {
+        normalized: 'embrayage',
+        catalogPart: 'embrayage',
+        catalogAliases: ['embrayage'],
+        positions: { axes: [], sides: [], levels: [] },
+      },
+      constraint: {
+        applied: true,
+        requestedPart: 'embrayage',
+        requestedPositions: { axes: [], sides: [], levels: [] },
+        identityMode: 'word-containment',
+        candidatesBefore: 1,
+        rejectedByIdentity: 0,
+        rejectedByPosition: 0,
+        kept: 1,
+        availablePositions: [],
+        noExactMatch: false,
+      },
+    });
+
+    expect(result.accepted).toBe(false);
+    expect(result.products).toEqual([]);
+    expect(result.response).toContain(COMPTOIR_REDIRECT_MESSAGE);
+    expect(result.verification.aiFlags.effective).toHaveLength(1);
   });
 
   it('ignores flags citing a reference that was not returned by the DB', async () => {
@@ -659,6 +928,7 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
       orchestrator.vehicleModels = {
         normalize: jest.fn(() => 'CELERIO'),
         detectModelInText: jest.fn(() => null),
+        getNameTokens: jest.fn(() => new Set<string>()),
       };
       orchestrator.synonymsService = {
         isKnownAutomotiveTerm: jest.fn((text: string) => text.includes('retroviseur')),
@@ -685,5 +955,109 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
 
       expect(events).toEqual(['preflight', 'interpret']);
       expect(result.products.map((product: any) => product.reference)).toEqual(['COMPATIBLE-1']);
+    });
+
+    it('uses the selected catalog row identity after a side clarification', async () => {
+      const left = row({ reference: 'CACHE-G', designation2: 'CACHE ANTIBROUILLARD G CHROME' });
+      const right = row({ reference: 'CACHE-D', designation2: 'CACHE ANTIBROUILLARD D CHROME' });
+      const searchResult = {
+        products: [left, right],
+        scope: {
+          active: true,
+          vin: 'VIN-1',
+          vehicleNo: null,
+          model: 'CIAZ',
+          modelDescription: null,
+          typeCodes: ['T1'],
+          primaryTypeCodes: ['T1'],
+          typeCodeSource: 'explicit',
+        },
+        constraint: null,
+        truncated: false,
+      };
+      const pending = {
+        originalQuery: 'cache antibrouillard',
+        dimension: 'side',
+        products: [left, right],
+        timestamp: Date.now(),
+      };
+      const normalized = interpretation({
+        normalized: 'droite',
+        catalogPart: 'droite',
+        catalogAliases: [],
+        positions: { axes: [], sides: ['D'], levels: [] },
+      });
+      const orchestrator = Object.create(ChatOrchestratorService.prototype) as any;
+      orchestrator.sessionService = {
+        getOrCreate: jest.fn(async () => ({ id: 'session-side' })),
+        getHistory: jest.fn(async () => []),
+        saveUserMessage: jest.fn(async () => 'message-side'),
+        saveBotResponse: jest.fn(async () => undefined),
+      };
+      orchestrator.contextService = {
+        get: jest.fn(async () => ({})),
+        getLastPart: jest.fn(() => undefined),
+        getLastQuery: jest.fn(() => undefined),
+        buildSearchQuery: jest.fn((message: string) => message),
+        setLastPart: jest.fn(),
+      };
+      orchestrator.searchService = {
+        searchWithDiagnostics: jest.fn(async () => searchResult),
+        isReferenceQuery: jest.fn(() => false),
+      };
+      orchestrator.aiNormalizer = {
+        repairTypos: jest.fn(async (message: string) => message),
+        normalizeQuery: jest.fn(async () => normalized),
+      };
+      orchestrator.clarificationService = {
+        getPending: jest.fn(() => pending),
+        isAnswer: jest.fn(() => true),
+        clearPending: jest.fn(),
+        checkNeeded: jest.fn(() => ({ needed: false })),
+      };
+      orchestrator.responseService = new ResponseService();
+      orchestrator.vehicleModels = {
+        normalize: jest.fn(() => 'CIAZ'),
+        detectModelInText: jest.fn(() => null),
+        getNameTokens: jest.fn(() => new Set<string>()),
+      };
+      orchestrator.synonymsService = {
+        getTunisianMap: jest.fn(() => ({})),
+        getNormalizedLookup: jest.fn(() => ({})),
+        getStopWords: jest.fn(() => new Set<string>()),
+        hasCatalogWord: jest.fn(async () => false),
+        isKnownAutomotiveTerm: jest.fn((text: string) => text.includes('clignoteur')),
+      };
+      orchestrator.advancedSearch = { getSynonymMap: jest.fn(() => ({})) };
+      orchestrator.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
+      orchestrator.extractPartName = jest.fn(() => 'antibrouillard');
+      const answerFromVerifiedProducts = jest.fn(async () => ({
+        accepted: true,
+        response: 'CACHE ANTIBROUILLARD D confirmé',
+        products: [right],
+        verification: undefined,
+        trace: { identifiedPart: 'cache antibrouillard', modelCode: 'T1', proposedReferences: [] },
+      }));
+      orchestrator.answerFromVerifiedProducts = answerFromVerifiedProducts;
+
+      const result = await orchestrator.processMessage(
+        'Droite',
+        { marque: 'SUZUKI', modele: 'CIAZ', vin: 'VIN-1', typeCode: 'T1' },
+        'session-side',
+      );
+
+      expect(result.intent).toBe('PARTS_SEARCH');
+      expect(result.products.map((product: any) => product.reference)).toEqual(['CACHE-D']);
+      expect(answerFromVerifiedProducts).toHaveBeenCalledWith(expect.objectContaining({
+        products: [right],
+        interpretation: expect.objectContaining({
+          catalogPart: 'cache antibrouillard chrome',
+          catalogAliases: ['cache', 'cache antibrouillard', 'cache antibrouillard chrome'],
+        }),
+      }));
+      expect(orchestrator.contextService.setLastPart).toHaveBeenCalledWith(
+        'session-side',
+        'cache antibrouillard',
+      );
     });
   });

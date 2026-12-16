@@ -1,0 +1,1548 @@
+QUERY 1
+SELECT reference, designation_2 FROM parts WHERE designation_2 ILIKE '%TOIT%' ORDER BY 2 LIMIT 40;
+RESULT
+[
+  {
+    "reference": "39250M66T10-ZHJ",
+    "designation_2": "ANTENNE DE TOIT"
+  },
+  {
+    "reference": "39250M66T00-ZAM",
+    "designation_2": "ANTENNE DE TOIT"
+  },
+  {
+    "reference": "78130-71L01-000",
+    "designation_2": "BAGEUTTE DE TOIT D"
+  },
+  {
+    "reference": "78140-71L01-000",
+    "designation_2": "BAGEUTTE DE TOIT G"
+  },
+  {
+    "reference": "78130-54P00-000",
+    "designation_2": "BAGUETTE DE TOIT"
+  },
+  {
+    "reference": "78140-54P00-000",
+    "designation_2": "BAGUETTE DE TOIT"
+  },
+  {
+    "reference": "78131M62S00",
+    "designation_2": "BAGUETTE DE TOIT D"
+  },
+  {
+    "reference": "78131M72R01",
+    "designation_2": "BAGUETTE DE TOIT D"
+  },
+  {
+    "reference": "78131M79M00",
+    "designation_2": "BAGUETTE DE TOIT D"
+  },
+  {
+    "reference": "78131M55R00",
+    "designation_2": "BAGUETTE DE TOIT D"
+  },
+  {
+    "reference": "78131-78R00-5PK",
+    "designation_2": "BAGUETTE DE TOIT D"
+  },
+  {
+    "reference": "78131M56R00",
+    "designation_2": "BAGUETTE DE TOIT D"
+  },
+  {
+    "reference": "78151M76M00",
+    "designation_2": "BAGUETTE DE TOIT D"
+  },
+  {
+    "reference": "78210-54P10-PNG",
+    "designation_2": "BAGUETTE DE TOIT D"
+  },
+  {
+    "reference": "78161M76M00",
+    "designation_2": "BAGUETTE DE TOIT G"
+  },
+  {
+    "reference": "78141M56R01",
+    "designation_2": "BAGUETTE DE TOIT G"
+  },
+  {
+    "reference": "78141M72R01",
+    "designation_2": "BAGUETTE DE TOIT G"
+  },
+  {
+    "reference": "78141M79M00",
+    "designation_2": "BAGUETTE DE TOIT G"
+  },
+  {
+    "reference": "78220-54P10-PNG",
+    "designation_2": "BAGUETTE DE TOIT G"
+  },
+  {
+    "reference": "78141M62S00",
+    "designation_2": "BAGUETTE DE TOIT G"
+  },
+  {
+    "reference": "78141M62S01",
+    "designation_2": "BAGUETTE DE TOIT G"
+  },
+  {
+    "reference": "78130M68P00",
+    "designation_2": "BAGUETTE TOIT D"
+  },
+  {
+    "reference": "78130M74L00",
+    "designation_2": "BAGUETTE TOIT D"
+  },
+  {
+    "reference": "78141-78R00-5PK",
+    "designation_2": "BAGUETTE TOIT D"
+  },
+  {
+    "reference": "64170-78R00-000",
+    "designation_2": "BAGUETTE TOIT DE PORTE"
+  },
+  {
+    "reference": "64570-78R00-000",
+    "designation_2": "BAGUETTE TOIT DE PORTE G"
+  },
+  {
+    "reference": "78140M68P00",
+    "designation_2": "BAGUETTE TOIT G"
+  },
+  {
+    "reference": "78140M74L00",
+    "designation_2": "BAGUETTE TOIT G"
+  },
+  {
+    "reference": "78141M55R00",
+    "designation_2": "BAGUETTE TOIT G"
+  },
+  {
+    "reference": "78141M56R00",
+    "designation_2": "BAGUETTE TOIT G"
+  },
+  {
+    "reference": "78210M76T10-QHD",
+    "designation_2": "BARRE DE TOIT D"
+  },
+  {
+    "reference": "78220M76T10-QHD",
+    "designation_2": "BARRE DE TOIT G"
+  },
+  {
+    "reference": "78772-61M00-000",
+    "designation_2": "BIELLETTE DEFLECTEUR TOIT OUVRANT D"
+  },
+  {
+    "reference": "39271M55T00",
+    "designation_2": "CABLE D'ANTENNE DE TOIT"
+  },
+  {
+    "reference": "39271M81R10",
+    "designation_2": "CABLE D'ANTENNE DE TOIT"
+  },
+  {
+    "reference": "39271M62S00",
+    "designation_2": "CABLE D'ANTENNE DE TOIT"
+  },
+  {
+    "reference": "77142-78R02-5PK",
+    "designation_2": "CAPUCHON ANGLE DE TOIT"
+  },
+  {
+    "reference": "78152-78R01-5PK",
+    "designation_2": "CAPUCHON MOULURE DE TOIT AV G"
+  },
+  {
+    "reference": "78152-78R02-5PK",
+    "designation_2": "CAPUCHON MOULURE DE TOIT AV G"
+  },
+  {
+    "reference": "78771-54P00-000",
+    "designation_2": "DEFLECTEURE TOIT PANORAMIQUE"
+  }
+]
+
+QUERY 2
+SELECT DISTINCT designation_2 FROM parts WHERE designation_2 ILIKE '%EMBRAYAGE%' ORDER BY 1;
+RESULT
+[
+  {
+    "designation_2": "BRAS D'EMBRAYAGE"
+  },
+  {
+    "designation_2": "BUTEE EMBRAYAGE"
+  },
+  {
+    "designation_2": "CABLE EMBRAYAGE"
+  },
+  {
+    "designation_2": "CAPTEUR DEMBRAYAGE"
+  },
+  {
+    "designation_2": "CAPUCHON VERROU RACCORD CABLE EMBRAYAGE"
+  },
+  {
+    "designation_2": "DISQUE EMBRAYAGE"
+  },
+  {
+    "designation_2": "DURITE HUILE EMBRAYAGE"
+  },
+  {
+    "designation_2": "DURITE HUILE EMBRAYAGES"
+  },
+  {
+    "designation_2": "EMETTEUR D'EMBRAYAGE"
+  },
+  {
+    "designation_2": "EMETTEUR EMBRAYAGE"
+  },
+  {
+    "designation_2": "ÉMETTEUR EMBRAYAGE"
+  },
+  {
+    "designation_2": "FOURCHETTE D'EMBRAYAGE"
+  },
+  {
+    "designation_2": "KIT EMBRAYAGE"
+  },
+  {
+    "designation_2": "KIT EMBRAYAGE CELERIO"
+  },
+  {
+    "designation_2": "PIPE D'HUILE D'EMBRAYAGE"
+  },
+  {
+    "designation_2": "PISTON ACTIONNEUR EMBRAYAGE AGS"
+  },
+  {
+    "designation_2": "PISTON D'EMBRAYAGE"
+  },
+  {
+    "designation_2": "PLATEAU EMBRAYAGE"
+  },
+  {
+    "designation_2": "RECEPTEUR EMBRAYAGE"
+  },
+  {
+    "designation_2": "RÉCEPTEUR EMBRAYAGE"
+  },
+  {
+    "designation_2": "RESSORT EMBRAYAGE"
+  },
+  {
+    "designation_2": "SOUFFLET ACTIONNEUR EMBRAYAGE AGS"
+  },
+  {
+    "designation_2": "SUPPORT DURITE HUILE EMBRAYAGE"
+  }
+]
+
+QUERY 3
+SELECT p.reference, p.designation_2, COUNT(f.*) AS fits_ciaz FROM parts p LEFT JOIN fitment f ON f.part_reference = p.reference AND f.type_code = 'AVB415-TYPE2' WHERE p.designation_2 ILIKE '%STABILISATRICE%' GROUP BY 1,2 ORDER BY 3 DESC;
+RESULT
+[
+  {
+    "reference": "42431M82R00",
+    "designation_2": "SILENBLOC BRAS STABILISATRICE",
+    "fits_ciaz": "1"
+  },
+  {
+    "reference": "42311M55R10",
+    "designation_2": "BARRE STABILISATRICE AV",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42311M65M00",
+    "designation_2": "BARRE STABILISATRICE AV",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42311M68P00",
+    "designation_2": "BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42311M72R00",
+    "designation_2": "BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42311M74L10",
+    "designation_2": "BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42311M76M00",
+    "designation_2": "BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42311M80T00",
+    "designation_2": "BARRE STABILISATRICE AV",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42412-77R00-000",
+    "designation_2": "SILENT BLOC BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42412M80T00",
+    "designation_2": "SILENT BLOC BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42415-77R00-000",
+    "designation_2": "SUPPORT BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42420M78L02",
+    "designation_2": "BIELLETTE DE BARRE STABILISATRICE AV",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42431-54P00-000",
+    "designation_2": "SILENTBLOC BRAS STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42431-71L00-000",
+    "designation_2": "SILENBLOC BRAS STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42431M55R00",
+    "designation_2": "SILENTBLOC BRAS STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42431M68K00",
+    "designation_2": "SILENBLOC BRAS STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42431M68P00",
+    "designation_2": "SILENBLOC BRAS STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42431M72R00",
+    "designation_2": "SILENBLOC BRAS STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42431M74L01",
+    "designation_2": "SILENBLOC BRAS STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42431M79M00",
+    "designation_2": "SILENBLOC BRAS STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42431M82P00",
+    "designation_2": "SILENTBLOC DE BARRE STABILISATRICE AV",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42441M68P00",
+    "designation_2": "SUPPORT BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42311M55R00",
+    "designation_2": "BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "42441M74L00",
+    "designation_2": "SUPPORT BARRE STABILISATRICE",
+    "fits_ciaz": "0"
+  }
+]
+
+
+CELERIO ROOF / LINING QUERY
+SELECT p.reference, p.designation_2,
+  (SELECT COUNT(*) FROM fitment f WHERE f.part_reference = p.reference
+     AND regexp_replace(f.type_code,'-TYPE-','-TYPE') = 'AVH310-TYPE1') AS fits_celerio
+FROM parts p
+WHERE p.designation_2 ILIKE 'TOIT%' OR p.designation_2 ILIKE 'REVETEMENT%'
+   OR p.designation_2 ILIKE '%CIEL%' OR p.designation_2 ILIKE '%HABILLAGE%TOIT%'
+ORDER BY 2;
+RESULT
+[
+  {
+    "reference": "76640M55U00-R3F",
+    "designation_2": "REVETEMENT AILE AR G",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "76280M76M00-5PK",
+    "designation_2": "REVETEMENT AILE AR G",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "76280M81R00-5PK",
+    "designation_2": "REVETEMENT AILE AR G",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "76640M56R00-R3F",
+    "designation_2": "REVETEMENT AILE AR G",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "76640M79M00-R3F",
+    "designation_2": "REVETEMENT AILE AR G",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "78111M81R60-6GS",
+    "designation_2": "REVETEMENT DE TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "76191M55T00-5PK",
+    "designation_2": "REVETEMENT JUPE AR",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "76191-54P01-5PK",
+    "designation_2": "REVETEMENT JUPE AR",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "76191M74L10-5PK",
+    "designation_2": "REVETEMENT JUPE AR",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "76191M76M00-P4Z",
+    "designation_2": "REVETEMENT JUPE AR",
+    "fits_celerio": "1"
+  },
+  {
+    "reference": "65111-78R02-000",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "65111M55R00",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "65111M56R00",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "65111M73R00",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "65111M75T00",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "65111M76M00",
+    "designation_2": "TOIT",
+    "fits_celerio": "1"
+  },
+  {
+    "reference": "65111M79M00",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "65111M81R00",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "65111M55U00",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "65111M80T01",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "65111-54PV0-000",
+    "designation_2": "TOIT",
+    "fits_celerio": "0"
+  },
+  {
+    "reference": "78700-54P01-PLT",
+    "designation_2": "TOIT PANORAMIQUE COMPLET",
+    "fits_celerio": "0"
+  }
+]
+
+
+CLARIFICATION SERVICE SOURCE OUTPUT
+COMMAND: Select-String -Path src\services\clarification.service.ts -Pattern 'distinguishingWords|buildQuestion' -Context 12,25
+
+  src\services\clarification.service.ts:198:    }
+  src\services\clarification.service.ts:199:    if (requested.sides.length === 0 && existing.sides.length > 1) {
+  src\services\clarification.service.ts:200:      return {
+  src\services\clarification.service.ts:201:        needed: true,
+  src\services\clarification.service.ts:202:        variants: existing.sides.map((side) => formatPositionLabel({ axes: [], sides: [side], levels: [] })),
+  src\services\clarification.service.ts:203:        dimension: 'side',
+  src\services\clarification.service.ts:204:      };
+  src\services\clarification.service.ts:205:    }
+  src\services\clarification.service.ts:206:
+  src\services\clarification.service.ts:207:    // Distinct parts behind a one-word query ("capot" → tige, serrure, calle…).
+  src\services\clarification.service.ts:208:    // Request words ("je veux", "svp") and positions do not count as words of the query.
+  src\services\clarification.service.ts:209:    if (hasAnyPosition(requested) || queryWords.length > 1) return { needed: false };
+> src\services\clarification.service.ts:210:    const variants = this.distinguishingWords(candidates, queryKeys);
+  src\services\clarification.service.ts:211:    return variants.length >= 2 ? { needed: true, variants, dimension: 'type' } : { needed: false };
+  src\services\clarification.service.ts:212:  }
+  src\services\clarification.service.ts:213:
+  src\services\clarification.service.ts:214:  private mixedPositionLabels(candidates: any[]): string[] {
+  src\services\clarification.service.ts:215:    const groups: { key: string; labels: Map<string, 'axis' | 'side'> }[] = [];
+  src\services\clarification.service.ts:216:    for (const product of candidates) {
+  src\services\clarification.service.ts:217:      const key = this.groupKey(product);
+  src\services\clarification.service.ts:218:      let group = groups.find((existing) => keysMatch(existing.key, key));
+  src\services\clarification.service.ts:219:      if (!group) {
+  src\services\clarification.service.ts:220:        group = { key, labels: new Map() };
+  src\services\clarification.service.ts:221:        groups.push(group);
+  src\services\clarification.service.ts:222:      }
+  src\services\clarification.service.ts:223:
+  src\services\clarification.service.ts:224:      const actual = getCatalogPositions(product);
+  src\services\clarification.service.ts:225:      if (actual.levels.length > 0) continue;
+  src\services\clarification.service.ts:226:      const hasAxis = actual.axes.length > 0;
+  src\services\clarification.service.ts:227:      const hasSide = actual.sides.length > 0;
+  src\services\clarification.service.ts:228:      if (hasAxis === hasSide) continue;
+  src\services\clarification.service.ts:229:
+  src\services\clarification.service.ts:230:      const label = formatPositionLabel({ axes: actual.axes, sides: actual.sides, levels: [] });
+  src\services\clarification.service.ts:231:      group.labels.set(label, hasAxis ? 'axis' : 'side');
+  src\services\clarification.service.ts:232:    }
+  src\services\clarification.service.ts:233:
+  src\services\clarification.service.ts:234:    for (const group of groups) {
+  src\services\clarification.service.ts:235:      if (new Set(group.labels.values()).size === 2) return [...group.labels.keys()];
+  src\services\clarification.service.ts:236:    }
+  src\services\clarification.service.ts:237:    return [];
+  src\services\clarification.service.ts:238:  }
+  src\services\clarification.service.ts:239:
+> src\services\clarification.service.ts:240:  buildQuestion(partLabel: string, _variants: string[], dimension: ClarificationDimension): string {
+  src\services\clarification.service.ts:241:    // const variantList = _variants.map((variant) => `• ${variant.charAt(0).toUpperCase()}${variant.slice(1)}`).join('\n');
+  src\services\clarification.service.ts:242:    const dimensionLabel = dimension === 'position' ? 'la position' : dimension === 'side' ? 'le côté' : 'le type';
+  src\services\clarification.service.ts:243:    const label = dedupeAdjacentWords(partLabel ?? '');
+  src\services\clarification.service.ts:244:    const opening = label ? `Merci pour votre demande concernant ${label}.` : 'Merci pour votre demande.';
+  src\services\clarification.service.ts:245:    return (
+  src\services\clarification.service.ts:246:      `${opening}\n\n` +
+  src\services\clarification.service.ts:247:      `Afin d'identifier précisément la pièce compatible, merci de préciser ${dimensionLabel} :\n\n` +
+  src\services\clarification.service.ts:248:      // `${variantList}\n\n` +
+  src\services\clarification.service.ts:249:      `Dès confirmation, je pourrai vous communiquer la référence et le prix.`
+  src\services\clarification.service.ts:250:    );
+  src\services\clarification.service.ts:251:  }
+  src\services\clarification.service.ts:252:
+  src\services\clarification.service.ts:253:  // ─── internals ──────────────────────────────────────────────────
+  src\services\clarification.service.ts:254:  private isGenericQuery(message: string): boolean {
+  src\services\clarification.service.ts:255:    const text = message.trim();
+  src\services\clarification.service.ts:256:    return GENERIC_QUERY_PATTERNS.some((pattern) => pattern.test(text));
+  src\services\clarification.service.ts:257:  }
+  src\services\clarification.service.ts:258:
+  src\services\clarification.service.ts:259:  /**
+  src\services\clarification.service.ts:260:   * Positions that really exist for the same part. Candidates are grouped by
+  src\services\clarification.service.ts:261:   * their name without positions (spelling variants such as PARE / PARA CHOC
+  src\services\clarification.service.ts:262:   * fall in the same group); a dimension counts only when one group exists
+  src\services\clarification.service.ts:263:   * in several values of it.
+  src\services\clarification.service.ts:264:   */
+  src\services\clarification.service.ts:265:  private existingPositions(candidates: any[]): { axes: Axis[]; sides: Side[] } {
+  src\services\clarification.service.ts:325:    } else {
+  src\services\clarification.service.ts:326:      variants.sort((a, b) => b.size - a.size || a.label.localeCompare(b.label));
+  src\services\clarification.service.ts:327:    }
+  src\services\clarification.service.ts:328:    return variants
+  src\services\clarification.service.ts:329:      .slice(0, MAX_TYPE_VARIANTS)
+  src\services\clarification.service.ts:330:      .map((entry) => {
+  src\services\clarification.service.ts:331:        const key = compactKey([entry.label.split(' ')[0]]);
+  src\services\clarification.service.ts:332:        return CLUTCH_TYPE_PRIORITY.find((type) => type.key === key)?.label ?? entry.label;
+  src\services\clarification.service.ts:333:      });
+  src\services\clarification.service.ts:334:  }
+  src\services\clarification.service.ts:335:
+  src\services\clarification.service.ts:336:  /** Words present in some candidates but not in all: what makes them different parts. */
+> src\services\clarification.service.ts:337:  private distinguishingWords(candidates: any[], queryKeys: ReadonlySet<string>): string[] {
+  src\services\clarification.service.ts:338:    const counts = new Map<string, { label: string; count: number }>();
+  src\services\clarification.service.ts:339:    let counted = 0;
+  src\services\clarification.service.ts:340:    for (const product of candidates) {
+  src\services\clarification.service.ts:341:      const french = String(product.designation2 ?? product.designation_2 ?? '').trim();
+  src\services\clarification.service.ts:342:      if (french.length === 0) continue;
+  src\services\clarification.service.ts:343:      counted += 1;
+  src\services\clarification.service.ts:344:      const seen = new Set<string>();
+  src\services\clarification.service.ts:345:      for (const raw of french.split(/[\s/(),-]+/)) {
+  src\services\clarification.service.ts:346:        const tokens = contentTokens(raw);
+  src\services\clarification.service.ts:347:        if (tokens.length !== 1) continue;
+  src\services\clarification.service.ts:348:        const token = tokens[0];
+  src\services\clarification.service.ts:349:        if (token.length < 3 || /\d/.test(token) || isPositionToken(token) || isFillerToken(token) || NOISE_TOKENS.has(token)) continue;
+  src\services\clarification.service.ts:350:        const key = compactKey([token]);
+  src\services\clarification.service.ts:351:        if (queryKeys.has(key) || seen.has(key)) continue;
+  src\services\clarification.service.ts:352:        seen.add(key);
+  src\services\clarification.service.ts:353:        const entry = counts.get(key);
+  src\services\clarification.service.ts:354:        if (entry) entry.count += 1;
+  src\services\clarification.service.ts:355:        else counts.set(key, { label: raw.toLowerCase(), count: 1 });
+  src\services\clarification.service.ts:356:      }
+  src\services\clarification.service.ts:357:    }
+  src\services\clarification.service.ts:358:    return [...counts.values()]
+  src\services\clarification.service.ts:359:      .filter((entry) => entry.count < counted)
+  src\services\clarification.service.ts:360:      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+  src\services\clarification.service.ts:361:      .slice(0, MAX_TYPE_VARIANTS)
+  src\services\clarification.service.ts:362:      .map((entry) => entry.label);
+
+
+
+
+CLARIFICATION LABEL PATCH
+File: src\services\clarification.service.ts
+if (token.length > 4 && token.startsWith(''d'') && queryKeys.has(compactKey([token.slice(1)]))) continue;
+
+REGRESSION TEST ADDED
+File: src\services\clarification.service.spec.ts
+it(''does not offer DEMBRAYAGE as a separate type for EMBRAYAGE'', ...);
+
+CLARIFICATION JEST TEST
+Command: node node_modules/jest/bin/jest.js --runInBand services/clarification.service.spec.ts
+PASS src/services/clarification.service.spec.ts
+  ClarificationService: positions come from the candidates
+    √ anomaly 1: a generic "pare choc" asks front/rear instead of returning the rear bumper (5 ms)
+    √ does not ask again once the position is typed (1 ms)
+    √ hood: a single candidate generates no position question (1 ms)
+    √ hood hinge: asks only left/right (1 ms)
+    √ asks all existing positions when the part has side variants and an axis variant (1 ms)
+    √ does not expose English OEM words as type variants (1 ms)
+    √ uses only French designation words when the search description also contains English
+    √ compares distinguishing words only across candidates with French names (1 ms)
+    √ asks which kind of part before its side for a bare multi-part query (2 ms)
+    √ asks the type for a multi-word query when none of the candidates is the bare part (1 ms)
+    √ does not ask for a type when no candidate matches the requested stabilizer part
+    √ does not ask the type when a multi-word query has a matching bare part (1 ms)
+    √ offers primary clutch types first and ignores the split spelling DEMBRAYAGE
+    √ does not offer DEMBRAYAGE as a separate type for EMBRAYAGE
+    √ removes adjacent duplicate words from the clarification header (1 ms)
+    √ keeps the clarification question while hiding candidate suggestions (1 ms)
+    √ recognizes an affirmative answer to an unknown-word confirmation (1 ms)
+    √ does not accept a position as the answer to a type or side question (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       18 passed, 18 total
+Snapshots:   0 total
+Time:        1.012 s
+Ran all test suites matching services/clarification.service.spec.ts.
+
+JEST_EXIT_CODE=0
+
+
+CIAZ EMBRAYAGE FITMENT QUERY
+QUERY
+SELECT p.reference, p.designation_2,
+  (SELECT COUNT(*) FROM fitment f WHERE f.part_reference = p.reference
+     AND regexp_replace(f.type_code,'-TYPE-','-TYPE') = 'AVB415-TYPE2') AS fits_ciaz
+FROM parts p WHERE p.designation_2 ILIKE '%EMBRAYAGE%' ORDER BY 3 DESC, 2;
+RESULT
+[
+  {
+    "reference": "37970M74L01",
+    "designation_2": "CAPTEUR DEMBRAYAGE",
+    "fits_ciaz": "1"
+  },
+  {
+    "reference": "22400M72R00",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "1"
+  },
+  {
+    "reference": "23830M79M01",
+    "designation_2": "DURITE HUILE EMBRAYAGES",
+    "fits_ciaz": "1"
+  },
+  {
+    "reference": "23810M79M01",
+    "designation_2": "ÉMETTEUR EMBRAYAGE",
+    "fits_ciaz": "1"
+  },
+  {
+    "reference": "22100M72R00",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "1"
+  },
+  {
+    "reference": "23856M79M00",
+    "designation_2": "RECEPTEUR EMBRAYAGE",
+    "fits_ciaz": "1"
+  },
+  {
+    "reference": "23820M79M00",
+    "designation_2": "RÉCEPTEUR EMBRAYAGE",
+    "fits_ciaz": "1"
+  },
+  {
+    "reference": "23871M68L00",
+    "designation_2": "SUPPORT DURITE HUILE EMBRAYAGE",
+    "fits_ciaz": "1"
+  },
+  {
+    "reference": "23266M68P00",
+    "designation_2": "BRAS D'EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23265M80T00",
+    "designation_2": "BUTEE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23265-64P20-000",
+    "designation_2": "BUTEE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23265-81A40-000",
+    "designation_2": "BUTEE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23265M78T00",
+    "designation_2": "BUTEE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "98068922",
+    "designation_2": "CABLE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23710M78T20",
+    "designation_2": "CABLE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23710M77P60",
+    "designation_2": "CABLE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23710M76M40",
+    "designation_2": "CABLE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23710M74L00",
+    "designation_2": "CABLE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23710M62S01",
+    "designation_2": "CABLE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23710M81R00",
+    "designation_2": "CABLE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "37970-68J00-000",
+    "designation_2": "CAPTEUR DEMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "37970M71M00",
+    "designation_2": "CAPTEUR DEMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "37970-64J00-000",
+    "designation_2": "CAPTEUR DEMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23922M75J00",
+    "designation_2": "CAPUCHON VERROU RACCORD CABLE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400-61M01-000",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M75T40",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M76M01",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M76M03",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M76M22",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M78T00",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M80T00",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M81R00",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M81R20",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M83K02",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M83K03",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400-78R00-000",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M60M20",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M68P20",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22400M66R00",
+    "designation_2": "DISQUE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23830M55T40",
+    "designation_2": "DURITE HUILE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23830M68P01",
+    "designation_2": "DURITE HUILE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23830M68P02",
+    "designation_2": "DURITE HUILE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23830M75T00",
+    "designation_2": "DURITE HUILE EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23856-79J00-000",
+    "designation_2": "EMETTEUR D'EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23810M80T20",
+    "designation_2": "EMETTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23810-78R00-000",
+    "designation_2": "ÉMETTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23810M55T00",
+    "designation_2": "ÉMETTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23810M68P02",
+    "designation_2": "ÉMETTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23810M68P22",
+    "designation_2": "ÉMETTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23810-54P00-000",
+    "designation_2": "ÉMETTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23211-77R00-000",
+    "designation_2": "FOURCHETTE D'EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22011M76M03",
+    "designation_2": "KIT EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "K-EM",
+    "designation_2": "KIT EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22011M78L00",
+    "designation_2": "KIT EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "205306",
+    "designation_2": "KIT EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22011M76M01",
+    "designation_2": "KIT EMBRAYAGE CELERIO",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23830-78R20-000",
+    "designation_2": "PIPE D'HUILE D'EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23830M79M00",
+    "designation_2": "PIPE D'HUILE D'EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23830-61M00-000",
+    "designation_2": "PIPE D'HUILE D'EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23830M69P02",
+    "designation_2": "PIPE D'HUILE D'EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "2640TM76ME1",
+    "designation_2": "PISTON ACTIONNEUR EMBRAYAGE AGS",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "2641TM76ME0",
+    "designation_2": "PISTON D'EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M83K60",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M78T00",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M76M00",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M75T20",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M68P00",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M67K40",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M66R42",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M66R22",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M66R20",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M66R02",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M60M00",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100-78R01-000",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100-78R00-000",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100-61M00-000",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "22100M80T00",
+    "designation_2": "PLATEAU EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23820M80T01",
+    "designation_2": "RECEPTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23820M55T00",
+    "designation_2": "RECEPTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23820M79M01",
+    "designation_2": "RÉCEPTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23820M74T00",
+    "designation_2": "RÉCEPTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23820M68P00",
+    "designation_2": "RÉCEPTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23820-77R00-000",
+    "designation_2": "RÉCEPTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23820-77R01-000",
+    "designation_2": "RÉCEPTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23820-79J00-000",
+    "designation_2": "RÉCEPTEUR EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "23269M76M00",
+    "designation_2": "RESSORT EMBRAYAGE",
+    "fits_ciaz": "0"
+  },
+  {
+    "reference": "26424M76ME0",
+    "designation_2": "SOUFFLET ACTIONNEUR EMBRAYAGE AGS",
+    "fits_ciaz": "0"
+  }
+]
+
+REFRESHED CLARIFICATION SERVICE SOURCE OUTPUT
+COMMAND: Select-String -Path src\services\clarification.service.ts -Pattern 'distinguishingWords|buildQuestion' -Context 12,25
+
+  src\services\clarification.service.ts:198:    }
+  src\services\clarification.service.ts:199:    if (requested.sides.length === 0 && existing.sides.length > 1) {
+  src\services\clarification.service.ts:200:      return {
+  src\services\clarification.service.ts:201:        needed: true,
+  src\services\clarification.service.ts:202:        variants: existing.sides.map((side) => formatPositionLabel({ axes: [], sides: [side], levels: [] })),
+  src\services\clarification.service.ts:203:        dimension: 'side',
+  src\services\clarification.service.ts:204:      };
+  src\services\clarification.service.ts:205:    }
+  src\services\clarification.service.ts:206:
+  src\services\clarification.service.ts:207:    // Distinct parts behind a one-word query ("capot" → tige, serrure, calle…).
+  src\services\clarification.service.ts:208:    // Request words ("je veux", "svp") and positions do not count as words of the query.
+  src\services\clarification.service.ts:209:    if (hasAnyPosition(requested) || queryWords.length > 1) return { needed: false };
+> src\services\clarification.service.ts:210:    const variants = this.distinguishingWords(candidates, queryKeys);
+  src\services\clarification.service.ts:211:    return variants.length >= 2 ? { needed: true, variants, dimension: 'type' } : { needed: false };
+  src\services\clarification.service.ts:212:  }
+  src\services\clarification.service.ts:213:
+  src\services\clarification.service.ts:214:  private mixedPositionLabels(candidates: any[]): string[] {
+  src\services\clarification.service.ts:215:    const groups: { key: string; labels: Map<string, 'axis' | 'side'> }[] = [];
+  src\services\clarification.service.ts:216:    for (const product of candidates) {
+  src\services\clarification.service.ts:217:      const key = this.groupKey(product);
+  src\services\clarification.service.ts:218:      let group = groups.find((existing) => keysMatch(existing.key, key));
+  src\services\clarification.service.ts:219:      if (!group) {
+  src\services\clarification.service.ts:220:        group = { key, labels: new Map() };
+  src\services\clarification.service.ts:221:        groups.push(group);
+  src\services\clarification.service.ts:222:      }
+  src\services\clarification.service.ts:223:
+  src\services\clarification.service.ts:224:      const actual = getCatalogPositions(product);
+  src\services\clarification.service.ts:225:      if (actual.levels.length > 0) continue;
+  src\services\clarification.service.ts:226:      const hasAxis = actual.axes.length > 0;
+  src\services\clarification.service.ts:227:      const hasSide = actual.sides.length > 0;
+  src\services\clarification.service.ts:228:      if (hasAxis === hasSide) continue;
+  src\services\clarification.service.ts:229:
+  src\services\clarification.service.ts:230:      const label = formatPositionLabel({ axes: actual.axes, sides: actual.sides, levels: [] });
+  src\services\clarification.service.ts:231:      group.labels.set(label, hasAxis ? 'axis' : 'side');
+  src\services\clarification.service.ts:232:    }
+  src\services\clarification.service.ts:233:
+  src\services\clarification.service.ts:234:    for (const group of groups) {
+  src\services\clarification.service.ts:235:      if (new Set(group.labels.values()).size === 2) return [...group.labels.keys()];
+  src\services\clarification.service.ts:236:    }
+  src\services\clarification.service.ts:237:    return [];
+  src\services\clarification.service.ts:238:  }
+  src\services\clarification.service.ts:239:
+> src\services\clarification.service.ts:240:  buildQuestion(partLabel: string, _variants: string[], dimension: ClarificationDimension): string {
+  src\services\clarification.service.ts:241:    // const variantList = _variants.map((variant) => `• ${variant.charAt(0).toUpperCase()}${variant.slice(1)}`).join('\n');
+  src\services\clarification.service.ts:242:    const dimensionLabel = dimension === 'position' ? 'la position' : dimension === 'side' ? 'le côté' : 'le type';
+  src\services\clarification.service.ts:243:    const label = dedupeAdjacentWords(partLabel ?? '');
+  src\services\clarification.service.ts:244:    const opening = label ? `Merci pour votre demande concernant ${label}.` : 'Merci pour votre demande.';
+  src\services\clarification.service.ts:245:    return (
+  src\services\clarification.service.ts:246:      `${opening}\n\n` +
+  src\services\clarification.service.ts:247:      `Afin d'identifier précisément la pièce compatible, merci de préciser ${dimensionLabel} :\n\n` +
+  src\services\clarification.service.ts:248:      // `${variantList}\n\n` +
+  src\services\clarification.service.ts:249:      `Dès confirmation, je pourrai vous communiquer la référence et le prix.`
+  src\services\clarification.service.ts:250:    );
+  src\services\clarification.service.ts:251:  }
+  src\services\clarification.service.ts:252:
+  src\services\clarification.service.ts:253:  // ─── internals ──────────────────────────────────────────────────
+  src\services\clarification.service.ts:254:  private isGenericQuery(message: string): boolean {
+  src\services\clarification.service.ts:255:    const text = message.trim();
+  src\services\clarification.service.ts:256:    return GENERIC_QUERY_PATTERNS.some((pattern) => pattern.test(text));
+  src\services\clarification.service.ts:257:  }
+  src\services\clarification.service.ts:258:
+  src\services\clarification.service.ts:259:  /**
+  src\services\clarification.service.ts:260:   * Positions that really exist for the same part. Candidates are grouped by
+  src\services\clarification.service.ts:261:   * their name without positions (spelling variants such as PARE / PARA CHOC
+  src\services\clarification.service.ts:262:   * fall in the same group); a dimension counts only when one group exists
+  src\services\clarification.service.ts:263:   * in several values of it.
+  src\services\clarification.service.ts:264:   */
+  src\services\clarification.service.ts:265:  private existingPositions(candidates: any[]): { axes: Axis[]; sides: Side[] } {
+  src\services\clarification.service.ts:325:    } else {
+  src\services\clarification.service.ts:326:      variants.sort((a, b) => b.size - a.size || a.label.localeCompare(b.label));
+  src\services\clarification.service.ts:327:    }
+  src\services\clarification.service.ts:328:    return variants
+  src\services\clarification.service.ts:329:      .slice(0, MAX_TYPE_VARIANTS)
+  src\services\clarification.service.ts:330:      .map((entry) => {
+  src\services\clarification.service.ts:331:        const key = compactKey([entry.label.split(' ')[0]]);
+  src\services\clarification.service.ts:332:        return CLUTCH_TYPE_PRIORITY.find((type) => type.key === key)?.label ?? entry.label;
+  src\services\clarification.service.ts:333:      });
+  src\services\clarification.service.ts:334:  }
+  src\services\clarification.service.ts:335:
+  src\services\clarification.service.ts:336:  /** Words present in some candidates but not in all: what makes them different parts. */
+> src\services\clarification.service.ts:337:  private distinguishingWords(candidates: any[], queryKeys: ReadonlySet<string>): string[] {
+  src\services\clarification.service.ts:338:    const counts = new Map<string, { label: string; count: number }>();
+  src\services\clarification.service.ts:339:    let counted = 0;
+  src\services\clarification.service.ts:340:    for (const product of candidates) {
+  src\services\clarification.service.ts:341:      const french = String(product.designation2 ?? product.designation_2 ?? '').trim();
+  src\services\clarification.service.ts:342:      if (french.length === 0) continue;
+  src\services\clarification.service.ts:343:      counted += 1;
+  src\services\clarification.service.ts:344:      const seen = new Set<string>();
+  src\services\clarification.service.ts:345:      for (const raw of french.split(/[\s/(),-]+/)) {
+  src\services\clarification.service.ts:346:        const tokens = contentTokens(raw);
+  src\services\clarification.service.ts:347:        if (tokens.length !== 1) continue;
+  src\services\clarification.service.ts:348:        const token = tokens[0];
+  src\services\clarification.service.ts:349:        if (token.length < 3 || /\d/.test(token) || isPositionToken(token) || isFillerToken(token) || NOISE_TOKENS.has(token)) continue;
+  src\services\clarification.service.ts:350:        const key = compactKey([token]);
+  src\services\clarification.service.ts:351:        if (queryKeys.has(key) || seen.has(key)) continue;
+  src\services\clarification.service.ts:352:        if (token.length > 4 && token.startsWith('d') && queryKeys.has(compactKey([token.slice(1)]))) continue;
+  src\services\clarification.service.ts:353:        seen.add(key);
+  src\services\clarification.service.ts:354:        const entry = counts.get(key);
+  src\services\clarification.service.ts:355:        if (entry) entry.count += 1;
+  src\services\clarification.service.ts:356:        else counts.set(key, { label: raw.toLowerCase(), count: 1 });
+  src\services\clarification.service.ts:357:      }
+  src\services\clarification.service.ts:358:    }
+  src\services\clarification.service.ts:359:    return [...counts.values()]
+  src\services\clarification.service.ts:360:      .filter((entry) => entry.count < counted)
+  src\services\clarification.service.ts:361:      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+  src\services\clarification.service.ts:362:      .slice(0, MAX_TYPE_VARIANTS)
+
+
+
+NOTE: An initial npx-based capture was interrupted by a PowerShell native-stream error before the query/report append. The direct Node/Jest capture above is the completed run.
+
+FINAL VALIDATION — npm run build
+EXIT_CODE=0
+
+> suzuki-backend@0.0.1 build
+> nest build
+
+
+
+FINAL VALIDATION — npx jest --runInBand
+ENV: SYNC_ENABLED=false; SEARCH_PARTIAL_POLICY=block; SEARCH_DROPPED_WORD_POLICY=block; UNKNOWN_WORD_RESOLVER_MODE=off
+EXIT_CODE=0
+[31m[Nest] 24148  - [39m16/12/2026 10:49:15 [31m  ERROR[39m [38;5;3m[ErpSyncService] [39m[31m[SYNC] failed: Full ERP sync returned no rows for required entities: vehicle, part[39m
+Error: Full ERP sync returned no rows for required entities: vehicle, part
+    at ErpSyncService.runSync (D:\house_md\Suzuki\suzuki-backend\src\sync\erp-sync.service.ts:252:17)
+    at Object.<anonymous> (D:\house_md\Suzuki\suzuki-backend\src\sync\erp-sync.service.spec.ts:164:20)
+[31m[Nest] 24148  - [39m16/12/2026 10:49:15 [31m  ERROR[39m [38;5;3m[ErpSyncService] [39m[31m[SYNC] failed: Full ERP sync returned no rows for required entities: vehicle, part[39m
+Error: Full ERP sync returned no rows for required entities: vehicle, part
+    at ErpSyncService.runSync (D:\house_md\Suzuki\suzuki-backend\src\sync\erp-sync.service.ts:252:17)
+    at Object.<anonymous> (D:\house_md\Suzuki\suzuki-backend\src\sync\erp-sync.service.spec.ts:171:13)
+[31m[Nest] 24148  - [39m16/12/2026 10:49:15 [31m  ERROR[39m [38;5;3m[ErpSyncService] [39m[31m[SYNC] fitment: refusing to delete 99/100 rows missing from the ERP[39m
+PASS src/sync/erp-sync.service.spec.ts
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:15 [33m   WARN[39m [38;5;3m[ErpSyncService] [39m[33m[SYNC] part row skipped: source missing[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":2,"upserted":1,"invalid":1,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":2,"upserted":2,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] CRON started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:15 [33m   WARN[39m [38;5;3m[ErpSyncService] [39m[33m[SYNC] stock row skipped: stockConsolide missing or not numeric[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":1,"upserted":0,"invalid":1,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:15 [33m   WARN[39m [38;5;3m[ErpSyncService] [39m[33m[SYNC] stock row skipped: stockConsolide missing or not numeric[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":1,"upserted":0,"invalid":1,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] CRON started (source=fake, full)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, full)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, full)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:15 [33m   WARN[39m [38;5;3m[ErpSyncService] [39m[33m[SYNC] could not refresh vehicle models: boom[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":1,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":1}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":1,"upserted":0,"invalid":0,"failed":0,"deleted":1,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":1}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":1,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":1,"upserted":1,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0,"pruneBlocked":99}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] MANUAL started (source=fake, since 2026-09-30T22:00:00.000Z)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleTypeMaster: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicleModelMap: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] vehicle: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] part: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] stock: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] fitment: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:15 [32m    LOG[39m [38;5;3m[ErpSyncService] [39m[32m[SYNC] itemReference: {"received":0,"upserted":0,"invalid":0,"failed":0,"deleted":0,"pendingDeletes":0}[39m
+PASS src/services/chat-orchestrator.service.spec.ts
+PASS src/chat/advanced-search.service.spec.ts
+[32m[Nest] 24148  - [39m16/12/2026 10:49:17 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Article normalized to: "embrayage"[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:17 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[AI-SEGMENT] "abcdefghi" â†’ [abc, defghi][39m
+PASS src/verification/verification.controller.spec.ts
+PASS src/chat/part-constraints.spec.ts
+PASS src/services/clarification.service.spec.ts
+PASS src/app.controller.spec.ts
+PASS src/verification/verification.service.spec.ts
+[32m[Nest] 24148  - [39m16/12/2026 10:49:19 [32m    LOG[39m [38;5;3m[VerificationService] [39m[32mProcessing upload â€” image/png, 0.1 KB[39m
+PASS src/chat/catalog-verifier.spec.ts
+PASS src/services/ai-query-normalizer.service.spec.ts
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m[TYPO-REPAIR] "CONDUTCEUR" â†’ "conducteur"[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m[TYPO-REPAIR] "SWTCHE" â†’ "switche"[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m[TYPO-REPAIR] "DOUILE" â†’ "douille"[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "Moutour" â†’ "moteur" (0.85)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "Et combien ?" â†’ "combien" (0.3)[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33mâš ï¸ AI interpretation not grounded in catalog vocabulary: "retroviseur" â€” using deterministic interpretation[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "Et lâ€™autre cÃ´tÃ© ?" â†’ "retroviseur droite" (0.85)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "Et l autre cote ?" â†’ "retroviseur droite" (0.85)[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m[NORMALIZER-FALLBACK] Fuzzy correction: "parbrize" â†’ "parebrise"[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "parbrize" â†’ "pare brise" (0.9)[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33mâš ï¸ AI interpretation not grounded in catalog vocabulary: "windshield cover" â€” using deterministic interpretation[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33mâš ï¸ AI interpretation not grounded in catalog vocabulary: "pare brise" â€” using deterministic interpretation[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "Filtre Ã  air" â†’ "filtre a air" (0.92)[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33mâš ï¸ AI interpretation not grounded in catalog vocabulary: "pare brise" â€” using deterministic interpretation[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "retroviseur droit" â†’ "retroviseur droite" (0.85)[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33mâš ï¸ AI failed: OpenAI unavailable[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m[POSITION-DRIFT] "Salem, n7eb COUSSINET PALIER VILEBREQUIN SUP 0,25 ROUGE/MARRON lel BALENO. Mawjoud ? W ch7al ?" â†’ AI "coussinet palier vilebrequin 0,25 rouge marron" â€” AI positions {"axes":[],"sides":[],"levels":[]} not supported by the customer's words {"axes":[],"sides":[],"levels":["SUP"]}; restoring[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "Salem, n7eb COUSSINET PALIER VILEBREQUIN SUP 0,25 ROUGE/MARRON lel BALENO. Mawjoud ? W ch7al ?" â†’ "coussinet palier vilebrequin 0 25 rouge marron sup" (0.55)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "vilbrequin" â†’ "vilebrequin" (0.9)[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33mâš ï¸ AI failed: OpenAI unavailable[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:20 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33mâš ï¸ AI failed: OpenAI unavailable[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:20 [32m    LOG[39m [38;5;3m[AIQueryNormalizerService] [39m[32mâœ… AI: "Joint de lÃ¨che-vitre avant gauche" â†’ "joint lecheur de vitre avant gauche" (0.9)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:21 [32m    LOG[39m [38;5;3m[StockController] [39m[32m[BULK-STOCK] 1 refs checked â€” 0 disponible[39m
+PASS src/stock/stock.controller.spec.ts
+PASS src/chat/intelligence.service.spec.ts
+[31m[Nest] 24148  - [39m16/12/2026 10:49:22 [31m  ERROR[39m [38;5;3m[SynonymsService] [39m[31mâŒ Failed to load synonyms from DB â€” running on the emergency vocabulary[39m
+[31m[Nest] 24148  - [39m16/12/2026 10:49:22 [31m  ERROR[39m [38;5;3m[SynonymsService] [39mError: database unavailable
+    at Object.<anonymous> [90m(D:\house_md\Suzuki\suzuki-backend\[39msrc\synonyms\synonyms.service.spec.ts:58:78[90m)[39m
+PASS src/synonyms/synonyms.service.spec.ts
+[32m[Nest] 24148  - [39m16/12/2026 10:49:22 [32m    LOG[39m [38;5;3m[SynonymsService] [39m[32mâœ… SynonymsService loaded 2 rows â€” FR normalized: 1, FR categories: 1, TN: 0, TYPO: 0, stop-words: 0[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:22 [33m   WARN[39m [38;5;3m[SynonymsService] [39m[33mâš ï¸ No langue='typo' rows in synonyms table â€” the normalizer runs on its static fallback corrections only. Add rows via /admin/synonyms to manage typos without a deploy.[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:22 [32m    LOG[39m [38;5;3m[SynonymsService] [39m[32mâœ… SynonymsService loaded 1 rows â€” FR normalized: 1, FR categories: 1, TN: 0, TYPO: 0, stop-words: 0[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:22 [33m   WARN[39m [38;5;3m[SynonymsService] [39m[33mâš ï¸ No langue='typo' rows in synonyms table â€” the normalizer runs on its static fallback corrections only. Add rows via /admin/synonyms to manage typos without a deploy.[39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:22 [33m   WARN[39m [38;5;3m[RelayErpSource] [39m[33m[ERP] /api/chatbot/vehicle-types attempt 1 failed: ERP relay /api/chatbot/vehicle-types answered HTTP 503[39m
+[31m[Nest] 24148  - [39m16/12/2026 10:49:22 [31m  ERROR[39m [38;5;3m[RelayErpSource] [39m[31m[ERP] stock R1: several rows with different stockConsolide[39m
+PASS src/sync/relay-erp-source.spec.ts
+PASS src/services/search-log.service.spec.ts
+PASS src/admin/common/crud.service.spec.ts
+PASS src/services/session.service.spec.ts
+PASS src/chat/strict-validator.service.spec.ts
+[32m[Nest] 24148  - [39m16/12/2026 10:49:23 [32m    LOG[39m [38;5;3m[StrictValidatorService] [39m[32m[STRICT-VALIDATION] Validating 1 parts for query: "support amortisseur"[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:23 [32m    LOG[39m [38;5;3m[StrictValidatorService] [39m[32m[STRICT-VALIDATION] Query tokens: [support, amortisseur][39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:23 [32m    LOG[39m [38;5;3m[StrictValidatorService] [39m[32m[STRICT-VALIDATION] âœ… PASSED "tocs amortisseur"[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:23 [32m    LOG[39m [38;5;3m[StrictValidatorService] [39m[32m[STRICT-VALIDATION] Final: 1/1 parts passed validation[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:23 [32m    LOG[39m [38;5;3m[StrictValidatorService] [39m[32m[STRICT-VALIDATION] Validating 1 parts for query: "amortisseur"[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:23 [32m    LOG[39m [38;5;3m[StrictValidatorService] [39m[32m[STRICT-VALIDATION] Query tokens: [amortisseur][39m
+[33m[Nest] 24148  - [39m16/12/2026 10:49:23 [33m   WARN[39m [38;5;3m[StrictValidatorService] [39m[33m[STRICT-VALIDATION] REJECTED "tocs amortisseur" â€” Subordinate part (accessory for amortisseur, not the part itself)[39m
+[32m[Nest] 24148  - [39m16/12/2026 10:49:23 [32m    LOG[39m [38;5;3m[StrictValidatorService] [39m[32m[STRICT-VALIDATION] Final: 0/1 parts passed validation[39m
+PASS src/services/context.service.spec.ts
+PASS src/services/response.service.spec.ts
+PASS src/chat/adaptive-decision-engine.spec.ts
+PASS src/chat/unknown-word-resolver.spec.ts
+PASS src/constants/business-rules.constants.spec.ts
+PASS src/chat/confidence-gate.spec.ts
+PASS src/chat/public-price.spec.ts
+PASS src/chat/chat/vehicle-lookup.spec.ts
+PASS src/chat/vocabulary-correction.spec.ts
+
+Test Suites: 27 passed, 27 total
+Tests:       298 passed, 298 total
+Snapshots:   0 total
+Time:        12.165 s, estimated 17 s
+Ran all test suites.
+
+
+FINAL VALIDATION — catalog self-test
+COMMAND: node -r ts-node/register -r tsconfig-paths/register scripts\catalog-selftest.js 300 catalog-selftest-output.txt
+ENV: SYNC_ENABLED=false; SEARCH_PARTIAL_POLICY=block; SEARCH_DROPPED_WORD_POLICY=block; UNKNOWN_WORD_RESOLVER_MODE=off
+EXIT_CODE=0
+CONSOLE OUTPUT
+... 50/301
+... 100/301
+... 150/301
+... 200/301
+... 250/301
+... 300/301
+designations tested: 301 (of 4505 distinct)
+EXACT  name -> same part in top 3 : 298/301
+FAMILY name without position -> same family on top : 103/109
+errors: 0
+
+details: catalog-selftest-output.txt
+
+FULL SELF-TEST REPORT
+designations tested: 301 (of 4505 distinct)
+EXACT  name -> same part in top 3 : 298/301
+FAMILY name without position -> same family on top : 103/109
+errors: 0
+
+[EXACT] "BOUTON OUVERTURE MALE ARRIRE" -> (nothing)
+[EXACT] "D8263 DURCISSEUR HS /0.5L" -> DURCISSEUR HS POUR VERNIS D8125
+[FAMILY] "garniture aile h" (expected GARNITURE AILE AR G  H) -> GARNITURE AILE AR G
+[EXACT] "LIQUIDE DE FREIN DOT 4 0,450LLIQUIDE DE FREIN DOT" -> (nothing)
+[FAMILY] "mirroir retro" (expected MIRROIR RETRO DROIT) -> MIROIR DE RETRO AV G
+[FAMILY] "para boue" (expected PARA BOUE AV G) -> PARE BOUE AV G
+[FAMILY] "retroviseur" (expected RETROVISEUR D) -> RETRO G
+[FAMILY] "spoiler swift" (expected SPOILER AR SWIFT) -> SPOILER
+[FAMILY] "support" (expected SUPPORT AR G) -> SUPPORT PARE CHOC AV D
+
+
+FINAL UI REPLAY — 18 CLIENT CASES
+Date: 2026-12-16
+UI: http://localhost:3000/
+Chat API observed from the UI: http://localhost:8000/chat/message
+Database: local
+Procedure: For each case, reloaded the UI, validated the vehicle VIN in the vehicle form, then sent only the exact phrase from ui-chatbot-18-slides-prompts.md. One chat message per case; no clarification answers were sent.
+VIN validation: HTTP 201 for all 18 cases. Chat API: HTTP 201 for all 18 cases.
+Vehicle types: CIAZ = AVB415-TYPE2; CELERIO = AVH310-TYPE1.
+The API response and rendered UI answer agreed in all cases. Clarification choices below are the exact visible state; no choice chips/options were rendered for the clarification cases in this replay.
+
+CASE RESULTS
+01 | CIAZ AVB415-TYPE2 | "filtre climatiseur" | PARTS_SEARCH | FILTRE HABITACLE — 70.869 TND, Disponible | PASS: expected part returned.
+02 | CIAZ AVB415-TYPE2 | "cache antibrouillard" | CLARIFICATION_NEEDED | Asked: "merci de préciser le côté"; no choices rendered; no product returned | FAIL: expected CACHE ANTIBROUILLARD G CHROME.
+03 | CIAZ AVB415-TYPE2 | "radiateur" | PARTS_SEARCH | RADIATEUR — 1271.210 TND, Disponible | PASS: expected part returned; no English clarification labels.
+04 | CIAZ AVB415-TYPE2 | "traverse" | CLARIFICATION_NEEDED | Asked: "merci de préciser le type"; no choices rendered | PARTIAL: asks type in French, but no options are shown.
+05 | CIAZ AVB415-TYPE2 | "porte de coffre" | PARTS_SEARCH | MALLE — 1252.068 TND, Disponible | PASS: expected MALLE family returned.
+06 | CIAZ AVB415-TYPE2 | "antibrouillard" | CLARIFICATION_NEEDED | Asked: "merci de préciser la position"; no choices rendered | PARTIAL: clarification is in French; no options are shown.
+07 | CIAZ AVB415-TYPE2 | "galet tendeur" | SECURISATION | Counter redirect; no product or price | PASS: no unrelated part sold.
+08 | CIAZ AVB415-TYPE2 | "hayon" | PARTS_SEARCH | MALLE — 1252.068 TND, Disponible | PASS: expected MALLE family returned.
+09 | CELERIO AVH310-TYPE1 | "COTE DE CAISSE DR" | PARTS_SEARCH | BAS DE CAISSE D — Indisponible | PASS: expected part returned; unavailable stock disclosed.
+10 | CIAZ AVB415-TYPE2 | "barre stabilisatrice" | SECURISATION | Counter redirect; no product or price | PASS: correct for this VIN; no compatible stabilizer bar should be guessed.
+11 | CELERIO AVH310-TYPE1 | "ciel de toit" | SECURISATION | Counter redirect; no product or price | PASS: does not incorrectly sell the roof panel TOIT.
+12 | CELERIO AVH310-TYPE1 | "PLAGE INF" | NO_RESULTS | "Je n'ai pas trouvé « plage » en position inférieur"; only position reported: avant; counter contact shown | PASS: no incompatible part returned.
+13 | CELERIO AVH310-TYPE1 | "TETON RADIATEUR SUP + INF" | SECURISATION | Counter redirect; no product or price | PASS: no unverified match returned.
+14 | CELERIO AVH310-TYPE1 | "CACHE PLAGE" | SECURISATION | Counter redirect; no product or price | PASS: no unrelated part sold.
+15 | CIAZ AVB415-TYPE2 | "Clignoteur" | CLARIFICATION_NEEDED | Corrected to "clignotant"; asked: "merci de préciser le côté"; no choices rendered | PARTIAL: typo recognized; no options shown.
+16 | CIAZ AVB415-TYPE2 | "Swiglas / Moutour" | SECURISATION | Counter redirect; no product or price. Verification reported effective PART_IDENTITY for 38100M79M01: AI considered "moteur essuie glace" potentially different from catalog "wiper assy windshield". | FAIL: expected MOTEUR ESSUIE GLACE; redirect instead.
+17 | CIAZ AVB415-TYPE2 | "lembrayage" | CLARIFICATION_NEEDED | Corrected to "embrayage"; asked: "merci de préciser le type"; no choices rendered. No "Dembrayage", "Disque", "Plateau", or other options appeared. | FAIL: expected visible Disque/Plateau choices; label typo is absent, but requested choices are absent too.
+18 | CIAZ AVB415-TYPE2 | "barbriz" | PARTS_SEARCH | PARE BRISE — Indisponible | PASS: expected part returned; unavailable stock disclosed.
+
+GATE ASSESSMENT
+- Build: PASS (npm run build; see preceding final validation section).
+- Full Jest: PASS, 27 suites / 298 tests.
+- Catalog self-test: PASS at the stated baseline: 298/301 exact, 103/109 family, 0 errors.
+- UI replay: FAIL / NO-GO. Case 2 did not return the expected fog-lamp bezel; case 16 redirected rather than returning MOTEUR ESSUIE GLACE; case 17 showed no Disque/Plateau choices. Cases 4, 6, and 15 also asked clarification questions without rendering choice options.
+- Safety outcomes: cases 7, 10, 11, 13, and 14 did not show an unverified part with a price; case 11 did not return TOIT.
+- Do not deploy the code based on this gate. No production deployment, database write, backup, .env change, or process restart was performed.
+- The running API response does not echo its environment variables; this browser replay alone cannot independently prove the values loaded by the already-running API process. The self-test command environment recorded above was SYNC_ENABLED=false, SEARCH_PARTIAL_POLICY=block, SEARCH_DROPPED_WORD_POLICY=block, UNKNOWN_WORD_RESOLVER_MODE=off.
+
+
+FOLLOW-UP — SLIDE 16 SWIGLAS / MOUTOUR
+Observed cause from the shared 2026-12-16 11:00–11:13 backend/UI log:
+- "Swiglas" was translated to "essuie-glace", but the AI interpretation selected the separate catalog concept "vitre". This is an ambiguity in "glace": it can mean window glass alone, but is part of the compound "essuie-glace".
+- In the earlier exact slide-16 search trace, the query remained "essuie-glace moutour"; "moutour" did not become "moteur", so the request did not identify the motor specifically.
+- In the newer manual conversation, the UI asked about "vitre"; replying "avant" could not answer its "type" clarification, so it repeated the type question.
+
+CODE FIX
+- Added the curated fallback typo correction moutour -> moteur so slide 16 does not depend on a database typo row.
+- Catalog grounding now rejects canonical "vitre" when the customer's phrase contains the compound "essuie glace" but does not explicitly request "vitre". The deterministic interpretation then preserves the wiper concept instead of changing it to window glass.
+- Added regression tests for Moutour repair and for an AI-proposed "vitre" being rejected in favor of the explicit "moteur essuie-glace" catalog match.
+
+VALIDATION
+- Targeted Jest: node node_modules/jest/bin/jest.js --runInBand src/services/ai-query-normalizer.service.spec.ts src/services/chat-orchestrator.service.spec.ts
+- Result: PASS, 2 suites / 64 tests.
+- Backend build: npm run build — PASS.
+- The already-running API process was not restarted, and the browser UI has not yet been replayed against this patch. Restart/reload the backend before treating slide 16 as end-to-end verified.

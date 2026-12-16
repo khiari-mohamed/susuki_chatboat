@@ -1,0 +1,14 @@
+designations tested: 301 (of 4505 distinct)
+EXACT  name -> same part in top 3 : 298/301
+FAMILY name without position -> same family on top : 103/109
+errors: 0
+
+[EXACT] "BOUTON OUVERTURE MALE ARRIRE" -> (nothing)
+[EXACT] "D8263 DURCISSEUR HS /0.5L" -> DURCISSEUR HS POUR VERNIS D8125
+[FAMILY] "garniture aile h" (expected GARNITURE AILE AR G  H) -> GARNITURE AILE AR G
+[EXACT] "LIQUIDE DE FREIN DOT 4 0,450LLIQUIDE DE FREIN DOT" -> (nothing)
+[FAMILY] "mirroir retro" (expected MIRROIR RETRO DROIT) -> MIROIR DE RETRO AV G
+[FAMILY] "para boue" (expected PARA BOUE AV G) -> PARE BOUE AV G
+[FAMILY] "retroviseur" (expected RETROVISEUR D) -> RETRO G
+[FAMILY] "spoiler swift" (expected SPOILER AR SWIFT) -> SPOILER
+[FAMILY] "support" (expected SUPPORT AR G) -> SUPPORT PARE CHOC AV D

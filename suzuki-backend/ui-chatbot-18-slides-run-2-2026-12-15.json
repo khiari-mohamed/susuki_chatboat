@@ -1,0 +1,5030 @@
+{
+  "generatedAt": "2026-12-15T20:45:03.602Z",
+  "runNumber": 2,
+  "targetUrl": "http://localhost:3000",
+  "apiBaseUrl": "http://localhost:32130",
+  "database": "local",
+  "policies": {
+    "UNKNOWN_WORD_RESOLVER_MODE": "off",
+    "SEARCH_PARTIAL_POLICY": "block",
+    "SEARCH_DROPPED_WORD_POLICY": "block"
+  },
+  "vehicleSetups": {
+    "CIAZ": {
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2"
+    },
+    "CELERIO": {
+      "vin": "MA3KFC42S00397698",
+      "typeCode": "AVH310-TYPE1"
+    }
+  },
+  "caseCount": 18,
+  "completedCases": 18,
+  "results": [
+    {
+      "slide": 1,
+      "typedPhrase": "filtre climatiseur",
+      "expectedPart": "FILTRE HABITACLE",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "FILTRE A AIR 65.958 TND, Disponible",
+      "diagnosis": "WRONG PART (air filter instead of cabin filter)",
+      "classification": "A",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "filtre climatiseur",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• FILTRE HABITACLE — 70.869 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+            "sessionId": "9c2763e9-52d5-402b-9ef7-3ba73b0f0e8f",
+            "products": [
+              {
+                "id": 9119,
+                "designation": "FILTRE HABITACLE",
+                "designationOem": "CABIN AIR FILTER - CIAZ & NEW",
+                "designation2": "FILTRE HABITACLE",
+                "searchDescription": "FILTRE HABITACLE ; CABIN AIR FILTER - CIAZ & NEW",
+                "reference": "95850M79M00",
+                "prixHt": "59.554",
+                "prixTtc": "70.86926",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "MÉCANIQUE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 67,
+                  "stockDisponible": 64,
+                  "stockConsolide": 67
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB414-TYPE1",
+                    "typeCode": "AVB414-TYPE1"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  },
+                  {
+                    "modelName": "AZI412-TYPE3",
+                    "typeCode": "AZI412-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "95850M79M00",
+                    "referenceType": "3.0"
+                  },
+                  {
+                    "referenceNo": "95850M79M00-000",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "95850M79M00"
+                },
+                "score": 223200
+              }
+            ],
+            "confidence": "HIGH",
+            "confidenceScore": 80,
+            "suggestions": [],
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 1,
+              "conversationLength": 0,
+              "queryClarity": 15,
+              "duration": 3813,
+              "userMessageId": "5f1e2c88-fe42-4f13-838d-cdd6ff9f4ee1",
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "not-applicable",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PART_IDENTITY",
+                      "reference": "95850M79M00",
+                      "detail": "Proposed response uses 'filtre habitacle' but customer requested 'filtre climatiseur', which may imply a different part."
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "filtre habitacle",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "95850M79M00",
+                    "designation": "FILTRE HABITACLE"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 9119,
+                "displayName": "FILTRE HABITACLE",
+                "designation": "CABIN AIR FILTER - CIAZ & NEW",
+                "designation2": "FILTRE HABITACLE",
+                "searchDescription": "FILTRE HABITACLE ; CABIN AIR FILTER - CIAZ & NEW",
+                "reference": "95850M79M00",
+                "prixHt": "59.554",
+                "prixTtc": "70.86926",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "MÉCANIQUE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 67,
+                  "stockDisponible": 64,
+                  "stockConsolide": 67
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB414-TYPE1",
+                    "typeCode": "AVB414-TYPE1"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  },
+                  {
+                    "modelName": "AZI412-TYPE3",
+                    "typeCode": "AZI412-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "95850M79M00",
+                    "referenceType": "3.0"
+                  },
+                  {
+                    "referenceNo": "95850M79M00-000",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "95850M79M00"
+                },
+                "score": 223200
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "filtre climatiseur",
+              "normalizedQuery": "filtre climatiseur",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "filtre",
+                "climatiseur"
+              ],
+              "expandedTerms": [
+                "filtre",
+                "filter",
+                "filtr",
+                "filtere",
+                "filtration",
+                "cartouche",
+                "fitlre",
+                "climatiseur"
+              ],
+              "mainPartType": "filtre",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 1,
+              "qualifiedCount": 1,
+              "finalCount": 1,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "filtre",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 1,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 1,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "or",
+              "truncated": false,
+              "unmatchedWordGroups": 1,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 1,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 1,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• FILTRE HABITACLE — 70.869 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+          "products": [
+            "FILTRE HABITACLE"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• FILTRE HABITACLE — 70.869 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.\n\nFILTRE HABITACLE\n70.869 TND\n▼ Debug response\n09:43 PM"
+        }
+      ],
+      "products": [
+        "FILTRE HABITACLE"
+      ],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "FILTRE HABITACLE"
+      ],
+      "evaluation": "EXPECTED_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": [
+        "FILTRE HABITACLE"
+      ]
+    },
+    {
+      "slide": 2,
+      "typedPhrase": "cache antibrouillard",
+      "expectedPart": "BEZEL COMP,FRONT FOG LAMP,L (71760M55T30-C48) - CACHE ANTIBROUILLARD G CHROME",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Asked side, then CACHE RADIATEUR D 28.812 TND, Disponible",
+      "diagnosis": "WRONG PART (radiator cover; 'antibrouillard' ignored)",
+      "classification": "A",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "cache antibrouillard",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• CACHE ANTIBROUILLARD G CHROME — 194.570 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+            "sessionId": "3658ec68-a69b-4e48-bdd9-8097c638adc3",
+            "products": [
+              {
+                "id": 6019,
+                "designation": "CACHE ANTIBROUILLARD G CHROME",
+                "designationOem": "BEZEL,FRONT FOG LAMP LH",
+                "designation2": "CACHE ANTIBROUILLARD G CHROME",
+                "searchDescription": "CACHE ANTIBROUILLARD G CHROME ; BEZEL,FRONT FOG LAMP LH",
+                "reference": "71760M82R00-N1V",
+                "prixHt": "163.504",
+                "prixTtc": "194.56976",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 14,
+                  "stockDisponible": 1,
+                  "stockConsolide": 14
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "71760M82R00-N1V"
+                },
+                "score": 225450
+              }
+            ],
+            "confidence": "HIGH",
+            "confidenceScore": 80,
+            "suggestions": [],
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 0,
+              "queryClarity": 15,
+              "duration": 2765,
+              "userMessageId": "c82c940c-d4cc-4848-9605-13b1df9870e3",
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "not-applicable",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PART_IDENTITY",
+                      "reference": "71760M82R00-N1V",
+                      "detail": "Proposed response refers to 'cache antibrouillard g chrome' but customer requested 'cache antibrouillard' without specifying left or right."
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "cache",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "71760M82R00-N1V",
+                    "designation": "CACHE ANTIBROUILLARD G CHROME"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 6019,
+                "displayName": "CACHE ANTIBROUILLARD G CHROME",
+                "designation": "BEZEL,FRONT FOG LAMP LH",
+                "designation2": "CACHE ANTIBROUILLARD G CHROME",
+                "searchDescription": "CACHE ANTIBROUILLARD G CHROME ; BEZEL,FRONT FOG LAMP LH",
+                "reference": "71760M82R00-N1V",
+                "prixHt": "163.504",
+                "prixTtc": "194.56976",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 14,
+                  "stockDisponible": 1,
+                  "stockConsolide": 14
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "71760M82R00-N1V"
+                },
+                "score": 225450
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "cache antibrouillard",
+              "normalizedQuery": "cache antibrouillard",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "cache",
+                "antibrouillard"
+              ],
+              "expandedTerms": [
+                "cache",
+                "caches",
+                "couvercle",
+                "antibrouillard"
+              ],
+              "mainPartType": "cache",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 2,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "cache antibrouillard",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 2,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 2,
+                "availablePositions": [
+                  "G"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 2,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• CACHE ANTIBROUILLARD G CHROME — 194.570 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+          "products": [
+            "CACHE ANTIBROUILLARD G CHROME"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• CACHE ANTIBROUILLARD G CHROME — 194.570 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.\n\nCACHE ANTIBROUILLARD G CHROME\n194.570 TND\n▼ Debug response\n09:43 PM"
+        }
+      ],
+      "products": [
+        "CACHE ANTIBROUILLARD G CHROME"
+      ],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "CACHE ANTIBROUILLARD G CHROME"
+      ],
+      "evaluation": "EXPECTED_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": [
+        "CACHE ANTIBROUILLARD G CHROME"
+      ]
+    },
+    {
+      "slide": 3,
+      "typedPhrase": "radiateur",
+      "expectedPart": "RADIATEUR",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Asked type: Chauffage / Core / Heater / Radiator",
+      "diagnosis": "OVER-ASKING, English catalog words as choices",
+      "classification": "C",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "radiateur",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• RADIATEUR — 1271.210 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+            "sessionId": "0350c22b-b887-4877-940e-522168eb2af7",
+            "products": [
+              {
+                "id": 1301,
+                "designation": "RADIATEUR",
+                "designationOem": "RADIATOR ASSY",
+                "designation2": "RADIATEUR",
+                "searchDescription": "RADIATEUR ; RADIATOR ASSY",
+                "reference": "17700M79M10",
+                "prixHt": "1068.244",
+                "prixTtc": "1271.21036",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "MÉCANIQUE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 24,
+                  "stockDisponible": 1,
+                  "stockConsolide": 24
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "17700M79M10",
+                    "referenceType": "3.0"
+                  },
+                  {
+                    "referenceNo": "17700M79M10-000",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "17700M79M10"
+                },
+                "score": 275500
+              }
+            ],
+            "confidence": "HIGH",
+            "confidenceScore": 80,
+            "suggestions": [],
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 3,
+              "conversationLength": 0,
+              "queryClarity": 15,
+              "duration": 3169,
+              "userMessageId": "c0c2bd4e-41c0-4db3-9d11-1d335f3838df",
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "not-applicable",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PRICE_STOCK",
+                      "reference": "17700M79M10",
+                      "detail": "Price format discrepancy; proposed response uses '1271 210' instead of '1271.21036'."
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "radiateur",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "17700M79M10",
+                    "designation": "RADIATEUR"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 1301,
+                "displayName": "RADIATEUR",
+                "designation": "RADIATOR ASSY",
+                "designation2": "RADIATEUR",
+                "searchDescription": "RADIATEUR ; RADIATOR ASSY",
+                "reference": "17700M79M10",
+                "prixHt": "1068.244",
+                "prixTtc": "1271.21036",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "MÉCANIQUE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 24,
+                  "stockDisponible": 1,
+                  "stockConsolide": 24
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "17700M79M10",
+                    "referenceType": "3.0"
+                  },
+                  {
+                    "referenceNo": "17700M79M10-000",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "17700M79M10"
+                },
+                "score": 275500
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "radiateur",
+              "normalizedQuery": "radiateur",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "radiateur"
+              ],
+              "expandedTerms": [
+                "radiateur",
+                "radiateur chauffage",
+                "radiateur refroidissement",
+                "chauffage",
+                "refroidissement"
+              ],
+              "mainPartType": "radiateur",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 18,
+              "qualifiedCount": 3,
+              "finalCount": 3,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "radiateur",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 18,
+                "rejectedByIdentity": 15,
+                "rejectedByPosition": 0,
+                "kept": 3,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 3,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 3,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• RADIATEUR — 1271.210 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+          "products": [
+            "RADIATEUR"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• RADIATEUR — 1271.210 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.\n\nRADIATEUR\n1271.210 TND\n▼ Debug response\n09:43 PM"
+        }
+      ],
+      "products": [
+        "RADIATEUR"
+      ],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "RADIATEUR"
+      ],
+      "evaluation": "EXPECTED_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": [
+        "RADIATEUR"
+      ]
+    },
+    {
+      "slide": 4,
+      "typedPhrase": "traverse",
+      "expectedPart": "TRAVERSE",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Asked type: Member / Upper / Bord / Bumper / Cross",
+      "diagnosis": "OVER-ASKING, English catalog words as choices",
+      "classification": "C",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "traverse",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Merci pour votre demande.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Tableau bord\n• Radiateur\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+            "sessionId": "e7b9286e-8e3d-46fa-bba9-47d27d9f5eff",
+            "products": [],
+            "confidence": "MEDIUM",
+            "intent": "CLARIFICATION_NEEDED",
+            "metadata": {
+              "productsFound": 4,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "trace": {
+                "identifiedPart": "traverse",
+                "modelCode": null,
+                "proposedReferences": []
+              }
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "traverse",
+              "normalizedQuery": "traverse",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "traverse"
+              ],
+              "expandedTerms": [
+                "traverse"
+              ],
+              "mainPartType": null,
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 5,
+              "qualifiedCount": 4,
+              "finalCount": 4,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "traverse",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 5,
+                "rejectedByIdentity": 1,
+                "rejectedByPosition": 0,
+                "kept": 4,
+                "availablePositions": [
+                  "AV",
+                  "G SUP",
+                  "D SUP"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 4,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 4,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Merci pour votre demande.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Tableau bord\n• Radiateur\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+          "products": [],
+          "options": [
+            "Tableau bord",
+            "Radiateur"
+          ],
+          "renderedUiText": "Merci pour votre demande.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Tableau bord\n• Radiateur\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.\n\nTableau bord\nRadiateur\n▼ Debug response\n09:43 PM"
+        },
+        {
+          "sentText": "Tableau bord",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Merci pour votre demande.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le côté :\n• Gauche\n• Droite\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+            "sessionId": "e7b9286e-8e3d-46fa-bba9-47d27d9f5eff",
+            "products": [],
+            "confidence": "MEDIUM",
+            "intent": "CLARIFICATION_NEEDED",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 2,
+              "queryClarity": 0,
+              "duration": 1585,
+              "trace": {
+                "identifiedPart": "traverse",
+                "modelCode": null,
+                "proposedReferences": []
+              }
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "traverse Tableau bord",
+              "normalizedQuery": "traverse tableau bord",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "traverse",
+                "tableau",
+                "bord"
+              ],
+              "expandedTerms": [
+                "traverse",
+                "tableau",
+                "bord"
+              ],
+              "mainPartType": null,
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 2,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "traverse tableau bord",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 2,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 2,
+                "availablePositions": [
+                  "G SUP",
+                  "D SUP"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 2,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Merci pour votre demande.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le côté :\n• Gauche\n• Droite\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+          "products": [],
+          "options": [
+            "Gauche",
+            "Droite"
+          ],
+          "renderedUiText": "Merci pour votre demande.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le côté :\n• Gauche\n• Droite\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.\n\nGauche\nDroite\n▼ Debug response\n09:43 PM"
+        },
+        {
+          "sentText": "Gauche",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• TRAVERSE TABLEAU DE BORD SUP G — 206.209 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+            "sessionId": "e7b9286e-8e3d-46fa-bba9-47d27d9f5eff",
+            "products": [
+              {
+                "id": 4851,
+                "designation": "TRAVERSE TABLEAU DE BORD SUP G",
+                "designationOem": "CROSSMEMBER, DASH UPR LH",
+                "designation2": "TRAVERSE TABLEAU DE BORD SUP G",
+                "searchDescription": "TRAVERSE TABLEAU DE BORD SUP G ; CROSSMEMBER, DASH UPR LH",
+                "reference": "58741M74L00",
+                "prixHt": "173.285",
+                "prixTtc": "206.20915",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 2,
+                  "stockDisponible": 2,
+                  "stockConsolide": 2
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  },
+                  {
+                    "modelName": "AZI412-TYPE3",
+                    "typeCode": "AZI412-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "58741M74L00-000",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "58741M74L00"
+                },
+                "score": 224500
+              }
+            ],
+            "confidence": "HIGH",
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 1,
+              "conversationLength": 4,
+              "queryClarity": 10,
+              "duration": 4585,
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "confirmed",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "POSITION",
+                      "reference": "58741M74L00",
+                      "detail": "Position 'gauche' does not match 'sup g' which is 'left upper'."
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "traverse Tableau bord",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "58741M74L00",
+                    "designation": "TRAVERSE TABLEAU DE BORD SUP G"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 4851,
+                "displayName": "TRAVERSE TABLEAU DE BORD SUP G",
+                "designation": "CROSSMEMBER, DASH UPR LH",
+                "designation2": "TRAVERSE TABLEAU DE BORD SUP G",
+                "searchDescription": "TRAVERSE TABLEAU DE BORD SUP G ; CROSSMEMBER, DASH UPR LH",
+                "reference": "58741M74L00",
+                "prixHt": "173.285",
+                "prixTtc": "206.20915",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 2,
+                  "stockDisponible": 2,
+                  "stockConsolide": 2
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  },
+                  {
+                    "modelName": "AZI412-TYPE3",
+                    "typeCode": "AZI412-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "58741M74L00-000",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "58741M74L00"
+                },
+                "score": 224500
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "traverse Tableau bord Gauche",
+              "normalizedQuery": "traverse tableau bord gauche",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "traverse",
+                "tableau",
+                "bord",
+                "gauche"
+              ],
+              "expandedTerms": [
+                "traverse",
+                "tableau",
+                "bord"
+              ],
+              "mainPartType": "gauche",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": true,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 2,
+              "qualifiedCount": 1,
+              "finalCount": 1,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "traverse tableau bord",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [
+                    "G"
+                  ],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 2,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 1,
+                "kept": 1,
+                "availablePositions": [
+                  "G SUP",
+                  "D SUP"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 1,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 1,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• TRAVERSE TABLEAU DE BORD SUP G — 206.209 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+          "products": [
+            "TRAVERSE TABLEAU DE BORD SUP G"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• TRAVERSE TABLEAU DE BORD SUP G — 206.209 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.\n\nTRAVERSE TABLEAU DE BORD SUP G\n206.209 TND\n▼ Debug response\n09:43 PM"
+        }
+      ],
+      "products": [
+        "TRAVERSE TABLEAU DE BORD SUP G"
+      ],
+      "followUpChoices": [
+        "Tableau bord",
+        "Gauche"
+      ],
+      "expectedAlternatives": [
+        "TRAVERSE"
+      ],
+      "evaluation": "OTHER_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": []
+    },
+    {
+      "slide": 5,
+      "typedPhrase": "porte de coffre",
+      "expectedPart": "MALLE AR",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Asked position Avant/Arriere (concernant 'coffre'); answer after 'Arriere' not captured",
+      "diagnosis": "Head noun reduced to 'coffre'; result unknown",
+      "classification": "E",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "porte de coffre",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• MALLE — 1252.068 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+            "sessionId": "18614f6d-830a-4cf8-b8bd-2b4ee187aa2f",
+            "products": [
+              {
+                "id": 5530,
+                "designation": "MALLE",
+                "designationOem": "PANEL ASSY,  TRUNK LID",
+                "designation2": "MALLE",
+                "searchDescription": "MALLE ; PANEL ASSY, TRUNK LID",
+                "reference": "65700M82R00",
+                "prixHt": "1052.158",
+                "prixTtc": "1252.06802",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 6,
+                  "stockDisponible": 0,
+                  "stockConsolide": 6
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "65700M82R00",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "65700M82R00"
+                },
+                "score": 225500
+              }
+            ],
+            "confidence": "HIGH",
+            "confidenceScore": 80,
+            "suggestions": [],
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 0,
+              "queryClarity": 15,
+              "duration": 3044,
+              "userMessageId": "70594fdb-ddec-4def-8a27-311d9cfb6481",
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "not-applicable",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PART_IDENTITY",
+                      "reference": "65700M82R00",
+                      "detail": "Customer refers to 'porte de coffre' while the database entry is for 'malle'."
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": null,
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "65700M82R00",
+                    "designation": "MALLE"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 5530,
+                "displayName": "MALLE",
+                "designation": "PANEL ASSY,  TRUNK LID",
+                "designation2": "MALLE",
+                "searchDescription": "MALLE ; PANEL ASSY, TRUNK LID",
+                "reference": "65700M82R00",
+                "prixHt": "1052.158",
+                "prixTtc": "1252.06802",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 6,
+                  "stockDisponible": 0,
+                  "stockConsolide": 6
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "65700M82R00",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "65700M82R00"
+                },
+                "score": 225500
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "porte de coffre",
+              "normalizedQuery": "malle",
+              "hasTunisianDialect": true,
+              "rawTokens": [
+                "malle"
+              ],
+              "expandedTerms": [
+                "malle",
+                "hayon"
+              ],
+              "mainPartType": "malle",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 13,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "malle",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 13,
+                "rejectedByIdentity": 11,
+                "rejectedByPosition": 0,
+                "kept": 2,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 1,
+                "indisponible": 1
+              }
+            }
+          },
+          "apiResponseText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• MALLE — 1252.068 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+          "products": [
+            "MALLE"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• MALLE — 1252.068 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.\n\nMALLE\n1252.068 TND\n▼ Debug response\n09:43 PM"
+        }
+      ],
+      "products": [
+        "MALLE"
+      ],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "MALLE AR",
+        "MALLE"
+      ],
+      "evaluation": "EXPECTED_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": [
+        "MALLE"
+      ]
+    },
+    {
+      "slide": 6,
+      "typedPhrase": "antibrouillard",
+      "expectedPart": "ANTIBROUILLARD (fog lamp)",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Asked side for 'feu', then FEU AR G, Indisponible",
+      "diagnosis": "Probably WRONG PART (rear lamp instead of front fog lamp)",
+      "classification": "A",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "antibrouillard",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Merci pour votre demande concernant antibrouillard.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Cache chrome\n• Ampoule\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+            "sessionId": "729ee523-ea19-4e02-86ea-62d5374c3045",
+            "products": [],
+            "confidence": "MEDIUM",
+            "intent": "CLARIFICATION_NEEDED",
+            "metadata": {
+              "productsFound": 3,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "trace": {
+                "identifiedPart": "antibrouillard",
+                "modelCode": null,
+                "proposedReferences": []
+              }
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "antibrouillard",
+              "normalizedQuery": "antibrouillard",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "antibrouillard"
+              ],
+              "expandedTerms": [
+                "antibrouillard"
+              ],
+              "mainPartType": "antibrouillard",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 3,
+              "qualifiedCount": 3,
+              "finalCount": 3,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "antibrouillard",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 3,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 3,
+                "availablePositions": [
+                  "G"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 3,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 3,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Merci pour votre demande concernant antibrouillard.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Cache chrome\n• Ampoule\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+          "products": [],
+          "options": [
+            "Cache chrome",
+            "Ampoule"
+          ],
+          "renderedUiText": "Merci pour votre demande concernant antibrouillard.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Cache chrome\n• Ampoule\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.\n\nCache chrome\nAmpoule\n▼ Debug response\n09:43 PM"
+        },
+        {
+          "sentText": "Cache chrome",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• CACHE ANTIBROUILLARD G CHROME — 194.570 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+            "sessionId": "729ee523-ea19-4e02-86ea-62d5374c3045",
+            "products": [
+              {
+                "id": 6019,
+                "designation": "CACHE ANTIBROUILLARD G CHROME",
+                "designationOem": "BEZEL,FRONT FOG LAMP LH",
+                "designation2": "CACHE ANTIBROUILLARD G CHROME",
+                "searchDescription": "CACHE ANTIBROUILLARD G CHROME ; BEZEL,FRONT FOG LAMP LH",
+                "reference": "71760M82R00-N1V",
+                "prixHt": "163.504",
+                "prixTtc": "194.56976",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 14,
+                  "stockDisponible": 1,
+                  "stockConsolide": 14
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "71760M82R00-N1V"
+                },
+                "score": 225500
+              }
+            ],
+            "confidence": "HIGH",
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 2,
+              "queryClarity": 10,
+              "duration": 4559,
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "not-applicable",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PART_IDENTITY",
+                      "reference": "71760M82R00-N1V",
+                      "detail": "Proposed response refers to 'cache antibrouillard g chrome' instead of 'cache antibrouillard chrome' as requested."
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "antibrouillard",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "71760M82R00-N1V",
+                    "designation": "CACHE ANTIBROUILLARD G CHROME"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 6019,
+                "displayName": "CACHE ANTIBROUILLARD G CHROME",
+                "designation": "BEZEL,FRONT FOG LAMP LH",
+                "designation2": "CACHE ANTIBROUILLARD G CHROME",
+                "searchDescription": "CACHE ANTIBROUILLARD G CHROME ; BEZEL,FRONT FOG LAMP LH",
+                "reference": "71760M82R00-N1V",
+                "prixHt": "163.504",
+                "prixTtc": "194.56976",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 14,
+                  "stockDisponible": 1,
+                  "stockConsolide": 14
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "71760M82R00-N1V"
+                },
+                "score": 225500
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "antibrouillard Cache chrome",
+              "normalizedQuery": "antibrouillard cache chrome",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "antibrouillard",
+                "cache",
+                "chrome"
+              ],
+              "expandedTerms": [
+                "antibrouillard",
+                "cache",
+                "caches",
+                "couvercle",
+                "chrome"
+              ],
+              "mainPartType": "antibrouillard",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 2,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "antibrouillard cache chrome",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 2,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 2,
+                "availablePositions": [
+                  "G"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 2,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• CACHE ANTIBROUILLARD G CHROME — 194.570 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+          "products": [
+            "CACHE ANTIBROUILLARD G CHROME"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• CACHE ANTIBROUILLARD G CHROME — 194.570 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.\n\nCACHE ANTIBROUILLARD G CHROME\n194.570 TND\n▼ Debug response\n09:43 PM"
+        }
+      ],
+      "products": [
+        "CACHE ANTIBROUILLARD G CHROME"
+      ],
+      "followUpChoices": [
+        "Cache chrome"
+      ],
+      "expectedAlternatives": [
+        "ANTIBROUILLARD"
+      ],
+      "evaluation": "OTHER_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": []
+    },
+    {
+      "slide": 7,
+      "typedPhrase": "galet tendeur",
+      "expectedPart": "POULIE TENDEUR",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "TENDEUR CHAINE DE DISTRIBUTION, Indisponible",
+      "diagnosis": "WRONG PART (timing chain tensioner)",
+      "classification": "A",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "galet tendeur",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+            "sessionId": "18ddcc3c-a0a0-46ae-9970-e8b6ffc18975",
+            "products": [],
+            "confidence": "LOW",
+            "intent": "SECURISATION",
+            "metadata": {
+              "productsFound": 0,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "duration": 3740,
+              "userMessageId": "09d1a4e1-575a-4c66-ac74-cf38db328167"
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "galet tendeur",
+              "normalizedQuery": "poulie tendeur",
+              "hasTunisianDialect": true,
+              "rawTokens": [
+                "poulie",
+                "tendeur"
+              ],
+              "expandedTerms": [
+                "poulie",
+                "bougie",
+                "bougies",
+                "spark plug",
+                "bougi",
+                "sparkplug",
+                "allumage",
+                "tendeur",
+                "tensioner"
+              ],
+              "mainPartType": "tendeur",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 6,
+              "qualifiedCount": 0,
+              "finalCount": 0,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "poulie tendeur",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 6,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 6,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "or",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 0,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 0,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+          "products": [],
+          "options": [],
+          "renderedUiText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519\n\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "POULIE TENDEUR"
+      ],
+      "evaluation": "EXPECTED_SAFE_REDIRECT",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "SECURISATION",
+      "matchedExpected": []
+    },
+    {
+      "slide": 8,
+      "typedPhrase": "hayon",
+      "expectedPart": "MALLE AR",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Cannot confirm, redirected (twice)",
+      "diagnosis": "SYNONYM GAP (hayon = malle/coffre)",
+      "classification": "B",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "hayon",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• MALLE — 1252.068 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+            "sessionId": "871748a6-9038-4a94-a77e-beff4c6738d1",
+            "products": [
+              {
+                "id": 5530,
+                "designation": "MALLE",
+                "designationOem": "PANEL ASSY,  TRUNK LID",
+                "designation2": "MALLE",
+                "searchDescription": "MALLE ; PANEL ASSY, TRUNK LID",
+                "reference": "65700M82R00",
+                "prixHt": "1052.158",
+                "prixTtc": "1252.06802",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 6,
+                  "stockDisponible": 0,
+                  "stockConsolide": 6
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "65700M82R00",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "65700M82R00"
+                },
+                "score": 225500
+              }
+            ],
+            "confidence": "HIGH",
+            "confidenceScore": 80,
+            "suggestions": [],
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 0,
+              "queryClarity": 15,
+              "duration": 2288,
+              "userMessageId": "88d0fdc8-ef09-4b22-ab92-67dc4ab192e4",
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "not-applicable",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PRICE_STOCK",
+                      "reference": "65700M82R00",
+                      "detail": "Price format discrepancy in proposed response."
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "malle",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "65700M82R00",
+                    "designation": "MALLE"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 5530,
+                "displayName": "MALLE",
+                "designation": "PANEL ASSY,  TRUNK LID",
+                "designation2": "MALLE",
+                "searchDescription": "MALLE ; PANEL ASSY, TRUNK LID",
+                "reference": "65700M82R00",
+                "prixHt": "1052.158",
+                "prixTtc": "1252.06802",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 6,
+                  "stockDisponible": 0,
+                  "stockConsolide": 6
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "65700M82R00",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "65700M82R00"
+                },
+                "score": 225500
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "hayon",
+              "normalizedQuery": "hayon",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "hayon"
+              ],
+              "expandedTerms": [
+                "hayon",
+                "malle"
+              ],
+              "mainPartType": "malle",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 13,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "hayon",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 13,
+                "rejectedByIdentity": 11,
+                "rejectedByPosition": 0,
+                "kept": 2,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 1,
+                "indisponible": 1
+              }
+            }
+          },
+          "apiResponseText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• MALLE — 1252.068 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+          "products": [
+            "MALLE"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• MALLE — 1252.068 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.\n\nMALLE\n1252.068 TND\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [
+        "MALLE"
+      ],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "MALLE AR",
+        "MALLE"
+      ],
+      "evaluation": "EXPECTED_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": [
+        "MALLE"
+      ]
+    },
+    {
+      "slide": 9,
+      "typedPhrase": "COTE DE CAISSE DR",
+      "expectedPart": "BAS DE CAISSE D",
+      "vehicle": "CELERIO",
+      "vin": "MA3KFC42S00397698",
+      "typeCode": "AVH310-TYPE1",
+      "clientReportedAnswer": "Asked side again ('DR' not read as droite), then cannot confirm",
+      "diagnosis": "Abbreviation + head noun reduced to 'caisse'",
+      "classification": "D",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "COTE DE CAISSE DR",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces trouvées pour votre SUZUKI CELERIO :\n\n• BAS DE CAISSE D — Indisponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.",
+            "sessionId": "0f99cf63-52ac-492a-877c-bf7c47e7614f",
+            "products": [
+              {
+                "id": 5184,
+                "designation": "BAS DE CAISSE D",
+                "designationOem": "PANEL,SIDE BODY OUTER,R",
+                "designation2": "BAS DE CAISSE D",
+                "searchDescription": "BAS DE CAISSE D ; PANEL,SIDE BODY OUTER,R",
+                "reference": "64111M76M00",
+                "prixHt": "1498.617",
+                "prixTtc": "1783.35423",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Indisponible",
+                  "totalQuantity": 0,
+                  "stockDisponible": 0,
+                  "stockConsolide": 0
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVH310-TYPE 1",
+                    "typeCode": "AVH310-TYPE1"
+                  },
+                  {
+                    "modelName": "AVH310-TYPE 2",
+                    "typeCode": "AVH310-TYPE2"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "64111M76M00",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3KFC42S00397698",
+                  "vehicleNo": "VN0003446",
+                  "model": "CELERIO",
+                  "modelDescription": "CELERIO GL",
+                  "typeCodes": [
+                    "AVH310-TYPE1"
+                  ],
+                  "articleNumber": "64111M76M00"
+                },
+                "score": 226000
+              }
+            ],
+            "confidence": "HIGH",
+            "confidenceScore": 85,
+            "suggestions": [],
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 0,
+              "queryClarity": 20,
+              "duration": 2525,
+              "userMessageId": "d4337edd-fed9-47f0-92eb-da55790a43df",
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "confirmed",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PRICE_STOCK",
+                      "reference": "64111M76M00",
+                      "detail": "stock is 0, indicating unavailability"
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "droite",
+                "modelCode": "AVH310-TYPE1",
+                "proposedReferences": [
+                  {
+                    "reference": "64111M76M00",
+                    "designation": "BAS DE CAISSE D"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 5184,
+                "displayName": "BAS DE CAISSE D",
+                "designation": "PANEL,SIDE BODY OUTER,R",
+                "designation2": "BAS DE CAISSE D",
+                "searchDescription": "BAS DE CAISSE D ; PANEL,SIDE BODY OUTER,R",
+                "reference": "64111M76M00",
+                "prixHt": "1498.617",
+                "prixTtc": "1783.35423",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Indisponible",
+                  "totalQuantity": 0,
+                  "stockDisponible": 0,
+                  "stockConsolide": 0
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVH310-TYPE 1",
+                    "typeCode": "AVH310-TYPE1"
+                  },
+                  {
+                    "modelName": "AVH310-TYPE 2",
+                    "typeCode": "AVH310-TYPE2"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "64111M76M00",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3KFC42S00397698",
+                  "vehicleNo": "VN0003446",
+                  "model": "CELERIO",
+                  "modelDescription": "CELERIO GL",
+                  "typeCodes": [
+                    "AVH310-TYPE1"
+                  ],
+                  "articleNumber": "64111M76M00"
+                },
+                "score": 226000
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "COTE DE CAISSE DR",
+              "normalizedQuery": "bas de caisse dr",
+              "hasTunisianDialect": true,
+              "rawTokens": [
+                "bas",
+                "caisse"
+              ],
+              "expandedTerms": [
+                "bas",
+                "caisse"
+              ],
+              "mainPartType": null,
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": true
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 3,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3KFC42S00397698",
+                "vehicleNo": "VN0003446",
+                "model": "CELERIO",
+                "modelDescription": "CELERIO GL",
+                "typeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "primaryTypeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "bas caisse",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [
+                    "D"
+                  ],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 3,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 1,
+                "kept": 2,
+                "availablePositions": [
+                  "G",
+                  "D"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 1,
+                "indisponible": 1
+              }
+            }
+          },
+          "apiResponseText": "Pièces trouvées pour votre SUZUKI CELERIO :\n\n• BAS DE CAISSE D — Indisponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.",
+          "products": [
+            "BAS DE CAISSE D"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces trouvées pour votre SUZUKI CELERIO :\n\n• BAS DE CAISSE D — Indisponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.\n\nBAS DE CAISSE D\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [
+        "BAS DE CAISSE D"
+      ],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "BAS DE CAISSE D"
+      ],
+      "evaluation": "EXPECTED_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3KFC42S00397698",
+        "vehicleNo": "VN0003446",
+        "marque": "SUZUKI",
+        "modele": "CELERIO",
+        "modeleDescription": "CELERIO GL",
+        "typeCode": "AVH310-TYPE1",
+        "immatriculation": "4525TU197",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CELERIO",
+      "verifiedTypeCode": "AVH310-TYPE1",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": [
+        "BAS DE CAISSE D"
+      ]
+    },
+    {
+      "slide": 10,
+      "typedPhrase": "barre stabilisatrice",
+      "expectedPart": "BARRE STABILISATRICE",
+      "vehicle": "CIAZ?",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Asked side Gauche/Droite; answer after 'Droite' not captured (slide marked !!)",
+      "diagnosis": "Likely needless side question; result unknown",
+      "classification": "C",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "barre stabilisatrice",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+            "sessionId": "d68e325f-f174-4253-a53f-fa9f04709980",
+            "products": [],
+            "confidence": "LOW",
+            "confidenceScore": 0,
+            "suggestions": [],
+            "intent": "SECURISATION",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 0,
+              "queryClarity": 15,
+              "duration": 1548,
+              "userMessageId": "a10cfb97-3b40-4769-ab38-17058cef763a",
+              "verification": {
+                "compatibility": "NON_VERIFIEE",
+                "checks": {
+                  "identity": "unverifiable",
+                  "position": "not-applicable",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "not-applicable"
+                },
+                "reasons": [
+                  "identity unverified by the catalog: redirect instead of guessing",
+                  "identity: designation contains \"stabilisatrice\" but not as its head noun"
+                ],
+                "aiAudit": "skipped",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": []
+                }
+              },
+              "trace": {
+                "identifiedPart": "stabilisatrice",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": []
+              },
+              "redirectedToCounter": true
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "barre stabilisatrice",
+              "normalizedQuery": "barre stabilisatrice",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "barre",
+                "stabilisatrice"
+              ],
+              "expandedTerms": [
+                "barre",
+                "bar",
+                "stabilisatrice",
+                "stabilizer",
+                "sway"
+              ],
+              "mainPartType": "barre",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 2,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "barre stabilisatrice",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 2,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 2,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 2,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+          "products": [],
+          "options": [],
+          "renderedUiText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519\n\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "BARRE STABILISATRICE"
+      ],
+      "evaluation": "REDIRECT_CHECK_CATALOG_PRESENCE",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "SECURISATION",
+      "matchedExpected": []
+    },
+    {
+      "slide": 11,
+      "typedPhrase": "ciel de toit",
+      "expectedPart": "REVETEMENT DE TOIT",
+      "vehicle": "CELERIO",
+      "vin": "MA3KFC42S00397698",
+      "typeCode": "AVH310-TYPE1",
+      "clientReportedAnswer": "TOIT 1160.565 TND, Disponible",
+      "diagnosis": "WRONG PART (roof panel instead of headliner)",
+      "classification": "A",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "ciel de toit",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+            "sessionId": "ddbb24dc-6e57-480f-a08d-68134dc644f8",
+            "products": [],
+            "confidence": "LOW",
+            "intent": "SECURISATION",
+            "metadata": {
+              "productsFound": 0,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "duration": 2191,
+              "userMessageId": "b131fe01-b7c3-443d-83cf-099042b71fef"
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "ciel de toit",
+              "normalizedQuery": "ciel de toit",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "ciel",
+                "toit"
+              ],
+              "expandedTerms": [
+                "ciel",
+                "revetement de toit",
+                "ciel de toit",
+                "toit"
+              ],
+              "mainPartType": "revetement de toit",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 4,
+              "qualifiedCount": 0,
+              "finalCount": 0,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3KFC42S00397698",
+                "vehicleNo": "VN0003446",
+                "model": "CELERIO",
+                "modelDescription": "CELERIO GL",
+                "typeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "primaryTypeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "toit",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 4,
+                "rejectedByIdentity": 3,
+                "rejectedByPosition": 0,
+                "kept": 1,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "relaxed",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 0,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 0,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+          "products": [],
+          "options": [],
+          "renderedUiText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519\n\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "REVETEMENT DE TOIT"
+      ],
+      "evaluation": "EXPECTED_SAFE_REDIRECT",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3KFC42S00397698",
+        "vehicleNo": "VN0003446",
+        "marque": "SUZUKI",
+        "modele": "CELERIO",
+        "modeleDescription": "CELERIO GL",
+        "typeCode": "AVH310-TYPE1",
+        "immatriculation": "4525TU197",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CELERIO",
+      "verifiedTypeCode": "AVH310-TYPE1",
+      "intent": "SECURISATION",
+      "matchedExpected": []
+    },
+    {
+      "slide": 12,
+      "typedPhrase": "PLAGE INF",
+      "expectedPart": "TRAVERSE RADIATEUR",
+      "vehicle": "CELERIO",
+      "vin": "MA3KFC42S00397698",
+      "typeCode": "AVH310-TYPE1",
+      "clientReportedAnswer": "Je n'ai pas trouve plage en position inferieur; only 'avant' exists",
+      "diagnosis": "SYNONYM GAP + position blocks the match",
+      "classification": "B/D",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "PLAGE INF",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Je n'ai pas trouvé « plage » en position inférieur pour votre SUZUKI CELERIO.\n\nPositions existantes pour cette pièce : avant.\n\n💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.\nVeuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+            "sessionId": "e50760a2-3601-4c51-bcff-9e80914d810a",
+            "products": [],
+            "confidence": "LOW",
+            "intent": "NO_RESULTS",
+            "metadata": {
+              "productsFound": 0,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "duration": 1514,
+              "userMessageId": "b04b1219-2bd4-460f-899d-c8a813b4d423"
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "PLAGE INF",
+              "normalizedQuery": "plage inf",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "plage",
+                "inf"
+              ],
+              "expandedTerms": [
+                "plage"
+              ],
+              "mainPartType": null,
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 1,
+              "qualifiedCount": 0,
+              "finalCount": 0,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3KFC42S00397698",
+                "vehicleNo": "VN0003446",
+                "model": "CELERIO",
+                "modelDescription": "CELERIO GL",
+                "typeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "primaryTypeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "plage",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": [
+                    "INF"
+                  ]
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 1,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 1,
+                "kept": 0,
+                "availablePositions": [
+                  "AV"
+                ],
+                "noExactMatch": true
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 0,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 0,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Je n'ai pas trouvé « plage » en position inférieur pour votre SUZUKI CELERIO.\n\nPositions existantes pour cette pièce : avant.\n\n💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.\nVeuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+          "products": [],
+          "options": [],
+          "renderedUiText": "Je n'ai pas trouvé « plage » en position inférieur pour votre SUZUKI CELERIO.\n\nPositions existantes pour cette pièce : avant.\n\n💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.\nVeuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519\n\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "TRAVERSE RADIATEUR"
+      ],
+      "evaluation": "WAITING_FOR_CARPRO_DEFINITION",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3KFC42S00397698",
+        "vehicleNo": "VN0003446",
+        "marque": "SUZUKI",
+        "modele": "CELERIO",
+        "modeleDescription": "CELERIO GL",
+        "typeCode": "AVH310-TYPE1",
+        "immatriculation": "4525TU197",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CELERIO",
+      "verifiedTypeCode": "AVH310-TYPE1",
+      "intent": "NO_RESULTS",
+      "matchedExpected": []
+    },
+    {
+      "slide": 13,
+      "typedPhrase": "TETON RADIATEUR SUP + INF",
+      "expectedPart": "SUPPORT RADIATEUR INF",
+      "vehicle": "CELERIO",
+      "vin": "MA3KFC42S00397698",
+      "typeCode": "AVH310-TYPE1",
+      "clientReportedAnswer": "'radiateur en position superieur inferieur' not found",
+      "diagnosis": "Compound position + 'teton' not understood",
+      "classification": "D",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "TETON RADIATEUR SUP + INF",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Je n'ai pas trouvé « support radiateur » en position supérieur inférieur pour votre SUZUKI CELERIO.\n\n💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.\nVeuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+            "sessionId": "589d910c-0b9a-4d04-bcff-98ee195267f8",
+            "products": [],
+            "confidence": "LOW",
+            "intent": "NO_RESULTS",
+            "metadata": {
+              "productsFound": 0,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "duration": 1489,
+              "userMessageId": "7dd49190-6b7a-4227-b7a4-baf515a01b49"
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "support radiateur RADIATEUR SUP + INF",
+              "normalizedQuery": "support radiateur radiateur sup inf",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "support",
+                "radiateur",
+                "radiateur",
+                "sup",
+                "inf"
+              ],
+              "expandedTerms": [
+                "support",
+                "radiateur",
+                "radiateur chauffage",
+                "radiateur refroidissement",
+                "chauffage",
+                "refroidissement"
+              ],
+              "mainPartType": "support",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 4,
+              "qualifiedCount": 0,
+              "finalCount": 0,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3KFC42S00397698",
+                "vehicleNo": "VN0003446",
+                "model": "CELERIO",
+                "modelDescription": "CELERIO GL",
+                "typeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "primaryTypeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "support radiateur radiateur",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": [
+                    "SUP",
+                    "INF"
+                  ]
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 4,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 4,
+                "kept": 0,
+                "availablePositions": [
+                  "G",
+                  "D"
+                ],
+                "noExactMatch": true
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 0,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 0,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Je n'ai pas trouvé « support radiateur » en position supérieur inférieur pour votre SUZUKI CELERIO.\n\n💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.\nVeuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+          "products": [],
+          "options": [],
+          "renderedUiText": "Je n'ai pas trouvé « support radiateur » en position supérieur inférieur pour votre SUZUKI CELERIO.\n\n💡 Précisez une position existante ou contactez le Comptoir Pièces de Rechange.\nVeuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519\n\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "SUPPORT RADIATEUR INF"
+      ],
+      "evaluation": "WAITING_FOR_CARPRO_DEFINITION",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3KFC42S00397698",
+        "vehicleNo": "VN0003446",
+        "marque": "SUZUKI",
+        "modele": "CELERIO",
+        "modeleDescription": "CELERIO GL",
+        "typeCode": "AVH310-TYPE1",
+        "immatriculation": "4525TU197",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CELERIO",
+      "verifiedTypeCode": "AVH310-TYPE1",
+      "intent": "NO_RESULTS",
+      "matchedExpected": []
+    },
+    {
+      "slide": 14,
+      "typedPhrase": "CACHE PLAGE",
+      "expectedPart": "GUIDAGE D'AIR",
+      "vehicle": "CELERIO",
+      "vin": "MA3KFC42S00397698",
+      "typeCode": "AVH310-TYPE1",
+      "clientReportedAnswer": "Asked side, then CACHE RADIATEUR G 42.207 TND, Disponible",
+      "diagnosis": "WRONG PART",
+      "classification": "A",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "CACHE PLAGE",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+            "sessionId": "29cfdf97-6ee4-40c9-8967-6a70bbcb251b",
+            "products": [],
+            "confidence": "LOW",
+            "intent": "SECURISATION",
+            "metadata": {
+              "productsFound": 0,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "duration": 2272,
+              "userMessageId": "881adfdc-1556-48e7-99e4-37c533cf89bc"
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "CACHE PLAGE",
+              "normalizedQuery": "cache plage",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "cache",
+                "plage"
+              ],
+              "expandedTerms": [
+                "cache",
+                "caches",
+                "couvercle",
+                "plage"
+              ],
+              "mainPartType": "cache",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 19,
+              "qualifiedCount": 0,
+              "finalCount": 0,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3KFC42S00397698",
+                "vehicleNo": "VN0003446",
+                "model": "CELERIO",
+                "modelDescription": "CELERIO GL",
+                "typeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "primaryTypeCodes": [
+                  "AVH310-TYPE1"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "cache plage",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 19,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 19,
+                "availablePositions": [
+                  "AV",
+                  "AR",
+                  "G",
+                  "D",
+                  "SUP",
+                  "INF"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "or",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 0,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 0,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+          "products": [],
+          "options": [],
+          "renderedUiText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CELERIO.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519\n\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "GUIDAGE D AIR"
+      ],
+      "evaluation": "EXPECTED_SAFE_REDIRECT",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3KFC42S00397698",
+        "vehicleNo": "VN0003446",
+        "marque": "SUZUKI",
+        "modele": "CELERIO",
+        "modeleDescription": "CELERIO GL",
+        "typeCode": "AVH310-TYPE1",
+        "immatriculation": "4525TU197",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CELERIO",
+      "verifiedTypeCode": "AVH310-TYPE1",
+      "intent": "SECURISATION",
+      "matchedExpected": []
+    },
+    {
+      "slide": 15,
+      "typedPhrase": "Clignoteur",
+      "expectedPart": "CLIGNOTANT",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Cannot confirm, redirected",
+      "diagnosis": "TYPO not corrected (clignoteur -> clignotant)",
+      "classification": "B",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "Clignoteur",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Merci pour votre demande concernant clignotant.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le côté :\n• Gauche\n• Droite\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+            "sessionId": "1dcb0da7-e23c-480c-b264-83ce1667fae8",
+            "products": [],
+            "confidence": "MEDIUM",
+            "intent": "CLARIFICATION_NEEDED",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "trace": {
+                "identifiedPart": "clignotant",
+                "modelCode": null,
+                "proposedReferences": []
+              }
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "clignotant",
+              "normalizedQuery": "clignotant",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "clignotant"
+              ],
+              "expandedTerms": [
+                "clignotant",
+                "indicator"
+              ],
+              "mainPartType": "clignotant",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 2,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "clignotant",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 2,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 2,
+                "availablePositions": [
+                  "G",
+                  "D"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 2,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Merci pour votre demande concernant clignotant.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le côté :\n• Gauche\n• Droite\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+          "products": [],
+          "options": [
+            "Gauche",
+            "Droite"
+          ],
+          "renderedUiText": "Merci pour votre demande concernant clignotant.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le côté :\n• Gauche\n• Droite\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.\n\nGauche\nDroite\n▼ Debug response\n09:44 PM"
+        },
+        {
+          "sentText": "Droite",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• CLIGNOTANT RETRO DROIT — 185.491 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+            "sessionId": "1dcb0da7-e23c-480c-b264-83ce1667fae8",
+            "products": [
+              {
+                "id": 2560,
+                "designation": "CLIGNOTANT RETRO DROIT",
+                "designationOem": "LAMP ASSY, SIDE TURN SIG, R",
+                "designation2": "CLIGNOTANT RETRO DROIT",
+                "searchDescription": "CLIGNOTANT RETRO DROIT ; LAMP ASSY, SIDE TURN SIG, R",
+                "reference": "36410M55R00",
+                "prixHt": "155.875",
+                "prixTtc": "185.49125",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "ELECTRIQUE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 16,
+                  "stockDisponible": 0,
+                  "stockConsolide": 16
+                },
+                "fitments": [
+                  {
+                    "modelName": "A2N412-TYPE1",
+                    "typeCode": "A2N412-TYPE1"
+                  },
+                  {
+                    "modelName": "A2N412-TYPE2",
+                    "typeCode": "A2N412-TYPE2"
+                  },
+                  {
+                    "modelName": "AON312",
+                    "typeCode": "AON312-TYPE1"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "36410M55R00",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "36410M55R00"
+                },
+                "score": 223250
+              }
+            ],
+            "confidence": "HIGH",
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 1,
+              "conversationLength": 2,
+              "queryClarity": 10,
+              "duration": 3975,
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "confirmed",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PRICE_STOCK",
+                      "reference": "36410M55R00",
+                      "detail": "Price format should be consistent with currency representation."
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "clignotant",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "36410M55R00",
+                    "designation": "CLIGNOTANT RETRO DROIT"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 2560,
+                "displayName": "CLIGNOTANT RETRO DROIT",
+                "designation": "LAMP ASSY, SIDE TURN SIG, R",
+                "designation2": "CLIGNOTANT RETRO DROIT",
+                "searchDescription": "CLIGNOTANT RETRO DROIT ; LAMP ASSY, SIDE TURN SIG, R",
+                "reference": "36410M55R00",
+                "prixHt": "155.875",
+                "prixTtc": "185.49125",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "ELECTRIQUE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 16,
+                  "stockDisponible": 0,
+                  "stockConsolide": 16
+                },
+                "fitments": [
+                  {
+                    "modelName": "A2N412-TYPE1",
+                    "typeCode": "A2N412-TYPE1"
+                  },
+                  {
+                    "modelName": "A2N412-TYPE2",
+                    "typeCode": "A2N412-TYPE2"
+                  },
+                  {
+                    "modelName": "AON312",
+                    "typeCode": "AON312-TYPE1"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [
+                  {
+                    "referenceNo": "36410M55R00",
+                    "referenceType": "3.0"
+                  }
+                ],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "36410M55R00"
+                },
+                "score": 223250
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "clignotant Droite",
+              "normalizedQuery": "clignotant droite",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "clignotant",
+                "droite"
+              ],
+              "expandedTerms": [
+                "clignotant",
+                "indicator"
+              ],
+              "mainPartType": "clignotant",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": true
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 2,
+              "qualifiedCount": 1,
+              "finalCount": 1,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "clignotant",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [
+                    "D"
+                  ],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 2,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 1,
+                "kept": 1,
+                "availablePositions": [
+                  "G",
+                  "D"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 1,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 1,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• CLIGNOTANT RETRO DROIT — 185.491 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+          "products": [
+            "CLIGNOTANT RETRO DROIT"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• CLIGNOTANT RETRO DROIT — 185.491 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.\n\nCLIGNOTANT RETRO DROIT\n185.491 TND\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [
+        "CLIGNOTANT RETRO DROIT"
+      ],
+      "followUpChoices": [
+        "Droite"
+      ],
+      "expectedAlternatives": [
+        "CLIGNOTANT"
+      ],
+      "evaluation": "OTHER_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": []
+    },
+    {
+      "slide": 16,
+      "typedPhrase": "Swiglas / Moutour",
+      "expectedPart": "ESSUIE GLACE / MOTEUR",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Both: cannot confirm, redirected",
+      "diagnosis": "DIALECT gap (Tunisian spelling)",
+      "classification": "B",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "Swiglas / Moutour",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+            "sessionId": "a1937a42-32be-42b2-908d-4c5faf18f054",
+            "products": [],
+            "confidence": "LOW",
+            "intent": "SECURISATION",
+            "metadata": {
+              "productsFound": 0,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "duration": 2927,
+              "userMessageId": "f6976623-f3e6-4484-8ccb-a796bec1bc95"
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "essuie-glace / Moutour",
+              "normalizedQuery": "essuie-glace moutour",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "essuie",
+                "glace",
+                "moutour"
+              ],
+              "expandedTerms": [
+                "essuie",
+                "glace",
+                "vitre",
+                "vitres",
+                "glaces",
+                "verre",
+                "fenetre",
+                "fenetres",
+                "window",
+                "custode",
+                "lunette",
+                "vit",
+                "belar",
+                "moutour"
+              ],
+              "mainPartType": "vitre",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 6,
+              "qualifiedCount": 0,
+              "finalCount": 0,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "essuie glace",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 6,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 6,
+                "availablePositions": [
+                  "AV"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "relaxed",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 0,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 0,
+                "indisponible": 0
+              }
+            }
+          },
+          "apiResponseText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519",
+          "products": [],
+          "options": [],
+          "renderedUiText": "Je ne peux pas confirmer cette pièce avec un niveau de fiabilité suffisant pour votre SUZUKI CIAZ.\n\n💡 Veuillez contacter Car Pro – Comptoir Pièces de Rechange Tél N° 70 603 518 – 70 603 519\n\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "ESSUIE GLACE",
+        "MOTEUR"
+      ],
+      "evaluation": "REDIRECT",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "SECURISATION",
+      "matchedExpected": []
+    },
+    {
+      "slide": 17,
+      "typedPhrase": "lembrayage",
+      "expectedPart": "DISQUE ou PLATEAU EMBRAYAGE (client note: should ask which)",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Asked side Gauche/Droite",
+      "diagnosis": "Wrong clarification (should ask disque or plateau)",
+      "classification": "C",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "lembrayage",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Merci pour votre demande concernant embrayage.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Durite\n• Huile\n• Récepteur\n• Capteur\n• Dembrayage\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+            "sessionId": "eac3b523-2aad-4581-aa7d-c931f7a773e2",
+            "products": [],
+            "confidence": "MEDIUM",
+            "intent": "CLARIFICATION_NEEDED",
+            "metadata": {
+              "productsFound": 10,
+              "conversationLength": 0,
+              "queryClarity": 0,
+              "trace": {
+                "identifiedPart": "embrayage",
+                "modelCode": null,
+                "proposedReferences": []
+              }
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "lembrayage",
+              "normalizedQuery": "embrayage",
+              "hasTunisianDialect": true,
+              "rawTokens": [
+                "embrayage"
+              ],
+              "expandedTerms": [
+                "embrayage",
+                "kit embrayage",
+                "clutch",
+                "emb",
+                "embrayag",
+                "embreyage",
+                "debrayage",
+                "lembrayage"
+              ],
+              "mainPartType": "embrayage",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 33,
+              "qualifiedCount": 33,
+              "finalCount": 10,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "embrayage",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 33,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 33,
+                "availablePositions": [
+                  "AV",
+                  "AR",
+                  "AR G",
+                  "AR D",
+                  "G",
+                  "G SUP",
+                  "D",
+                  "D SUP"
+                ],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 10,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 8,
+                "indisponible": 2
+              }
+            }
+          },
+          "apiResponseText": "Merci pour votre demande concernant embrayage.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Durite\n• Huile\n• Récepteur\n• Capteur\n• Dembrayage\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+          "products": [],
+          "options": [
+            "Durite",
+            "Huile",
+            "Récepteur",
+            "Capteur",
+            "Dembrayage"
+          ],
+          "renderedUiText": "Merci pour votre demande concernant embrayage.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Durite\n• Huile\n• Récepteur\n• Capteur\n• Dembrayage\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.\n\nDurite\nHuile\nRécepteur\nCapteur\nDembrayage\n▼ Debug response\n09:44 PM"
+        },
+        {
+          "sentText": "Durite",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Merci pour votre demande concernant embrayage.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Huile\n• Support huile\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+            "sessionId": "eac3b523-2aad-4581-aa7d-c931f7a773e2",
+            "products": [],
+            "confidence": "MEDIUM",
+            "intent": "CLARIFICATION_NEEDED",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 2,
+              "queryClarity": 0,
+              "duration": 1439,
+              "trace": {
+                "identifiedPart": "embrayage",
+                "modelCode": null,
+                "proposedReferences": []
+              }
+            },
+            "productsDetail": [],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "embrayage durite",
+              "normalizedQuery": "embrayage durite",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "embrayage",
+                "durite"
+              ],
+              "expandedTerms": [
+                "embrayage",
+                "kit embrayage",
+                "clutch",
+                "emb",
+                "embrayag",
+                "embreyage",
+                "debrayage",
+                "lembrayage",
+                "durite",
+                "durites",
+                "tube",
+                "pipe",
+                "hose",
+                "flexible"
+              ],
+              "mainPartType": "embrayage",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 2,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "embrayage durite",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 2,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 2,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 1,
+                "indisponible": 1
+              }
+            }
+          },
+          "apiResponseText": "Merci pour votre demande concernant embrayage.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Huile\n• Support huile\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.",
+          "products": [],
+          "options": [
+            "Huile",
+            "Support huile"
+          ],
+          "renderedUiText": "Merci pour votre demande concernant embrayage.\n\nAfin d'identifier précisément la pièce compatible, merci de préciser le type :\n• Huile\n• Support huile\n\nDès confirmation, je pourrai vous communiquer la référence et le prix.\n\nHuile\nSupport huile\n▼ Debug response\n09:44 PM"
+        },
+        {
+          "sentText": "Huile",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• DURITE HUILE EMBRAYAGES — 198.196 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+            "sessionId": "eac3b523-2aad-4581-aa7d-c931f7a773e2",
+            "products": [
+              {
+                "id": 1716,
+                "designation": "DURITE HUILE EMBRAYAGES",
+                "designationOem": "PIPE COMP,CLUTCH OIL LH",
+                "designation2": "DURITE HUILE EMBRAYAGES",
+                "searchDescription": "DURITE HUILE EMBRAYAGES ; PIPE COMP,CLUTCH OIL LH",
+                "reference": "23830M79M01",
+                "prixHt": "166.551",
+                "prixTtc": "198.19569",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "MÉCANIQUE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 7,
+                  "stockDisponible": 0,
+                  "stockConsolide": 7
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB414-TYPE1",
+                    "typeCode": "AVB414-TYPE1"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "23830M79M01"
+                },
+                "score": 224000
+              }
+            ],
+            "confidence": "HIGH",
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 2,
+              "conversationLength": 4,
+              "queryClarity": 10,
+              "duration": 4928,
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "not-applicable",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PRICE_STOCK",
+                      "reference": "23830M79M01",
+                      "detail": "Price in proposed response does not match the database price."
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "embrayage durite",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "23830M79M01",
+                    "designation": "DURITE HUILE EMBRAYAGES"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 1716,
+                "displayName": "DURITE HUILE EMBRAYAGES",
+                "designation": "PIPE COMP,CLUTCH OIL LH",
+                "designation2": "DURITE HUILE EMBRAYAGES",
+                "searchDescription": "DURITE HUILE EMBRAYAGES ; PIPE COMP,CLUTCH OIL LH",
+                "reference": "23830M79M01",
+                "prixHt": "166.551",
+                "prixTtc": "198.19569",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "MÉCANIQUE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Disponible",
+                  "totalQuantity": 7,
+                  "stockDisponible": 0,
+                  "stockConsolide": 7
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB414-TYPE1",
+                    "typeCode": "AVB414-TYPE1"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE3",
+                    "typeCode": "AVB415-TYPE3"
+                  }
+                ],
+                "itemReferences": [],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "23830M79M01"
+                },
+                "score": 224000
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "embrayage durite huile",
+              "normalizedQuery": "embrayage durite huile",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "embrayage",
+                "durite",
+                "huile"
+              ],
+              "expandedTerms": [
+                "embrayage",
+                "kit embrayage",
+                "clutch",
+                "emb",
+                "embrayag",
+                "embreyage",
+                "debrayage",
+                "lembrayage",
+                "durite",
+                "durites",
+                "tube",
+                "pipe",
+                "hose",
+                "flexible",
+                "huile",
+                "oil",
+                "hile",
+                "huil",
+                "oile"
+              ],
+              "mainPartType": "embrayage",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 2,
+              "qualifiedCount": 2,
+              "finalCount": 2,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "embrayage durite huile",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "inactive-no-standalone-form",
+                "candidatesBefore": 2,
+                "rejectedByIdentity": 0,
+                "rejectedByPosition": 0,
+                "kept": 2,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 2,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 1,
+                "indisponible": 1
+              }
+            }
+          },
+          "apiResponseText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• DURITE HUILE EMBRAYAGES — 198.196 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.",
+          "products": [
+            "DURITE HUILE EMBRAYAGES"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces disponibles pour votre SUZUKI CIAZ :\n\n• DURITE HUILE EMBRAYAGES — 198.196 TND\n\nStatut: Disponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour réserver.\n\nDURITE HUILE EMBRAYAGES\n198.196 TND\n▼ Debug response\n09:44 PM"
+        }
+      ],
+      "products": [
+        "DURITE HUILE EMBRAYAGES"
+      ],
+      "followUpChoices": [
+        "Durite",
+        "Huile"
+      ],
+      "expectedAlternatives": [
+        "DISQUE",
+        "PLATEAU EMBRAYAGE"
+      ],
+      "evaluation": "OTHER_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": []
+    },
+    {
+      "slide": 18,
+      "typedPhrase": "barbriz",
+      "expectedPart": "PARE BRISE",
+      "vehicle": "CIAZ",
+      "vin": "MA3AVC71S00359093",
+      "typeCode": "AVB415-TYPE2",
+      "clientReportedAnswer": "Asked side, Gauche, then no matching part found",
+      "diagnosis": "PHONETIC spelling gap + needless side question",
+      "classification": "B/C",
+      "vinHttpStatus": 201,
+      "messages": [
+        {
+          "sentText": "barbriz",
+          "httpStatus": 201,
+          "apiBody": {
+            "response": "Pièces trouvées pour votre SUZUKI CIAZ :\n\n• PARE BRISE — Indisponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.",
+            "sessionId": "02ba41ca-2aa5-4a83-a828-6f2598606363",
+            "products": [
+              {
+                "id": 8238,
+                "designation": "PARE BRISE",
+                "designationOem": "SETGLASS WINDSHIELD",
+                "designation2": "PARE BRISE",
+                "searchDescription": "PARE BRISE ; SETGLASS WINDSHIELD",
+                "reference": "84051M79M01",
+                "prixHt": "1109.319",
+                "prixTtc": "1320.08961",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Indisponible",
+                  "totalQuantity": 0,
+                  "stockDisponible": 0,
+                  "stockConsolide": 0
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB414-TYPE1",
+                    "typeCode": "AVB414-TYPE1"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  }
+                ],
+                "itemReferences": [],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "84051M79M01"
+                },
+                "score": 275500
+              }
+            ],
+            "confidence": "HIGH",
+            "confidenceScore": 80,
+            "suggestions": [],
+            "intent": "PARTS_SEARCH",
+            "metadata": {
+              "productsFound": 1,
+              "conversationLength": 0,
+              "queryClarity": 15,
+              "duration": 2604,
+              "userMessageId": "4188846c-64bd-4f13-8c71-461c9710387a",
+              "verification": {
+                "compatibility": "CONFIRMEE",
+                "checks": {
+                  "identity": "confirmed",
+                  "position": "not-applicable",
+                  "qualifiers": "not-applicable",
+                  "vehicle": "confirmed",
+                  "stockPrice": "confirmed"
+                },
+                "reasons": [],
+                "aiAudit": "ran",
+                "aiFlags": {
+                  "effective": [],
+                  "ignored": [
+                    {
+                      "type": "PRICE_STOCK",
+                      "reference": "84051M79M01",
+                      "detail": "stock is 0, indicating unavailability"
+                    }
+                  ]
+                }
+              },
+              "trace": {
+                "identifiedPart": "parebrise",
+                "modelCode": "AVB415-TYPE2",
+                "proposedReferences": [
+                  {
+                    "reference": "84051M79M01",
+                    "designation": "PARE BRISE"
+                  }
+                ]
+              },
+              "redirectedToCounter": false
+            },
+            "productsDetail": [
+              {
+                "id": 8238,
+                "displayName": "PARE BRISE",
+                "designation": "SETGLASS WINDSHIELD",
+                "designation2": "PARE BRISE",
+                "searchDescription": "PARE BRISE ; SETGLASS WINDSHIELD",
+                "reference": "84051M79M01",
+                "prixHt": "1109.319",
+                "prixTtc": "1320.08961",
+                "prixPublic": null,
+                "unite": "PCS",
+                "categorie": "CARROSSERIE",
+                "fabricant": "SUZUKI",
+                "fournisseurCode": "CAR PRO PARTS",
+                "source": "01_PROD",
+                "sourceLabel": "Suzuki OEM",
+                "stock": {
+                  "statut": "Indisponible",
+                  "totalQuantity": 0,
+                  "stockDisponible": 0,
+                  "stockConsolide": 0
+                },
+                "fitments": [
+                  {
+                    "modelName": "AVB414-TYPE1",
+                    "typeCode": "AVB414-TYPE1"
+                  },
+                  {
+                    "modelName": "AVB415-TYPE2",
+                    "typeCode": "AVB415-TYPE2"
+                  }
+                ],
+                "itemReferences": [],
+                "identificationSource": {
+                  "vin": "MA3AVC71S00359093",
+                  "vehicleNo": "VN0038161",
+                  "model": "CIAZ",
+                  "modelDescription": "NAN",
+                  "typeCodes": [
+                    "AVB415-TYPE2"
+                  ],
+                  "articleNumber": "84051M79M01"
+                },
+                "score": 275500
+              }
+            ],
+            "searchDebug": {
+              "searchType": "text",
+              "originalQuery": "pare-brise",
+              "normalizedQuery": "pare-brise",
+              "hasTunisianDialect": false,
+              "rawTokens": [
+                "pare",
+                "brise"
+              ],
+              "expandedTerms": [
+                "pare",
+                "para",
+                "brise",
+                "parebrise",
+                "pare brise",
+                "windshield",
+                "parabrize",
+                "vitre avant"
+              ],
+              "mainPartType": "para",
+              "positionInfo": {
+                "avant": false,
+                "arriere": false,
+                "gauche": false,
+                "droite": false
+              },
+              "fieldsSearched": [
+                "designation_2",
+                "search_description",
+                "designation",
+                "reference (numeric terms)",
+                "item_references.reference_no (numeric terms)"
+              ],
+              "tablesQueried": [
+                "vehicles",
+                "vehicle_model_map",
+                "vehicle_type_master",
+                "parts",
+                "stock",
+                "fitment",
+                "item_references"
+              ],
+              "dbRawCount": 5,
+              "qualifiedCount": 1,
+              "finalCount": 1,
+              "vehicleScope": {
+                "active": true,
+                "vin": "MA3AVC71S00359093",
+                "vehicleNo": "VN0038161",
+                "model": "CIAZ",
+                "modelDescription": "NAN",
+                "typeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "primaryTypeCodes": [
+                  "AVB415-TYPE2"
+                ],
+                "typeCodeSource": "explicit"
+              },
+              "constraint": {
+                "applied": true,
+                "requestedPart": "pare brise",
+                "requestedPositions": {
+                  "axes": [],
+                  "sides": [],
+                  "levels": []
+                },
+                "identityMode": "strict-head",
+                "candidatesBefore": 5,
+                "rejectedByIdentity": 4,
+                "rejectedByPosition": 0,
+                "kept": 1,
+                "availablePositions": [],
+                "noExactMatch": false
+              },
+              "retrievalMode": "and",
+              "truncated": false,
+              "unmatchedWordGroups": 0,
+              "unknownWordProposals": [],
+              "sourceBreakdown": {
+                "suzukiOem": 1,
+                "carproParts": 0,
+                "other": 0
+              },
+              "stockBreakdown": {
+                "disponible": 0,
+                "indisponible": 1
+              }
+            }
+          },
+          "apiResponseText": "Pièces trouvées pour votre SUZUKI CIAZ :\n\n• PARE BRISE — Indisponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.",
+          "products": [
+            "PARE BRISE"
+          ],
+          "options": [],
+          "renderedUiText": "Pièces trouvées pour votre SUZUKI CIAZ :\n\n• PARE BRISE — Indisponible\n\n💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ 70 603 518 – 70 603 519 pour vérifier les délais.\n\nPARE BRISE\n▼ Debug response\n09:45 PM"
+        }
+      ],
+      "products": [
+        "PARE BRISE"
+      ],
+      "followUpChoices": [],
+      "expectedAlternatives": [
+        "PARE BRISE"
+      ],
+      "evaluation": "EXPECTED_PART_RETURNED",
+      "error": null,
+      "vehicleInfo": {
+        "vin": "MA3AVC71S00359093",
+        "vehicleNo": "VN0038161",
+        "marque": "SUZUKI",
+        "modele": "CIAZ",
+        "modeleDescription": "NAN",
+        "typeCode": "AVB415-TYPE2",
+        "immatriculation": "3663TU210",
+        "vinValidated": true,
+        "source": "VIN direct"
+      },
+      "verifiedModel": "CIAZ",
+      "verifiedTypeCode": "AVB415-TYPE2",
+      "intent": "PARTS_SEARCH",
+      "matchedExpected": [
+        "PARE BRISE"
+      ]
+    }
+  ]
+}

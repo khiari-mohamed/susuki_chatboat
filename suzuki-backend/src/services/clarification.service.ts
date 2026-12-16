@@ -13,9 +13,11 @@ import { Injectable } from '@nestjs/common';
 import {
   compactKey,
   contentTokens,
+  dedupeAdjacentWords,
   extractRequestedPositions,
   formatPositionLabel,
   getCatalogPositions,
+  getOptionalQueryWords,
   getCoreTokens,
   hasAnyPosition,
   isFillerToken,
@@ -32,7 +34,10 @@ export interface ClarificationContext {
   originalQuery: string;
   dimension: ClarificationDimension;
   products: any[];
+  variants?: string[];
   timestamp: number;
+  confirmationWord?: string;
+  confirmationCanonical?: string;
 }
 
 export type ClarificationNeed =
@@ -47,6 +52,13 @@ const GENERIC_QUERY_EXAMPLES = ['Filtre à air', 'Plaquettes frein', 'Amortisseu
 const FOLLOW_UP_WORDS = new Set(['aussi', 'egalement', 'pareil', 'idem', 'meme', 'chose']);
 /** Catalog words that never distinguish one part from another. */
 const NOISE_TOKENS = new Set(['assy', 'comp', 'set', 'oem']);
+const CLUTCH_TYPE_PRIORITY = [
+  { key: 'disque', label: 'disque' },
+  { key: 'plateau', label: 'plateau' },
+  { key: 'kit', label: 'kit' },
+  { key: 'butee', label: 'butée' },
+  { key: 'cable', label: 'câble' },
+] as const;
 
 const GENERIC_QUERY_PATTERNS = [
   /^je cherche des pi[èe]ces/i,
@@ -72,8 +84,23 @@ export class ClarificationService {
   private readonly pending = new Map<string, ClarificationContext>();
 
   // ─── pending state ──────────────────────────────────────────────
-  setPending(sessionId: string, query: string, dimension: ClarificationDimension, products: any[]): void {
-    this.pending.set(sessionId, { originalQuery: query, dimension, products, timestamp: Date.now() });
+  setPending(
+    sessionId: string,
+    query: string,
+    dimension: ClarificationDimension,
+    products: any[],
+    confirmation?: { word: string; canonical: string },
+    variants: string[] = [],
+  ): void {
+    this.pending.set(sessionId, {
+      originalQuery: query,
+      dimension,
+      products,
+      variants,
+      timestamp: Date.now(),
+      confirmationWord: confirmation?.word,
+      confirmationCanonical: confirmation?.canonical,
+    });
   }
 
   getPending(sessionId: string): ClarificationContext | undefined {
@@ -99,7 +126,15 @@ export class ClarificationService {
    * avant" must not be glued onto a pending bumper question.
    */
   isAnswer(message: string, context: ClarificationContext): boolean {
-    const hasPosition = hasAnyPosition(extractRequestedPositions(message));
+    if (context.confirmationCanonical) {
+      return /^(?:oui|ouais|exactement|d'accord|d accord|ok|c'est ca|c est ca|yes)$/i
+        .test(message.trim());
+    }
+    const requested = extractRequestedPositions(message);
+    const hasPosition = hasAnyPosition(requested);
+    if (context.dimension === 'type' && hasPosition) return false;
+    if (context.dimension === 'side' && requested.sides.length === 0) return false;
+
     const residual = this.contentWords(message).filter((token) => !FOLLOW_UP_WORDS.has(token));
     if (residual.length === 0) return hasPosition;
     if (context.dimension !== 'type') return false;
@@ -129,6 +164,33 @@ export class ClarificationService {
     if (candidates.length === 0) candidates = products;
     if (candidates.length === 1) return { needed: false };
 
+    const queryWords = this.contentWords(message);
+    const optionalWords = getOptionalQueryWords(queryWords);
+    const requestedWords = queryWords.filter((word) => !optionalWords.has(word));
+    const queryKeys = new Set(queryWords.map((word) => compactKey([word])));
+    const requestedKeys = new Set(requestedWords.map((word) => compactKey([word])));
+    if (!hasAnyPosition(requested) && queryWords.length >= 1) {
+      const typeCandidates = candidates.filter((product) => {
+        const core = getCoreTokens(product) ?? [];
+        const coreKeys = new Set(core.map((token) => compactKey([token])));
+        return requestedWords.every((word) => coreKeys.has(compactKey([word])));
+      });
+      const kinds = this.typeVariantsByGroup(typeCandidates, queryKeys);
+      const hasBarePart = typeCandidates.some((product) => {
+        const core = getCoreTokens(product) ?? [];
+        return core.length > 0 && core.every((token) => requestedKeys.has(compactKey([token])));
+      });
+      const candidatesMatchRequest = requestedWords.length > 0 && typeCandidates.length > 0;
+      if (kinds.length >= 2 && candidatesMatchRequest && (queryWords.length === 1 || !hasBarePart)) {
+        return { needed: true, variants: kinds, dimension: 'type' };
+      }
+    }
+
+    if (!hasAnyPosition(requested)) {
+      const mixed = this.mixedPositionLabels(candidates);
+      if (mixed.length >= 3) return { needed: true, variants: mixed, dimension: 'position' };
+    }
+
     const existing = this.existingPositions(candidates);
     if (requested.axes.length === 0 && existing.axes.length > 1) {
       return {
@@ -147,21 +209,48 @@ export class ClarificationService {
 
     // Distinct parts behind a one-word query ("capot" → tige, serrure, calle…).
     // Request words ("je veux", "svp") and positions do not count as words of the query.
-    const queryWords = this.contentWords(message);
     if (hasAnyPosition(requested) || queryWords.length > 1) return { needed: false };
-    const variants = this.distinguishingWords(candidates, new Set(queryWords.map((word) => compactKey([word]))));
+    const variants = this.distinguishingWords(candidates, queryKeys);
     return variants.length >= 2 ? { needed: true, variants, dimension: 'type' } : { needed: false };
   }
 
+  private mixedPositionLabels(candidates: any[]): string[] {
+    const groups: { key: string; labels: Map<string, 'axis' | 'side'> }[] = [];
+    for (const product of candidates) {
+      const key = this.groupKey(product);
+      let group = groups.find((existing) => keysMatch(existing.key, key));
+      if (!group) {
+        group = { key, labels: new Map() };
+        groups.push(group);
+      }
+
+      const actual = getCatalogPositions(product);
+      if (actual.levels.length > 0) continue;
+      const hasAxis = actual.axes.length > 0;
+      const hasSide = actual.sides.length > 0;
+      if (hasAxis === hasSide) continue;
+
+      const label = formatPositionLabel({ axes: actual.axes, sides: actual.sides, levels: [] });
+      group.labels.set(label, hasAxis ? 'axis' : 'side');
+    }
+
+    for (const group of groups) {
+      if (new Set(group.labels.values()).size === 2) return [...group.labels.keys()];
+    }
+    return [];
+  }
+
   buildQuestion(partLabel: string, variants: string[], dimension: ClarificationDimension): string {
-    const variantList = variants.map((variant) => `• ${variant.charAt(0).toUpperCase()}${variant.slice(1)}`).join('\n');
     const dimensionLabel = dimension === 'position' ? 'la position' : dimension === 'side' ? 'le côté' : 'le type';
-    const label = (partLabel ?? '').trim();
+    const label = dedupeAdjacentWords(partLabel ?? '');
     const opening = label ? `Merci pour votre demande concernant ${label}.` : 'Merci pour votre demande.';
+    const variantList = [...new Set((variants ?? []).map((variant) => variant.trim()).filter(Boolean))]
+      .map((variant) => `• ${variant.charAt(0).toLocaleUpperCase('fr-FR')}${variant.slice(1)}`)
+      .join('\n');
     return (
       `${opening}\n\n` +
-      `Afin d'identifier précisément la pièce compatible, merci de préciser ${dimensionLabel} :\n` +
-      `${variantList}\n\n` +
+      `Afin d'identifier précisément la pièce compatible, merci de préciser ${dimensionLabel} :` +
+      `${variantList ? `\n\n${variantList}` : ''}\n\n` +
       `Dès confirmation, je pourrai vous communiquer la référence et le prix.`
     );
   }
@@ -212,18 +301,60 @@ export class ClarificationService {
     return head.length > 0 ? `en:${compactKey(head)}` : `ref:${product.reference ?? ''}`;
   }
 
+  private typeVariantsByGroup(candidates: any[], queryKeys: ReadonlySet<string>): string[] {
+    const groups = new Map<string, { label: string; size: number }>();
+    for (const product of candidates) {
+      if (String(product.designation2 ?? product.designation_2 ?? '').trim() === '') continue;
+      const core = (getCoreTokens(product) ?? []).filter((token) => !queryKeys.has(compactKey([token])));
+      if (core.length === 0) continue;
+      const key = compactKey(core);
+      const entry = groups.get(key);
+      if (entry) entry.size += 1;
+      else groups.set(key, { label: core.join(' '), size: 1 });
+    }
+    let variants = [...groups.values()];
+    if (queryKeys.has('embrayage')) {
+      const preferred = variants.filter((entry) =>
+        CLUTCH_TYPE_PRIORITY.some(({ key }) => compactKey([entry.label.split(' ')[0]]) === key),
+      );
+      if (preferred.length > 0) {
+        variants = preferred.sort((a, b) => {
+          const aKey = compactKey([a.label.split(' ')[0]]);
+          const bKey = compactKey([b.label.split(' ')[0]]);
+          return CLUTCH_TYPE_PRIORITY.findIndex(({ key }) => key === aKey)
+            - CLUTCH_TYPE_PRIORITY.findIndex(({ key }) => key === bKey);
+        });
+      } else {
+        variants.sort((a, b) => b.size - a.size || a.label.localeCompare(b.label));
+      }
+    } else {
+      variants.sort((a, b) => b.size - a.size || a.label.localeCompare(b.label));
+    }
+    return variants
+      .slice(0, MAX_TYPE_VARIANTS)
+      .map((entry) => {
+        const key = compactKey([entry.label.split(' ')[0]]);
+        return CLUTCH_TYPE_PRIORITY.find((type) => type.key === key)?.label ?? entry.label;
+      });
+  }
+
   /** Words present in some candidates but not in all: what makes them different parts. */
   private distinguishingWords(candidates: any[], queryKeys: ReadonlySet<string>): string[] {
     const counts = new Map<string, { label: string; count: number }>();
+    let counted = 0;
     for (const product of candidates) {
+      const french = String(product.designation2 ?? product.designation_2 ?? '').trim();
+      if (french.length === 0) continue;
+      counted += 1;
       const seen = new Set<string>();
-      for (const raw of this.clarificationText(product).split(/[\s/(),-]+/)) {
+      for (const raw of french.split(/[\s/(),-]+/)) {
         const tokens = contentTokens(raw);
         if (tokens.length !== 1) continue;
         const token = tokens[0];
         if (token.length < 3 || /\d/.test(token) || isPositionToken(token) || isFillerToken(token) || NOISE_TOKENS.has(token)) continue;
         const key = compactKey([token]);
         if (queryKeys.has(key) || seen.has(key)) continue;
+        if (token.length > 4 && token.startsWith('d') && queryKeys.has(compactKey([token.slice(1)]))) continue;
         seen.add(key);
         const entry = counts.get(key);
         if (entry) entry.count += 1;
@@ -231,7 +362,7 @@ export class ClarificationService {
       }
     }
     return [...counts.values()]
-      .filter((entry) => entry.count < candidates.length)
+      .filter((entry) => entry.count < counted)
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
       .slice(0, MAX_TYPE_VARIANTS)
       .map((entry) => entry.label);

@@ -14,6 +14,7 @@ import {
   extractColorTokens,
   extractNumericSpecifications,
   extractRequestedPositions,
+  getOptionalQueryWords,
   getCatalogPositions,
   hasNumericSpecifications,
   hasAnyPosition,
@@ -25,6 +26,7 @@ import {
   tokenizeName,
 } from './part-constraints';
 import type { ConstraintOutcome } from './part-constraints';
+import { UnknownWordResolver } from './unknown-word-resolver';
 
 
 interface PositionRequirements {
@@ -106,6 +108,8 @@ export interface SearchDebugInfo {
    retrievalMode?: 'and' | 'relaxed' | 'or' | 'none';
   /** True when the DB cap was hit: some candidates were not examined. */
   truncated?: boolean;
+  unmatchedWordGroups?: number;
+  unknownWordProposals?: import('./unknown-word-resolver').UnknownWordProposal[];
 }
 
 interface RankContext {
@@ -121,6 +125,7 @@ const MAX_TERM_VARIANTS = 12;
 const MAX_SEGMENT_TOKEN_LENGTH = 40;
 const AI_SEGMENT_FAIL_THRESHOLD = 3;
 const AI_SEGMENT_COOLDOWN_MS = 60_000;
+const OPTIONAL_DROPPED_WORDS = new Set(['electrique', 'complet', 'moteur', 'voiture', 'original']);
 const RANK = {
   REFERENCE_EXACT: 200_000,
   REFERENCE_CONTAINS: 40_000,
@@ -140,6 +145,9 @@ const RANK = {
 
 /** How much a match in each text field counts toward coverage. */
 const FIELD_WEIGHT = { french: 1, searchDescription: 0.6, english: 0.6, auxiliary: 0.3 } as const;
+const KNOWN_CATALOG_SPELLING_ALIASES: Readonly<Record<string, string>> = {
+  revetement: 'revettement',
+};
 
 const PART_INCLUDE = {
   stock: {
@@ -183,6 +191,8 @@ export class AdvancedSearchService {
   private aiSegmentationDisabledUntil = 0;
   private dialectCache: { source: Record<string, string>; lookup: Map<string, string>; pattern: RegExp | null } | null = null;
   private lastSearchDebug: SearchDebugInfo | null = null;
+  private unknownWordResolver: UnknownWordResolver | null = null;
+  private unknownWordVocabulary: readonly string[] | null = null;
 
   constructor(
     private prisma: PrismaService,
@@ -481,6 +491,9 @@ export class AdvancedSearchService {
     constraint: ConstraintOutcome | null;
     scope: VehicleSearchScope | null;
     truncated: boolean;
+    retrievalMode?: 'and' | 'relaxed' | 'or' | 'none';
+    unmatchedWordGroups?: number;
+    unknownWordProposals?: import('./unknown-word-resolver').UnknownWordProposal[];
   }> {
     if (!query || query.trim().length < 2) {
       return { results: [], constraint: null, scope: null, truncated: false };
@@ -492,7 +505,12 @@ export class AdvancedSearchService {
     if (reference) {
       this.logger.log(`[SEARCH] Reference detected: "${reference}"`);
       const refResults = await this.searchByReference(reference, vehicleScope);
-      return { results: refResults, constraint: null, scope: vehicleScope, truncated: false };
+      return {
+        results: refResults,
+        constraint: null,
+        scope: vehicleScope,
+        truncated: false,
+      };
     }
 
     const dialect = await this.applyDialect(query);
@@ -502,7 +520,9 @@ export class AdvancedSearchService {
     const rawTokens = allTokens.filter((token) => token.length > 2);
 
     const ignore = this.buildIdentityIgnoreSet();
-    const groups = this.buildTermGroups(rawTokens, ignore);
+    const optionalWords = getOptionalQueryWords(rawTokens);
+    const requiredTokens = rawTokens.filter((token) => !optionalWords.has(token));
+    const groups = this.buildTermGroups(requiredTokens, ignore);
     const expandedTerms = [...new Set(groups.flat())];
     const requestedPositions = this.requestedPositionsOf(searchQuery);
     const positionInfo = this.toPositionRequirements(requestedPositions);
@@ -530,10 +550,41 @@ export class AdvancedSearchService {
     }
 
     const requestedColors = extractColorTokens(query);
-    const parts = this.filterByRequestedColors(numericMatches, requestedColors);
+    let parts = this.filterByRequestedColors(numericMatches, requestedColors);
     if (requestedColors.length > 0) {
       this.logger.log(
         `[SEARCH] Explicit colors [${requestedColors.join(', ')}]: ${parts.length}/${numericMatches.length} candidates matched`,
+      );
+    }
+    let cabinExpanded = false;
+    const cabinVariants = new Set([
+      'filtre clim', 'filtre climatisation', 'filtre climatiseur', 'filtre de climatiseur',
+      'filtre cabine', 'filtre interieur', 'filtre pollen',
+    ]);
+    if (cabinVariants.has(normalized)) {
+      const expansion = await this.prisma.part.findMany({
+        where: {
+          AND: [
+            {
+              OR: [
+                'FILTRE HABITACLE',
+                'FILTRE CLIMATISATION',
+                'FILTRE CLIMATISEUR',
+                'FILTRE CLIMATISSEUR',
+              ].map((name) => ({
+                designation2: { contains: name, mode: 'insensitive' as const },
+              })),
+            },
+            ...(vehicleScope.active ? [this.buildCompatibilityWhere(vehicleScope)] : []),
+          ],
+        },
+        include: PART_INCLUDE,
+        take: 100,
+      });
+      cabinExpanded = expansion.length > 0;
+      if (cabinExpanded) parts = expansion;
+      this.logger.log(
+        `[SEARCH] Cabin-filter expansion: ${expansion.length} catalog rows for "${normalized}"`,
       );
     }
 
@@ -544,6 +595,14 @@ export class AdvancedSearchService {
       return { text, words: text.split(' ').filter(Boolean) };
     });
     const informativeGroups = activeGroups.filter((group) => poolTexts.some((pool) => this.groupMatches(group, pool.text, pool.words)));
+    const unmatchedGroups = activeGroups.filter((group) => !informativeGroups.includes(group));
+    let unknownWordProposals: import('./unknown-word-resolver').UnknownWordProposal[] = [];
+    if (unmatchedGroups.length > 0) {
+      this.logger.log(
+        `[SEARCH] ${unmatchedGroups.length} word group(s) match nothing in the pool (mode=${mode}): ${JSON.stringify(unmatchedGroups)}`,
+      );
+      unknownWordProposals = await this.resolveUnknownWords(unmatchedGroups, normalized);
+    }
     const rankContext: RankContext = {
       groups: informativeGroups.length > 0 ? informativeGroups : groups,
       positionInfo,
@@ -558,18 +617,28 @@ export class AdvancedSearchService {
     //   identity — "SUPPORT PARE CHOC AV G" is a support, not a bumper
     //   position — a typed position must really exist on the part
     const requestedPartTokens = this.requestedPartTokensForCandidates(
-      allTokens.filter((token) => !droppedTerms.has(token)),
+      allTokens.filter((token) => !optionalWords.has(token)),
       ignore,
-      parts,
     );
-    const canonicalTokens = requestedPartTokens.flatMap((token) =>
+    const canonicalTokens = [...new Set(requestedPartTokens.flatMap((token) =>
       tokenizeName(this.findPrimaryCategory(token) ?? token),
-    );
-    const identityKeys = buildIdentityKeys(
-      [requestedPartTokens, canonicalTokens.length <= 3 ? canonicalTokens : []],
-      (phrase) => this.synonymVariantsOf(phrase),
-    );
-    const gate = applyCatalogConstraints(results, { requestedPositions, requestedPartTokens, identityKeys });
+    ))];
+    const identityPhrases = [
+      requestedPartTokens,
+      canonicalTokens.length <= 3 ? canonicalTokens : [],
+    ].filter((phrase) => phrase.length > 0);
+    const variantsOf = (phrase: string) => this.synonymVariantsOf(phrase);
+    const identityKeys = buildIdentityKeys(identityPhrases, variantsOf);
+    const identityAlternatives = identityPhrases.flatMap((phrase) => [
+      phrase,
+      ...variantsOf(phrase.join(' ')).map((variant) => buildRequestedPartTokens(tokenizeName(variant), ignore)),
+    ]).filter((alternative) => alternative.length > 0);
+    const gate = applyCatalogConstraints(results, {
+      requestedPositions,
+      requestedPartTokens,
+      identityKeys,
+      identityAlternatives,
+    });
     if (gate.outcome.applied) {
       this.logger.log(
         `[SEARCH] Constraint gate: part="${gate.outcome.requestedPart ?? '-'}" ` +
@@ -579,6 +648,30 @@ export class AdvancedSearchService {
       );
     }
     results = gate.kept;
+
+    const effectiveMode = cabinExpanded ? 'and' : mode;
+    // Keep only rows that cover the full request when OR retrieval found a
+    // mixture of complete and partial matches.
+    const partialPolicy = (process.env.SEARCH_PARTIAL_POLICY ?? 'block').toLowerCase();
+    if (effectiveMode === 'or' && activeGroups.length > 0 && results.length > 0) {
+      const covered = results.filter((part) => {
+        const text = this.normalize(
+          [part.designation2, part.searchDescription, part.designation].filter(Boolean).join(' '),
+        );
+        const words = text.split(' ').filter(Boolean);
+        return activeGroups.every((group) => this.groupMatches(group, text, words));
+      });
+      if (covered.length > 0) {
+        results = covered;
+      } else {
+        this.logger.warn(
+          `[SEARCH] Partial match (mode=or) for "${normalized}": ${results.length} candidate(s), policy=${partialPolicy}`,
+        );
+        if (partialPolicy === 'block') results = [];
+      }
+    }
+
+    results = this.applyDroppedWordPolicy(effectiveMode, droppedGroups, normalized, results);
 
     const mapped = results.slice(0, TOP_N).map((p) => this.formatPartResult(p, p._score, vehicleScope));
     this.logger.log(`[SEARCH] Final results returned: ${mapped.length}`);
@@ -602,9 +695,91 @@ export class AdvancedSearchService {
       constraint: gate.outcome,
       retrievalMode: mode,
       truncated,
+      unmatchedWordGroups: unmatchedGroups.length,
+      unknownWordProposals,
       ...this.computeBreakdowns(mapped),
     };
-    return { results: mapped, constraint: gate.outcome, scope: vehicleScope, truncated };
+    return {
+      results: mapped,
+      constraint: gate.outcome,
+      scope: vehicleScope,
+      truncated,
+      retrievalMode: mode,
+      unmatchedWordGroups: unmatchedGroups.length,
+      unknownWordProposals,
+    };
+  }
+
+  private applyDroppedWordPolicy(
+    mode: 'and' | 'relaxed' | 'or' | 'none',
+    droppedGroups: string[][],
+    normalized: string,
+    results: any[],
+  ): any[] {
+    const droppedPolicy = (process.env.SEARCH_DROPPED_WORD_POLICY ?? 'block').toLowerCase();
+    if (mode !== 'relaxed' || droppedGroups.length === 0 || results.length === 0) return results;
+
+    const tunisian = this.synonymsService.getTunisianMap();
+    const meaningful = droppedGroups
+      .map((group) => group[0])
+      .filter((word) =>
+        word.length >= 4 &&
+        !isFillerToken(word) &&
+        !OPTIONAL_DROPPED_WORDS.has(word) &&
+        tunisian[word] === undefined,
+      );
+    if (meaningful.length === 0) return results;
+
+    this.logger.warn(
+      `[SEARCH] Dropped word(s) [${meaningful.join(', ')}] in relaxed mode for "${normalized}", policy=${droppedPolicy}`,
+    );
+    return droppedPolicy === 'block' ? [] : results;
+  }
+
+  private async resolveUnknownWords(
+    groups: string[][],
+    context: string,
+  ): Promise<import('./unknown-word-resolver').UnknownWordProposal[]> {
+    const resolverMode = (process.env.UNKNOWN_WORD_RESOLVER_MODE ?? 'off').toLowerCase();
+    if (resolverMode !== 'shadow' && resolverMode !== 'suggest') return [];
+
+    if (!this.unknownWordVocabulary) {
+      const rows = await this.prisma.part.findMany({
+        where: { designation2: { not: null } },
+        select: { designation2: true },
+        take: 5000,
+      });
+      const heads = new Set<string>();
+      for (const row of rows) {
+        const tokens = tokenizeName(String(row.designation2 ?? ''));
+        if (tokens.length === 0) continue;
+        heads.add(tokens.slice(0, Math.min(5, tokens.length)).join(' '));
+      }
+      this.unknownWordVocabulary = [...heads].sort();
+    }
+
+    if (!this.unknownWordResolver) {
+      this.unknownWordResolver = new UnknownWordResolver(
+        (system, user) => this.openaiService.completeJson(system, user, 200, 4000),
+        this.unknownWordVocabulary,
+      );
+    }
+
+    const words = [...new Set(groups.flat().map((word) => word.trim()).filter(Boolean))];
+    if (words.length === 0) return [];
+
+    try {
+      const proposals = await this.unknownWordResolver.resolve(words, context);
+      for (const proposal of proposals) {
+        this.logger.log(
+          `[UNKNOWN-WORD] mode=${resolverMode} word=${proposal.word} canonical=${proposal.canonical} confidence=${proposal.confidence}`,
+        );
+      }
+      return resolverMode === 'suggest' ? proposals : [];
+    } catch {
+      this.logger.warn(`[UNKNOWN-WORD] mode=${resolverMode} resolution failed without changing search`);
+      return [];
+    }
   }
 
   private tablesFor(scope: VehicleSearchScope): string[] {
@@ -631,7 +806,15 @@ export class AdvancedSearchService {
   private synonymVariantsOf(phrase: string): string[] {
     const category = this.normalizedSynonymLookup[phrase];
     if (!category) return [];
-    return [category, ...(this.synonymsMap[category] ?? [])];
+    return [category, ...(this.synonymsMap[category] ?? [])]
+      .flatMap((variant) => [variant, this.withKnownCatalogSpelling(variant)]);
+  }
+
+  private withKnownCatalogSpelling(phrase: string): string {
+    return phrase
+      .split(' ')
+      .map((word) => KNOWN_CATALOG_SPELLING_ALIASES[word] ?? word)
+      .join(' ');
   }
 
   /** Tokens that are never part of a part's identity: DB stop-words and vehicle names. */
@@ -641,17 +824,8 @@ export class AdvancedSearchService {
     return ignore;
   }
 
-  private requestedPartTokensForCandidates(tokens: string[], ignore: ReadonlySet<string>, candidates: any[]): string[] {
-    const candidateWords = new Set(
-      candidates.flatMap((part) => tokenizeName(
-        [part.designation2, part.searchDescription, part.designation].filter(Boolean).join(' '),
-      )),
-    );
-    return buildRequestedPartTokens(tokens, ignore).filter((token) =>
-      candidateWords.has(token) ||
-      this.isKnownCatalogTerm(token) ||
-      !!this.synonymsService.findClosestVocabularyWord(token),
-    );
+  private requestedPartTokensForCandidates(tokens: string[], ignore: ReadonlySet<string>): string[] {
+    return buildRequestedPartTokens(tokens, ignore);
   }
 
   // ─── Retrieval ──────────────────────────────────────────────────
@@ -688,6 +862,10 @@ export class AdvancedSearchService {
         if (variants.size >= MAX_TERM_VARIANTS) break;
         variants.add(this.termOf(alias));
       }
+    }
+    for (const variant of [...variants]) {
+      const catalogSpelling = this.withKnownCatalogSpelling(variant);
+      if (catalogSpelling !== variant) variants.add(catalogSpelling);
     }
     return [...variants].filter((variant) => variant.length >= 2);
   }
@@ -728,6 +906,8 @@ export class AdvancedSearchService {
     const fields = ['p.designation_2', 'p.search_description', 'p.designation'];
     const accentFold = (field: string) =>
       `translate(lower(COALESCE(${field}, '')), 'àâçéèêëîïôùûüÿ', 'aaceeeeiiouuuy')`;
+    const compactField = (field: string) =>
+      `replace(replace(replace(${accentFold(field)}, ' ', ''), '-', ''), '/', '')`;
 
     const groupConditions = groups.map((group) => {
       const forms = [...new Set(group.flatMap((term) => {
@@ -739,6 +919,14 @@ export class AdvancedSearchService {
         const parameter = `$${parameters.length}`;
         return fields.map((field) => `${accentFold(field)} LIKE ${parameter}`);
       });
+      const compactForms = [...new Set(group.map((term) =>
+        this.normalize(term).replace(/[\s/-]+/g, ''),
+      ))].filter((form) => form.length >= 5);
+      for (const form of compactForms) {
+        parameters.push(`%${form}%`);
+        const parameter = `$${parameters.length}`;
+        for (const field of fields) alternatives.push(`${compactField(field)} LIKE ${parameter}`);
+      }
       return `(${alternatives.join(' OR ')})`;
     });
 
@@ -798,16 +986,20 @@ export class AdvancedSearchService {
     const allOf = (subset: string[][]) => ({
       AND: [...subset.map((group) => ({ OR: this.termConditions(group) })), ...compatibility],
     });
+    const findAll = async (subset: string[][]): Promise<any[]> => {
+      const [primary, folded] = await Promise.all([
+        find(allOf(subset)),
+        this.fetchAccentInsensitiveCandidates(subset, scope),
+      ]);
+      const byId = new Map<number, any>();
+      for (const row of [...primary, ...folded]) byId.set(row.id, row);
+      return [...byId.values()].slice(0, DB_CANDIDATE_LIMIT);
+    };
 
-    let parts = await find(allOf(groups));
+    let parts = await findAll(groups);
     let mode: 'and' | 'relaxed' | 'or' = 'and';
     let capHit: boolean | null = null;
     let droppedGroups: string[][] = [];
-
-    // PostgreSQL ILIKE does not fold accents without an installed extension.
-    if (parts.length === 0) {
-      parts = await this.fetchAccentInsensitiveCandidates(groups, scope);
-    }
 
     // Words that exist nowhere in the vehicle's catalog ("disponibilité", "compatible", "mawjoud"...)
     // cannot identify a part. Drop ALL of them at once and require every remaining word.
@@ -815,8 +1007,7 @@ export class AdvancedSearchService {
       const known = await Promise.all(groups.map((group) => this.groupExistsInScope(group, scope, compatibility)));
       const informative = groups.filter((_, index) => known[index]);
       if (informative.length > 0 && informative.length < groups.length) {
-        let rows = await find(allOf(informative));
-        if (rows.length === 0) rows = await this.fetchAccentInsensitiveCandidates(informative, scope);
+        const rows = await findAll(informative);
         if (rows.length > 0) {
           parts = rows;
           mode = 'relaxed';
@@ -830,7 +1021,7 @@ export class AdvancedSearchService {
     // question was rephrased). Drop ONE word at a time and keep rows that satisfy all the others.
     if (parts.length === 0 && groups.length > 2) {
       const dropOne = await Promise.all(
-        groups.map((_, skipped) => find(allOf(groups.filter((__, index) => index !== skipped)))),
+        groups.map((_, skipped) => findAll(groups.filter((__, index) => index !== skipped))),
       );
       const merged = new Map<number, any>();
       for (const rows of dropOne) for (const row of rows) merged.set(row.id, row);
@@ -1189,6 +1380,21 @@ export class AdvancedSearchService {
    * ("new") or already a French catalog word is never translated.
    */
   private async applyDialect(query: string): Promise<{ text: string; applied: boolean }> {
+    const articleFixed = await Promise.all(
+      this.normalize(query).split(/\s+/).map(async (token) => {
+        if (token.length < 4 || token[0] !== 'l') return token;
+        const remainder = token.slice(1);
+        if (this.normalizedSynonymLookup[remainder] !== undefined) return remainder;
+        if (await this.synonymsService.hasCatalogWord?.(remainder)) return remainder;
+        return token;
+      }),
+    );
+    const articleText = articleFixed.join(' ');
+    if (articleText !== this.normalize(query)) {
+      this.logger.log(`[SEARCH] Article normalized to: "${articleText}"`);
+      return { text: articleText, applied: true };
+    }
+
     const { pattern, lookup } = this.dialectRules();
     const lowered = query.toLowerCase().trim();
     if (!pattern) return { text: query, applied: false };
@@ -1215,7 +1421,7 @@ export class AdvancedSearchService {
       ) return match;
       return lookup.get(key) ?? match;
     });
-    if (translated === lowered) return { text: query, applied: false };
+    if (translated === lowered) return { text: lowered, applied: false };
 
     const seen = new Set<string>();
     const tokens = translated.split(/\s+/).filter((token) => {

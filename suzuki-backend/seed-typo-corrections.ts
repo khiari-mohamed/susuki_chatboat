@@ -101,6 +101,7 @@ const TYPO_CORRECTIONS: Record<string, string> = {
   leveglace:     'leve glace',
   monteglace:    'monte glace',
   laveglace:     'lave glace',
+  moutour:       'moteur',
 };
 
 async function seedTypoCorrections(): Promise<void> {

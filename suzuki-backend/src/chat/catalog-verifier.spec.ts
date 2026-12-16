@@ -69,6 +69,44 @@ describe('verifyProductAgainstCatalog', () => {
     expect(result.vehicle).toBe('confirmed');
   });
 
+  it('confirms the customer-selected type from catalog-derived head aliases', () => {
+    const result = verifyProductAgainstCatalog(
+      row({ designation2: 'CACHE ANTIBROUILLARD G CHROME' }),
+      interpretation({
+        catalogPart: 'cache antibrouillard chrome',
+        catalogAliases: ['cache', 'cache antibrouillard', 'cache antibrouillard chrome'],
+        positions: noPosition,
+        identityMode: 'inactive-no-standalone-form',
+      }),
+      vehicleScope,
+    );
+
+    expect(result.identity).toBe('confirmed');
+    expect(result.vehicle).toBe('confirmed');
+  });
+
+  it('confirms word-containment identity only from the French designation, in any order', () => {
+    const request = interpretation({
+      catalogPart: 'capot support',
+      catalogAliases: [],
+      positions: noPosition,
+      identityMode: 'word-containment',
+    });
+    const matching = verifyProductAgainstCatalog(
+      row({ designation2: 'SUPPORT CAPOT', searchDescription: 'TRAVERSE AV' }),
+      request,
+      vehicleScope,
+    );
+    const descriptionOnly = verifyProductAgainstCatalog(
+      row({ designation2: 'TRAVERSE AV', searchDescription: 'CAPOT SUPPORT' }),
+      request,
+      vehicleScope,
+    );
+
+    expect(matching.identity).toBe('confirmed');
+    expect(descriptionOnly.identity).toBe('failed');
+  });
+
   it('fails when the requested concept is absent from the customer-facing designation', () => {
     const result = verifyProductAgainstCatalog(
       row({ designation2: 'PLAQUETTE FREIN AV', designation: 'BRAKE PAD' }),
@@ -118,6 +156,25 @@ describe('verifyProductAgainstCatalog', () => {
     const result = verifyProductAgainstCatalog(row(), interpretation({ qualifiers: ['noir'] }), vehicleScope);
     expect(result.qualifiers).toBe('not-applicable');
     expect(result.verified).toBe(true);
+  });
+
+  it('does not require an optional electric qualifier in a retrovisor designation', () => {
+    const result = verifyProductAgainstCatalog(
+      row({ designation2: 'RETROVISEUR EXTERIEUR G' }),
+      interpretation({
+        positions: { axes: [], sides: ['G'], levels: [] },
+        qualifiers: ['electrique'],
+      }),
+      vehicleScope,
+    );
+
+    expect(result).toMatchObject({
+      identity: 'confirmed',
+      position: 'confirmed',
+      qualifiers: 'not-applicable',
+      vehicle: 'confirmed',
+      verified: true,
+    });
   });
 
   it('ignores request words mistakenly returned as qualifiers', () => {

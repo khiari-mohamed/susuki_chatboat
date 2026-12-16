@@ -18,18 +18,14 @@
 //    catalog row satisfies it.
 //  * A position the user explicitly asked for is a HARD constraint,
 //    never a ranking hint.
-//  * The position of a catalog row is read from its FRENCH name
-//    (designation_2 — the name the customer actually sees). The English
-//    OEM name is used ONLY when there is no French name at all.
+//  * French position evidence takes precedence. For radiator supports only,
+//    explicit catalog upper/lower data fills a level omitted from the French name.
 //  * French elisions ("D'ALLUMAGE", "D'AIR") are removed BEFORE
 //    tokenizing. Otherwise the lone "d" left behind is read as the
 //    position "droite" (334 catalog rows were affected).
-//  * Identity is a HEAD-NOUN test: "SUPPORT PARE CHOC AV G" is a
-//    support, not a bumper. This is only enforced when the catalog
-//    actually contains a standalone part of the requested kind;
-//    otherwise (e.g. "essuie-glace", which only exists as "BALAI
-//    D'ESSUIE-GLACE", "BRAS D'ESSUIE-GLACE"…) it stays inactive and the
-//    legacy behaviour is preserved.
+//  * Identity is a HEAD-NOUN test when a standalone part exists. If it
+//    does not, every requested word must still occur in the French name;
+//    search descriptions and English names are not identity evidence.
 //  * The positions that EXIST for a part are derived from the catalog
 //    (`availablePositions`), never from a hardcoded list: a capot yields
 //    none, a charnière de capot yields only G / D.
@@ -47,7 +43,7 @@ export interface PositionRequest {
 
 export interface CatalogPositions extends PositionRequest {
   /** Where the position information came from. */
-  origin: 'french' | 'english' | 'none';
+  origin: 'french' | 'english' | 'mixed' | 'none';
 }
 
 /** Minimal shape of a catalog row this module needs. */
@@ -55,6 +51,8 @@ export interface CatalogPartLike {
   designation?: string | null;
   designation2?: string | null;
   designation_2?: string | null;
+  searchDescription?: string | null;
+  search_description?: string | null;
 }
 
 export interface ConstraintSpec {
@@ -63,13 +61,15 @@ export interface ConstraintSpec {
   requestedPartTokens: string[];
   /** Compact identity keys (typed phrase + synonym variants). */
   identityKeys: string[];
+  /** Whole-phrase synonym alternatives for the no-standalone-name fallback. */
+  identityAlternatives?: string[][];
 }
 
 export interface ConstraintOutcome {
   applied: boolean;
   requestedPart: string | null;
   requestedPositions: PositionRequest;
-  identityMode: 'strict-head' | 'inactive-no-standalone-form' | 'skipped';
+  identityMode: 'strict-head' | 'word-containment' | 'inactive-no-standalone-form' | 'skipped';
   candidatesBefore: number;
   rejectedByIdentity: number;
   rejectedByPosition: number;
@@ -117,6 +117,26 @@ const FUNCTION_WORDS = new Set([
 /** Tokens without French function words ("filtre à air" ≡ "filtre d'air" → filtre, air). */
 export function contentTokens(text: string): string[] {
   return tokenizeName(text).filter((token) => !FUNCTION_WORDS.has(token));
+}
+
+/** Request qualifiers that may be absent from an otherwise matching catalog name. */
+export function getOptionalQueryWords(tokens: string[]): Set<string> {
+  const words = new Set(tokens.map(normalizeForMatch).filter(Boolean));
+  const optional = new Set<string>();
+
+  if (words.has('capot') && words.has('moteur')) optional.add('moteur');
+  if (words.has('retroviseur') && words.has('electrique')) optional.add('electrique');
+  if (words.has('complet') && words.size > 1) optional.add('complet');
+
+  return optional;
+}
+
+export function dedupeAdjacentWords(text: string): string {
+  const words = (text ?? '').trim().split(/\s+/).filter(Boolean);
+  return words
+    .filter((word, index) =>
+      index === 0 || normalizeForMatch(word) !== normalizeForMatch(words[index - 1]))
+    .join(' ');
 }
 
 // Words that carry a REQUEST (not a part identity). Kept deliberately small
@@ -243,7 +263,7 @@ const POSITION_TOKENS: Record<string, PositionAtom> = {
   ar: { axis: 'AR' }, arr: { axis: 'AR' }, arriere: { axis: 'AR' }, rear: { axis: 'AR' },
   // side
   g: { side: 'G' }, gauche: { side: 'G' }, gch: { side: 'G' }, lh: { side: 'G' }, conducteur: { side: 'G' },
-  d: { side: 'D' }, droite: { side: 'D' }, droit: { side: 'D' }, rh: { side: 'D' }, passager: { side: 'D' },
+  d: { side: 'D' }, dr: { side: 'D' }, droite: { side: 'D' }, droit: { side: 'D' }, rh: { side: 'D' }, passager: { side: 'D' },
   // axis + side
   avg: { axis: 'AV', side: 'G' }, avd: { axis: 'AV', side: 'D' },
   arg: { axis: 'AR', side: 'G' }, ard: { axis: 'AR', side: 'D' },
@@ -338,6 +358,15 @@ export function extractRequestedPositions(
   const result = emptyRequest();
   const tokens = tokenizeName(text);
   for (const [index, token] of tokens.entries()) {
+    const nextToken = tokens[index + 1];
+    if (
+      token === 'd' &&
+      nextToken !== undefined &&
+      /^[aeiouy]/.test(nextToken) &&
+      !positionAtom(nextToken)
+    ) {
+      continue;
+    }
     let atom = positionAtom(token);
     if (!atom && index === tokens.length - 1 && index > 0) {
       atom = fuzzyPositionAtom(token);
@@ -412,6 +441,28 @@ export function getCatalogPositions(part: CatalogPartLike): CatalogPositions {
       const atom = positionAtom(token);
       if (atom) addAtom(result, atom);
     }
+    const frenchHasPosition = hasAnyPosition(result);
+    if (/^support radiateur\b/.test(normalizeForMatch(french)) && result.levels.length === 0) {
+      const description = String(part.designation ?? '');
+      const englishLevels = parseEnglishPositions(description).levels.length > 0
+        ? parseEnglishPositions(description).levels
+        : parseEnglishPositions(String(part.searchDescription ?? part.search_description ?? '')).levels;
+      const catalogText = normalizeForMatch(
+        `${description} ${part.searchDescription ?? part.search_description ?? ''}`,
+      );
+      const truncatedEnglishLevel = /\bsupport uppe\b/.test(catalogText)
+        ? 'SUP'
+        : /\bsupport lowe\b/.test(catalogText)
+          ? 'INF'
+          : undefined;
+      const level = /\b(?:bas|basse)\b/.test(normalizeForMatch(french))
+        ? 'INF'
+        : englishLevels[0] ?? truncatedEnglishLevel;
+      if (level && !result.levels.includes(level)) result.levels.push(level);
+      if (englishLevels.length > 0 || truncatedEnglishLevel) {
+        result.origin = frenchHasPosition ? 'mixed' : 'english';
+      }
+    }
     if (!hasAnyPosition(result)) result.origin = 'none';
     return result;
   }
@@ -427,7 +478,10 @@ function intersects<T>(requested: T[], actual: T[]): boolean {
 export function positionsSatisfy(requested: PositionRequest, actual: PositionRequest): boolean {
   if (requested.axes.length > 0 && !intersects(requested.axes, actual.axes)) return false;
   if (requested.sides.length > 0 && !intersects(requested.sides, actual.sides)) return false;
-  if (requested.levels.length > 0 && !intersects(requested.levels, actual.levels)) return false;
+  if (requested.levels.length > 0) {
+    if (actual.levels.length === 0) return false;
+    if (!intersects(requested.levels, actual.levels)) return false;
+  }
   return true;
 }
 
@@ -556,6 +610,28 @@ export function matchesHead(core: string[], identityKeys: string[]): boolean {
   return false;
 }
 
+function matchesIdentityWords(core: string[], alternatives: string[][]): boolean {
+  const exactWordSetMatch = alternatives.some((alternative) => {
+    if (alternative.length === 0) return false;
+    const remaining = core.map((token) => compactKey([token]));
+    for (const token of alternative) {
+      const expected = compactKey([token]);
+      const index = remaining.findIndex((actual) => keysMatch(actual, expected));
+      if (index < 0) return false;
+      remaining.splice(index, 1);
+    }
+    return true;
+  });
+  if (exactWordSetMatch) return true;
+
+  // Preserve the existing compound/long-word typo tolerance (e.g.
+  // "pare choc" and "para choc") without accepting a shorter alias key
+  // that would silently discard another requested word.
+  return alternatives.some((alternative) =>
+    alternative.length > 0 && matchesHead(core, [compactKey(alternative)]),
+  );
+}
+
 // ─────────────────────────────────────────────────────────────────
 // The gate
 // ─────────────────────────────────────────────────────────────────
@@ -607,17 +683,30 @@ export function applyCatalogConstraints<T extends CatalogPartLike>(
   if (hasIdentityRequest) {
     const heads = new Set<T>();
     const foreignHeads = new Set<T>();
+    const alternatives = spec.identityAlternatives?.length
+      ? spec.identityAlternatives
+      : [spec.requestedPartTokens];
+    const matchingWords = new Set(
+      parts.filter((part) => {
+        const core = getCoreTokens(part);
+        return core !== null && matchesIdentityWords(core, alternatives);
+      }),
+    );
     for (const part of parts) {
       const core = getCoreTokens(part);
       if (core === null) continue; // no French name → unverifiable, keep as before
       (matchesHead(core, spec.identityKeys) ? heads : foreignHeads).add(part);
     }
     if (heads.size > 0) {
-      pool = parts.filter((p) => !foreignHeads.has(p));
+      pool = parts.filter((part) =>
+        !foreignHeads.has(part) && (getCoreTokens(part) === null || matchingWords.has(part)),
+      );
       outcome.identityMode = 'strict-head';
-      outcome.rejectedByIdentity = foreignHeads.size;
+      outcome.rejectedByIdentity = parts.length - pool.length;
     } else {
-      outcome.identityMode = 'inactive-no-standalone-form';
+      pool = parts.filter((part) => matchingWords.has(part));
+      outcome.identityMode = 'word-containment';
+      outcome.rejectedByIdentity = parts.length - pool.length;
     }
   }
 

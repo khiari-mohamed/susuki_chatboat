@@ -1173,6 +1173,7 @@ const ChatWidget = () => {
     }
   };
 
+  /*
   const handleClarificationClick = (variant) => handleSend(variant.replace(/^[•\-\s]+/, '').trim());
 
   const parseClarificationVariants = (text) => {
@@ -1180,6 +1181,7 @@ const ChatWidget = () => {
     const variants = text.split('\n').filter((l) => /^[•\-]\s/.test(l.trim())).map((l) => l.replace(/^[•\-\s]+/, '').trim()).filter(Boolean);
     return variants.length >= 2 ? variants : null;
   };
+  */
 
   const formatBotText = (text) => {
     if (!text) return '';
@@ -1419,7 +1421,8 @@ const ChatWidget = () => {
                   {/* Formatted response text (XSS-safe via formatBotText) */}
                   <p dangerouslySetInnerHTML={{ __html: formatBotText(msg.text) }} />
 
-                  {/* Clarification buttons — unchanged behaviour */}
+                  {/* Clarification suggestions intentionally disabled; question text stays visible. */}
+                  {/*
                   {(() => {
                     const variants = msg.isClarification ? parseClarificationVariants(msg.text) : null;
                     return variants ? (
@@ -1430,6 +1433,7 @@ const ChatWidget = () => {
                       </div>
                     ) : null;
                   })()}
+                  */}
 
                   {/* FIX-2: Product detail cards — one per product in productsDetail[] */}
                   {msg.productsDetail?.length > 0 && (

@@ -10,6 +10,7 @@ import {
   contentTokens,
   getCatalogPositions,
   getCoreTokens,
+  getOptionalQueryWords,
   hasAnyPosition,
   isColorToken,
   isFillerToken,
@@ -92,6 +93,18 @@ function containsTokens(textTokens: string[], phraseTokens: string[]): boolean {
   return false;
 }
 
+function containsUnorderedTokens(textTokens: string[], phraseTokens: string[]): boolean {
+  if (phraseTokens.length === 0) return false;
+  const remaining = textTokens.map((token) => compactKey([token]));
+  for (const token of phraseTokens) {
+    const expected = compactKey([token]);
+    const index = remaining.findIndex((actual) => keysMatch(actual, expected));
+    if (index < 0) return false;
+    remaining.splice(index, 1);
+  }
+  return true;
+}
+
 function frenchDesignation(product: any): string {
   return (product?.designation2 ?? product?.designation_2 ?? '').toString().trim();
 }
@@ -122,10 +135,13 @@ function checkIdentity(product: any, interpretation: VerifierInterpretation, iss
   }
 
   const designationTokens = buildRequestedPartTokens(contentTokens(french));
-  if (!phrases.some((phrase) => containsTokens(designationTokens, phrase))) {
+  const wordContainmentMatch = interpretation.identityMode === 'word-containment' &&
+    phrases.some((phrase) => containsUnorderedTokens(designationTokens, phrase));
+  if (!wordContainmentMatch && !phrases.some((phrase) => containsTokens(designationTokens, phrase))) {
     issues.push(`identity: catalog designation does not contain "${interpretation.catalogPart}"`);
     return 'failed';
   }
+  if (wordContainmentMatch) return 'confirmed';
 
   const core = getCoreTokens(product);
   const identityCore = core ? buildRequestedPartTokens(core) : null;
@@ -156,8 +172,14 @@ function checkPosition(product: any, interpretation: VerifierInterpretation, iss
 }
 
 function checkQualifiers(product: any, interpretation: VerifierInterpretation): CheckStatus {
+  const optionalWords = getOptionalQueryWords([
+    ...contentTokens(interpretation.catalogPart ?? ''),
+    ...(interpretation.catalogAliases ?? []).flatMap((alias) => contentTokens(alias)),
+    ...(interpretation.qualifiers ?? []).flatMap((qualifier) => contentTokens(qualifier)),
+  ]);
   const qualifiers = (interpretation.qualifiers ?? [])
     .map((qualifier) => contentTokens(qualifier).filter((token) => !isColorToken(token) && !isFillerToken(token)))
+    .filter((tokens) => !tokens.every((token) => optionalWords.has(token)))
     .filter((tokens) => tokens.length > 0);
   if (qualifiers.length === 0) return 'not-applicable';
 

@@ -34,3 +34,23 @@ describe('ResponseService.selectPrimaryProduct', () => {
     expect(service.selectPrimaryProduct([unavailable, available])).toBe(available);
   });
 });
+
+describe('ResponseService.buildNoExactMatchResponse', () => {
+  it('removes adjacent duplicate words from the requested part label', () => {
+    const response = new ResponseService().buildNoExactMatchResponse({
+      applied: true,
+      requestedPart: 'support radiateur radiateur',
+      requestedPositions: { axes: [], sides: [], levels: ['SUP', 'INF'] },
+      identityMode: 'strict-head',
+      candidatesBefore: 1,
+      rejectedByIdentity: 0,
+      rejectedByPosition: 1,
+      kept: 0,
+      availablePositions: ['D'],
+      noExactMatch: true,
+    }, { marque: 'SUZUKI', modele: 'CELERIO' });
+
+    expect(response).toContain('« support radiateur »');
+    expect(response).not.toContain('support radiateur radiateur');
+  });
+});
