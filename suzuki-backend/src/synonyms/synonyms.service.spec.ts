@@ -27,6 +27,19 @@ describe('SynonymsService catalog designation validation', () => {
     expect(findMany).toHaveBeenCalledTimes(1);
   });
 
+  it('finds an exact OEM designation embedded in a customer query', async () => {
+    const findMany = jest.fn<() => Promise<{ designation: string; designation2: string }[]>>().mockResolvedValue([
+      { designation: 'PLATE OIL PAN BAFFLE', designation2: 'PLATE OIL PAN BAFFLE' },
+      { designation: 'OIL PAN', designation2: 'CARTER HUILE' },
+    ]);
+    const service = new SynonymsService({ part: { findMany } } as unknown as PrismaService);
+
+    await expect(
+      service.findCatalogDesignationInText('Je cherche PLATE OIL PAN BAFFLE pour VITARA'),
+    ).resolves.toBe('plate oil pan baffle');
+    expect(findMany).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores the invalid French palier-to-tablier mapping', async () => {
     const findMany = jest.fn<() => Promise<{ mot: string; canonical: string; langue: string }[]>>().mockResolvedValue([
       { mot: 'palier', canonical: 'tablier', langue: 'fr' },

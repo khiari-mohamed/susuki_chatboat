@@ -1,0 +1,83 @@
+RUN 1 - COMPLETE 200-CASE FAILURE BREAKDOWN
+Source: reg-200-600-20261217-1458-run1.log
+Result: 130/200 cases passed at 100%; 70/200 failed at least one check.
+Chat transport errors in this run: none recorded.
+
+Failure-type totals:
+  68 cases: no product returned. HTTP chat request succeeded, but candidate rows were rejected before final results.
+  2 cases: product returned with a reference different from the fixture expectation (cases 41 and 69).
+
+A no-product case commonly shows dozens of failed checks because reference, price, stock, fitment, and UI checks all have no product data to compare. The key per-case diagnosis below is the primary observed failure, not a count of independent bugs.
+
+003 SWIFT | CAPTEUR TEMP INT | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel capteur temp int".
+004 CELERIO | BVA TUYAUX FLEXIBLES DE FREIN AR G | case 45%, chat 36% | NO PRODUCT: raw=2, qualified=0, final=0; identity rejects=2, position rejects=0; requestedPart="salem tuyaux flexibles frein lel mawjoud".
+009 VITARA | BAS DE CAISSE DROIT | case 45%, chat 36% | NO PRODUCT: raw=4, qualified=0, final=0; identity rejects=4, position rejects=0; requestedPart="salem bas caisse lel mawjoud".
+011 DZIRE | BOUTON CAPTEUR PARKING | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel bouton capteur parking".
+013 SWIFT | SUPPORT SUSPENSION INF D | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem support suspension lel mawjoud".
+018 VITARA | RETROV INT | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel retrov int".
+021 CIAZ | RENFORT BAS DE CAISSE D | case 47%, chat 38% | NO PRODUCT: raw=2, qualified=0, final=0; identity rejects=2, position rejects=0; requestedPart="salem renfort bas caisse lel mawjoud".
+022 FRONX | PULSEUR D'AIR HABITACLE | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel pulseur air habitacle".
+025 SPRESSO | RENFORT SUP MONTANT CHARNIERE AV D | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel renfort montant charniere".
+030 NEW | SWIFT  CAPUCHON AMORTISSEUR AR | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem capuchon amortisseur lel mawjoud".
+032 ERTIGA | CIRCLIP MOYEU SYNCHRO BASSES VITESSES 1ERE ET | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel circlip moyeu synchro basses vitesses".
+035 VITARA | CACHE-POUSSIERE D'OPTIQUE | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem cache poussiere optique lel mawjoud".
+038 DZIRE | SUPPORT PLANCHIER AR | case 45%, chat 36% | NO PRODUCT: raw=2, qualified=0, final=0; identity rejects=2, position rejects=0; requestedPart="quel support planchier".
+039 CELERIO | COMMUTATEUR MAINS LIBRES | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem commutateur mains libres lel mawjoud".
+041 VITARA | VITRE DE TOIT OUVRANT | case 78%, chat 74% | REFERENCE MISMATCH: expected 78720-61M00-000 (VITRE DE TOIT OUVRANT), returned 78710-61M01-000 (VITRE TOIT OUVRANTE); TTC expected 2172.83052, returned 2127.39037.
+043 NEW | SWIFT  CAPTEUR DE ROUE ARR | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel capteur roue".
+048 SWIFT | CACHE MOYEU DE JANTE AVEC LOGO SUZUKI | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem cache moyeu jante logo lel mawjoud".
+051 VITARA | MOTEUR VITRE DE TOIT | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem moteur vitre toit lel mawjoud".
+054 ERTIGA | RACCORD COUDE DE DURITE DE LAVE-GLACE | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel raccord coude durite lave glace".
+055 CIAZ | DOUILLE DE FEU DE RECUL | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel douille feu recul".
+058 CELERIO | BVA ASSIETTE  RESSORT SOUPAPE | case 45%, chat 36% | NO PRODUCT: raw=2, qualified=0, final=0; identity rejects=2, position rejects=0; requestedPart="salem assiette ressort soupape lel mawjoud".
+061 ERTIGA | LECHE-VITRE EXT PORTE AV | case 44%, chat 34% | NO PRODUCT: raw=2, qualified=0, final=0; identity rejects=2, position rejects=0; requestedPart="salem leche vitre ext porte lel mawjoud".
+064 DZIRE | BOULON DE TRAIN AR | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel boulon train".
+069 CELERIO | BVA JOINT POIGNEE EXT PORTE | case 75%, chat 70% | REFERENCE MISMATCH: expected 82815M75J00 (JOINT POIGNEE EXT PORTE), returned 82814M75J00 (JOINT POIGNEE EXT PORTE AV); TTC expected 2.58825, returned 2.56207; stock expected 13, returned 2.
+070 FRONX | BOUTON DE COMMANDE DE L’AFFICHAGE TETE HAUTE | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem bouton commande affichage tete haute hud lel mawjoud".
+071 NEW | SWIFT  VERRE COMBINÉ D'INSTRUMENT | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel verre combine instrument".
+075 SPRESSO | CACHE TROISIEME FEU DE STOP | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem cache troisieme feu stop lel mawjoud".
+077 SWIFT | BUSE D'AIR | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel buse air".
+080 VITARA | PARE HUILE SOUPAPE | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel pare huile soupape".
+084 ERTIGA | COUVERCLE LATERAL BOITE DE VITESSES | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem couvercle lateral boite vitesses lel mawjoud".
+086 SPRESSO | CLAVETTE SYNCHRO BASSES VITESSES 1ERE ET 2EME | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel clavette synchro basses vitesses".
+090 CELERIO | BVA RESSORT EMBRAYAGE | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem ressort embrayage lel mawjoud".
+092 BALENO | RESSORT MACHOIRE DE FREIN | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel ressort machoire frein".
+093 SPRESSO | RENFORT CHARNIERE AR D | case 45%, chat 36% | NO PRODUCT: raw=4, qualified=0, final=0; identity rejects=4, position rejects=0; requestedPart="salem renfort charniere lel mawjoud".
+098 NEW | SWIFT  MECANISME LEVE-VITRE AR | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel mecanisme leve vitre".
+099 CELERIO | CABLE ABS AR G | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem cable abs lel mawjoud".
+105 FRONX | SUPPORT CENTRAL OPTIQUE D | case 45%, chat 36% | NO PRODUCT: raw=2, qualified=0, final=0; identity rejects=2, position rejects=0; requestedPart="salem support central optique lel mawjoud".
+107 SWIFT | AGRAFE FEU AR | case 44%, chat 34% | NO PRODUCT: raw=3, qualified=0, final=0; identity rejects=3, position rejects=0; requestedPart="quel agrafe feu".
+109 BALENO | EXTENSION, TABLEAU DE BORD AR D | case 45%, chat 36% | NO PRODUCT: raw=3, qualified=0, final=0; identity rejects=3, position rejects=0; requestedPart="quel extension tableau bord".
+111 SPRESSO | TROISIEME FEU DE STOP | case 44%, chat 34% | NO PRODUCT: raw=2, qualified=0, final=0; identity rejects=2, position rejects=0; requestedPart="salem troisieme feu stop lel mawjoud".
+112 BALENO | PLATE OIL PAN BAFFLE | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="plate carter baffle".
+115 BALENO | AIR BAG SIEGE AV G | case 44%, chat 34% | NO PRODUCT: raw=3, qualified=0, final=0; identity rejects=3, position rejects=0; requestedPart="quel air bag siege".
+119 CELERIO | PONT REDRESSEUR ALTERNATEUR | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem pont redresseur alternateur lel mawjoud".
+123 SWIFT | CABLAGE CAPTEUR DE RECULE | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem cablage capteur recule lel mawjoud".
+126 SPRESSO | ÉGRATIGNER LE SEUIL AV G | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel egratigner seuil".
+129 CIAZ | AILE TABLEAU DE BORD | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel aile tableau bord".
+131 CELERIO | ACTUATEUR ABS | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem actuateur abs lel mawjoud".
+135 FRONX | CONTACTEUR DE FEU DE RECUL | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel contacteur feu recul".
+138 NEW | SWIFT  BLOC DE CHAUFFAGE | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem bloc chauffage lel mawjoud".
+139 DZIRE | BOUTON DE FEUX DE DETRESSE AVEC TEMOIN D’ALAR | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem bouton feux detresse temoin alarme lel mawjoud".
+141 VITARA | VIS DE FIXATION M6 × 16 MM | case 44%, chat 34% | NO PRODUCT: raw=3, qualified=0, final=0; identity rejects=3, position rejects=0; requestedPart="quel vis fixation mm".
+149 SWIFT | GARNITURE COUVERCLE DE CARBURANT | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem garniture couvercle carburant lel mawjoud".
+150 ERTIGA | BAVETTE AV G | case 47%, chat 38% | NO PRODUCT: raw=6, qualified=0, final=0; identity rejects=6, position rejects=0; requestedPart="quel bavette".
+154 BALENO | COUVERCLE REGLAGE SIEGE CONDUCTEUR | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel couvercle reglage siege".
+155 FRONX | FEU DE JOUR COMBINE AV G | case 45%, chat 36% | NO PRODUCT: raw=2, qualified=0, final=0; identity rejects=2, position rejects=0; requestedPart="salem feu jour combine lel mawjoud".
+158 VITARA | JEU DE CALE ROULEMENT LAT DIFFERENTIEL | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel jeu cale roulement lat differentiel".
+159 VITARA | SWITCHER 4WD | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem switcher lel mawjoud".
+164 VITARA | CORPS FILTRE A HUILE | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel corps filtre huile".
+168 NEW | SWIFT  BOÎTIER GUIDE JOINT TORIQUE | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem boitier guide joint torique lel mawjoud".
+171 VITARA | FEU DE JOUR LED D | case 44%, chat 34% | NO PRODUCT: raw=2, qualified=0, final=0; identity rejects=2, position rejects=0; requestedPart="salem feu jour led lel mawjoud".
+174 ERTIGA | FLASQUE DE FREIN AR D | case 47%, chat 38% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel flasque frein".
+175 SWIFT | HARNESS ASSY, SOCKET | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem harness assy socket lel mawjoud".
+180 VITARA | COUVERCLE POIGNEE DE PORTE AV D | case 44%, chat 34% | NO PRODUCT: raw=3, qualified=0, final=0; identity rejects=3, position rejects=0; requestedPart="quel couvercle poignee porte".
+182 VITARA | RESERVOIR DE LIQUIDE DE FREIN | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel reservoir liquide frein".
+185 DZIRE | CUIRE LEVIER | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem cuire levier lel mawjoud".
+189 CELERIO | BVA GARNITURE DE SOL AR D | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel garniture sol".
+192 VITARA | BRAS LONGERON AR | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem bras longeron lel mawjoud".
+194 NEW | SWIFT  BOULON AMORTISSEUR AR | case 45%, chat 36% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel boulon amortisseur".
+198 SWIFT | CACHE POIGNEE MALLE AR | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="salem cache poignee malle lel mawjoud".
+200 VITARA | REFROIDISSEUR D'HUILE | case 44%, chat 34% | NO PRODUCT: raw=1, qualified=0, final=0; identity rejects=1, position rejects=0; requestedPart="quel refroidisseur huile".
+
+Interpretation: no connection errors were recorded for run 1. The 68 no-product cases point to search/qualification filtering against the fixture, not a failed HTTP request. The two reference mismatches are wrong selections according to the fixture; verify against the authoritative catalog before changing data or ranking.

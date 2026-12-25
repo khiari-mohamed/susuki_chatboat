@@ -65,6 +65,7 @@ function setup(aiResponse = JSON.stringify({ flags: [] }), resolvedTypeCodes = [
       vehicle?: any;
       message?: string;
       requireVehicleScope?: boolean;
+      allowIdentityNotApplicable?: boolean;
     } = {},
   ) => {
     const requestVehicle = options.vehicle ?? vehicle;
@@ -77,6 +78,7 @@ function setup(aiResponse = JSON.stringify({ flags: [] }), resolvedTypeCodes = [
       identityMode: options.identityMode,
       requireUnderstanding: options.requireUnderstanding,
       requireVehicleScope: options.requireVehicleScope,
+      allowIdentityNotApplicable: options.allowIdentityNotApplicable,
       build: options.build ?? ((shown: any[]) => orchestrator.responseService.buildProductResponse(shown, requestVehicle)),
     });
   };
@@ -145,13 +147,39 @@ describe('known dialect translation before interpretation', () => {
 });
 
 describe('clarification answer dimension', () => {
-  it('asks the customer to choose SUP or INF when both radiator-support levels are requested', async () => {
+  it('does not ask the customer to choose a level when both radiator-support levels are requested', async () => {
     const setPending = jest.fn();
     const buildQuestion = jest.fn(() => 'Merci de préciser la position.');
+    const upper = row({
+      reference: 'SUPPORT-H',
+      designation: 'RADIATOR SUPPORT, UPPER',
+      designation2: 'SUPPORT RADIATEUR H',
+    });
+    const lower = row({
+      reference: 'SUPPORT-BAS',
+      designation: 'RADIATOR SUPPORT, LOWER',
+      designation2: 'SUPPORT RADIATEUR BAS',
+    });
+    const normalizeQuery = jest.fn(async () => interpretation({
+      normalized: 'support radiateur SUP INF',
+      catalogPart: 'support radiateur',
+      catalogAliases: ['support radiateur'],
+      positions: { axes: [], sides: [], levels: ['SUP', 'INF'] },
+    }));
+    const searchResult = {
+      products: [upper, lower],
+      scope: {
+        active: true,
+        typeCodeSource: 'explicit',
+        typeCodes: ['AVB415-TYPE2'],
+        primaryTypeCodes: ['AVB415-TYPE2'],
+      },
+      truncated: false,
+    };
     const orchestrator = Object.create(ChatOrchestratorService.prototype) as any;
     orchestrator.aiNormalizer = {
       repairTypos: jest.fn(async (message: string) => message),
-      normalizeQuery: jest.fn(),
+      normalizeQuery,
     };
     orchestrator.translateKnownDialect = jest.fn(async () => 'support radiateur SUP + INF');
     orchestrator.sessionService = {
@@ -165,20 +193,44 @@ describe('clarification answer dimension', () => {
       getLastPart: jest.fn(() => null),
       getLastQuery: jest.fn(() => null),
       buildSearchQuery: jest.fn((message: string) => message),
+      clearFilters: jest.fn(),
+      setLastQuery: jest.fn(),
+      setLastPart: jest.fn(),
     };
     orchestrator.clarificationService = {
       getPending: jest.fn(() => undefined),
       buildQuestion,
       setPending,
+      checkNeeded: jest.fn(() => ({ needed: false })),
     };
     orchestrator.searchService = {
       isReferenceQuery: jest.fn(() => false),
-      searchWithDiagnostics: jest.fn(async () => ({
-        products: [],
-        scope: { active: true, typeCodeSource: 'explicit' },
-      })),
+      searchWithDiagnostics: jest.fn(async () => searchResult),
     };
     orchestrator.synonymsService = { isKnownAutomotiveTerm: jest.fn(() => true) };
+    orchestrator.vehicleModels = {
+      normalize: jest.fn(() => null),
+      detectModelInText: jest.fn(() => null),
+    };
+    orchestrator.intelligenceService = {
+      detectIntentWithAI: jest.fn(async () => ({ type: 'SEARCH', confidence: 0.9 })),
+      analyzeQueryClarity: jest.fn(() => 10),
+      calculateConfidence: jest.fn(() => ({ level: 'HIGH', score: 0.95 })),
+    };
+    orchestrator.isFilterOperation = jest.fn(() => false);
+    orchestrator.hasExplicitPartConcept = jest.fn(() => true);
+    orchestrator.extractPartName = jest.fn(() => 'support radiateur');
+    orchestrator.answerFromVerifiedProducts = jest.fn(async ({ products }: { products: any[] }) => ({
+      accepted: true,
+      response: 'SUPPORT RADIATEUR H et SUPPORT RADIATEUR BAS',
+      products,
+      verification: {
+        checks: { identity: 'confirmed', vehicle: 'confirmed' },
+      },
+      trace: {},
+    }));
+    orchestrator.mapProductForResponse = jest.fn((product: any) => product);
+    orchestrator.responseService = new ResponseService();
     orchestrator.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
 
     const result = await orchestrator.processMessage('TETON RADIATEUR SUP + INF', {
@@ -186,21 +238,16 @@ describe('clarification answer dimension', () => {
       typeCode: 'AVB415-TYPE2',
     });
 
-    expect(result.intent).toBe('CLARIFICATION_NEEDED');
-    expect(buildQuestion).toHaveBeenCalledWith(
-      'support radiateur',
-      ['Supérieur (SUP)', 'Inférieur (INF)'],
-      'position',
-    );
-    expect(setPending).toHaveBeenCalledWith(
-      'session-radiator-level',
-      'support radiateur',
-      'position',
-      [],
-      undefined,
-      ['Supérieur (SUP)', 'Inférieur (INF)'],
-    );
-    expect(orchestrator.aiNormalizer.normalizeQuery).not.toHaveBeenCalled();
+    expect(result.intent).toBe('PARTS_SEARCH');
+    expect(result.products.map((product: any) => product.reference)).toEqual([
+      'SUPPORT-H',
+      'SUPPORT-BAS',
+    ]);
+    expect(result.response).toContain('SUPPORT RADIATEUR H');
+    expect(result.response).toContain('SUPPORT RADIATEUR BAS');
+    expect(buildQuestion).not.toHaveBeenCalled();
+    expect(setPending).not.toHaveBeenCalled();
+    expect(normalizeQuery).toHaveBeenCalled();
   });
 
   it('re-asks a type question instead of searching a position-only reply as the part', async () => {
@@ -242,6 +289,50 @@ describe('clarification answer dimension', () => {
     expect(searchWithDiagnostics).not.toHaveBeenCalled();
     expect(buildQuestion).toHaveBeenCalledWith('embrayage', ['disque', 'plateau'], 'type');
   });
+
+  it('does not search an unoffered one-word answer to a pending type question independently', async () => {
+    const pending = {
+      originalQuery: 'embrayage',
+      dimension: 'type' as const,
+      products: [row({ designation2: 'DURITE EMBRAYAGE' })],
+      variants: ['embrayage', 'durite', 'huile', 'recepteur', 'capteur'],
+      timestamp: Date.now(),
+    };
+    const searchWithDiagnostics = jest.fn();
+    const buildQuestion = jest.fn(() => 'Merci de préciser le type.');
+    const orchestrator = Object.create(ChatOrchestratorService.prototype) as any;
+    orchestrator.aiNormalizer = { repairTypos: jest.fn(async (message: string) => message) };
+    orchestrator.translateKnownDialect = jest.fn(async (message: string) => message);
+    orchestrator.sessionService = {
+      getOrCreate: jest.fn(async () => ({ id: 'session-type' })),
+      getHistory: jest.fn(async () => []),
+      saveUserMessage: jest.fn(async () => 'user-message'),
+      saveBotResponse: jest.fn(async () => undefined),
+    };
+    orchestrator.contextService = {
+      get: jest.fn(async () => ({})),
+      getLastPart: jest.fn(() => 'embrayage'),
+    };
+    orchestrator.clarificationService = {
+      getPending: jest.fn(() => pending),
+      isAnswer: jest.fn(() => false),
+      buildQuestion,
+    };
+    orchestrator.searchService = { searchWithDiagnostics };
+    orchestrator.extractPartName = jest.fn(() => 'embrayage');
+    orchestrator.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
+
+    const result = await orchestrator.processMessage('disque', vehicle, 'session-type');
+
+    expect(result.intent).toBe('CLARIFICATION_NEEDED');
+    expect(result.response).toBe('Merci de préciser le type.');
+    expect(searchWithDiagnostics).not.toHaveBeenCalled();
+    expect(buildQuestion).toHaveBeenCalledWith(
+      'embrayage',
+      ['embrayage', 'durite', 'huile', 'recepteur', 'capteur'],
+      'type',
+    );
+  });
 });
 
 describe('clarification-selected catalog identity', () => {
@@ -255,6 +346,21 @@ describe('clarification-selected catalog identity', () => {
 });
 
 describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
+  it('withholds a search result when no deterministic part identity was established', async () => {
+    const { run, completeJson } = setup();
+    const result = await run([row()], {
+      interpretation: { catalogPart: null },
+      constraint: null,
+    });
+
+    expect(result.accepted).toBe(false);
+    expect(result.products).toEqual([]);
+    expect(result.verification.reasons).toContain(
+      'part identity not established: redirect instead of guessing',
+    );
+    expect(completeJson).not.toHaveBeenCalled();
+  });
+
   it('builds the response from a verified DB row and sends its evidence to the advisory pass', async () => {
     const { run, completeJson } = setup();
     const result = await run([row()]);
@@ -267,6 +373,63 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
     expect(result.verification.aiAudit).toBe('ran');
     expect(completeJson.mock.calls[0][0]).toContain('cannot approve');
     expect(completeJson.mock.calls[0][1]).toContain('T1');
+  });
+
+  it('returns both verified radiator-support levels when SUP and INF are requested together', async () => {
+    const upper = row({
+      reference: 'SUPPORT-H',
+      designation: 'RADIATOR SUPPORT, UPPER',
+      designation2: 'SUPPORT RADIATEUR H',
+    });
+    const lower = row({
+      reference: 'SUPPORT-BAS',
+      designation: 'RADIATOR SUPPORT, LOWER',
+      designation2: 'SUPPORT RADIATEUR BAS',
+    });
+    const { run } = setup();
+    const result = await run([upper, lower], {
+      message: 'support radiateur SUP INF',
+      interpretation: {
+        normalized: 'support radiateur SUP INF',
+        catalogPart: 'support radiateur',
+        catalogAliases: ['support radiateur'],
+        positions: { axes: [], sides: [], levels: ['SUP', 'INF'] },
+      },
+      build: (shown) => new ResponseService().buildProductResponse(shown, vehicle, shown.length > 1),
+    });
+
+    expect(result.accepted).toBe(true);
+    expect(result.products.map((product: any) => product.reference)).toEqual([
+      'SUPPORT-H',
+      'SUPPORT-BAS',
+    ]);
+    expect(result.response).toContain('SUPPORT RADIATEUR H');
+    expect(result.response).toContain('SUPPORT RADIATEUR BAS');
+  });
+
+  it('withholds a multi-level request when the catalog verifies only one requested level', async () => {
+    const upper = row({
+      reference: 'SUPPORT-H',
+      designation: 'RADIATOR SUPPORT, UPPER',
+      designation2: 'SUPPORT RADIATEUR H',
+    });
+    const { run, completeJson } = setup();
+    const result = await run([upper], {
+      message: 'support radiateur SUP INF',
+      interpretation: {
+        normalized: 'support radiateur SUP INF',
+        catalogPart: 'support radiateur',
+        catalogAliases: ['support radiateur'],
+        positions: { axes: [], sides: [], levels: ['SUP', 'INF'] },
+      },
+    });
+
+    expect(result.accepted).toBe(false);
+    expect(result.products).toEqual([]);
+    expect(result.verification.reasons).toContain(
+      'not every requested radiator-support level has a verified catalog candidate',
+    );
+    expect(completeJson).not.toHaveBeenCalled();
   });
 
   it('uses a single candidate French head match to settle a false AI identity warning', async () => {
@@ -608,14 +771,19 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
     expect(completeJson).not.toHaveBeenCalled();
   });
 
-  it('honours an AI semantic flag when the database has nothing to check against', async () => {
-    const { run } = setup(JSON.stringify({ flags: [
+  it('does not ask AI to compensate when the database cannot establish part identity', async () => {
+    const { run, completeJson } = setup(JSON.stringify({ flags: [
       { type: 'PART_IDENTITY', reference: 'REF-1', detail: 'Possible bracket, not mirror' },
     ] }));
     const result = await run([row()], { interpretation: { catalogPart: null, catalogAliases: [] } });
 
     expect(result.accepted).toBe(false);
-    expect(result.verification.aiFlags.effective).toHaveLength(1);
+    expect(result.verification.aiAudit).toBe('skipped');
+    expect(result.verification.aiFlags.effective).toEqual([]);
+    expect(result.verification.reasons).toContain(
+      'part identity not established: redirect instead of guessing',
+    );
+    expect(completeJson).not.toHaveBeenCalled();
   });
 
   it('ignores an AI flag when deterministic evidence already confirmed the check', async () => {
@@ -720,6 +888,7 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
     const exactReference = await run([row()], {
       interpretation: { confidence: 0.5 },
       requireUnderstanding: false,
+      allowIdentityNotApplicable: true,
       build: (shown) => new ResponseService().buildReferenceResponse('REF-1', shown[0], vehicle),
     });
     expect(exactReference.accepted).toBe(true);
@@ -730,6 +899,7 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
     const exactReference = await run([row({ fitments: [{ typeCode: 'OTHER-TYPE' }] })], {
       requireUnderstanding: false,
       requireVehicleScope: false,
+      allowIdentityNotApplicable: true,
       message: 'REF-1',
       build: (shown) => new ResponseService().buildReferenceResponse('REF-1', shown[0], vehicle),
     });
@@ -1057,7 +1227,7 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
       }));
       expect(orchestrator.contextService.setLastPart).toHaveBeenCalledWith(
         'session-side',
-        'cache antibrouillard',
+        'CACHE ANTIBROUILLARD D CHROME',
       );
     });
   });

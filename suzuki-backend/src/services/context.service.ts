@@ -1,14 +1,16 @@
 // ═══════════════════════════════════════════════════════════════════
 // Conversation context: the last part, last side and last query of a
 // session, plus the refinements ("seulement à gauche") applied to it.
-// No part vocabulary lives here: the orchestrator resolves the part name
-// from the synonym table and stores it (in memory, and on each bot message
+// No part vocabulary lives here: the orchestrator stores the verified product
+// designation (in memory, and on each bot message
 // as `metadata.part`, which is the fallback after a restart).
 // ═══════════════════════════════════════════════════════════════════
 
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  extractColorTokens,
+  extractNumericSpecifications,
   extractRequestedPositions,
   hasAnyPosition,
   isFillerToken,
@@ -138,7 +140,7 @@ export class ContextService {
     const { lastPart, lastQuery } = context;
      // The previous query is a valid anchor even when the part has no synonym key.
      if (hasPartInMessage || (!lastPart && !lastQuery)) return message;
-     const anchor = lastPart ?? lastQuery ?? '';
+     const anchor = this.selectContextAnchor(lastPart, lastQuery);
 
     const tokens = tokenizeName(message);
     if (tokens.length === 0) return message;
@@ -163,10 +165,37 @@ export class ContextService {
     const isFollowUp = FOLLOW_UP_PATTERN.test(normalizedMessage) || isAvailabilityPriceOnly;
 
     if (!isFollowUp && !(hasPosition && !hasNewNoun)) return message;
-    if (!hasPosition) return lastQuery || lastPart || message;
+    if (!hasPosition) return anchor || message;
 
     // "et pour l'arrière": keep the side the customer was talking about.
     if (isFollowUp && requested.sides.length === 0 && context.lastSide) words.push(context.lastSide);
     return `${anchor} ${words.join(' ')}`;
+  }
+
+  private selectContextAnchor(lastPart?: string, lastQuery?: string): string {
+    if (!lastPart) return lastQuery ?? '';
+    if (!lastQuery) return lastPart;
+
+    const partWords = tokenizeName(lastPart).filter(
+      (token) => token.length > 1 && !isPositionToken(token) && !isFillerToken(token),
+    );
+    const missingNumericQualifier = extractNumericSpecifications(lastQuery).some(
+      (value) => !extractNumericSpecifications(lastPart).includes(value),
+    );
+    const missingColorQualifier = extractColorTokens(lastQuery).some(
+      (value) => !extractColorTokens(lastPart).includes(value),
+    );
+    const queryPositions = extractRequestedPositions(lastQuery);
+    const partPositions = extractRequestedPositions(lastPart);
+    const missingPosition =
+      queryPositions.axes.some((value) => !partPositions.axes.includes(value)) ||
+      queryPositions.sides.some((value) => !partPositions.sides.includes(value)) ||
+      queryPositions.levels.some((value) => !partPositions.levels.includes(value));
+    return partWords.length >= 2 &&
+      !missingNumericQualifier &&
+      !missingColorQualifier &&
+      !missingPosition
+      ? lastPart
+      : lastQuery;
   }
 }

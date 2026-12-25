@@ -1,0 +1,136 @@
+﻿[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[SynonymsService] [39m[32m✅ SynonymsService loaded 1874 rows — FR normalized: 537, FR categories: 124, TN: 1182, TYPO: 76, stop-words: 22[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[VehicleModelsService] [39m[32m✅ Loaded 51 Suzuki models from database: ALL NEW SW GLX CVT, ALTO, APV, AUTRE, BALENO, CELERIO, CELERIO BVA, CIAZ, DZIRE, DZIRE IV, EECO, EECO 7P, ERTIGA, ERTIGA FL, ETA01C, EVOIC, FORENZA, FRONX, G VITARA, GRAND VITARA, GREATWALL, IGNIS, JIMNY, JIMNY 5D AT, JIMNY 5D MT, JTD54, KISASHI, KIZASHI, NAN, NEW BALENO, NEW BALENO 6AB, NEW CELERIO, NEW CELERIO AMT 6AB, NEW CELERIO POP 6AB, NEW CIAZ, NEW SWIFT, NEW VITARA, S CROSS, SAMURAI, SANTANA, SPLASH, SPRESSO, SUPER CARI, SWACE, SWIFT, SWIFT IV, SX4, VITARA, VITARA JLX, X, YD2A23[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[OpenAIService] [39m[32m✅ OpenAIService initialized with gpt-4o-mini[39m
+Suzuki chatbot 18-slide local deterministic-normalization + search replay
+Generated: 2026-12-17T12:57:44.218Z
+Scope: local normalizer then VIN-scoped search; localhost database read-only; external AI stubbed; assigned VINs used.
+Status compares expected catalog identity (or zero-result cases), not final customer-facing response.
+[33m[Nest] 24572  - [39m17/12/2026 13:57:44 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "filtre habitacle"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 1 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="filtre habitacle" positions=[-] identity=strict-head rejected(identity=0, position=0) kept=1[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 1[39m
+CASE 01 | CIAZ ...359093 | input=filtre climatiseur | normalized=filtre habitacle [deterministic] | PASS | expected=FILTRE HABITACLE | results=FILTRE HABITACLE
+[33m[Nest] 24572  - [39m17/12/2026 13:57:44 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "cache antibrouillard"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 7 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="cache antibrouillard" positions=[-] identity=strict-head rejected(identity=4, position=0) kept=3[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 3[39m
+CASE 02 | CIAZ ...359093 | input=cache antibrouillard | normalized=cache antibrouillard [deterministic] | PASS | expected=CACHE ANTIBROUILLARD | results=CACHE ANTIBROUILLARD G CHROME || CACHE ANTIBROUILLARD G CHROME || CACHE ANTI BROUILLARD D CHROME
+[33m[Nest] 24572  - [39m17/12/2026 13:57:44 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "radiateur"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 18 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="radiateur" positions=[-] identity=strict-head rejected(identity=15, position=0) kept=3[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 3[39m
+CASE 03 | CIAZ ...359093 | input=radiateur | normalized=radiateur [deterministic] | PASS | expected=RADIATEUR | results=RADIATEUR || RADIATEUR || RADIATEUR CHAUFFAGE
+[33m[Nest] 24572  - [39m17/12/2026 13:57:44 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "traverse"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:44 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 5 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="traverse" positions=[-] identity=strict-head rejected(identity=1, position=0) kept=4[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 4[39m
+CASE 04 | CIAZ ...359093 | input=traverse | normalized=traverse [deterministic] | PASS | expected=TRAVERSE | results=TRAVERSE AV || TRAVERSE RADIATEUR || TRAVERSE TABLEAU DE BORD SUPÉRIEUR D || TRAVERSE TABLEAU DE BORD SUP G
+[33m[Nest] 24572  - [39m17/12/2026 13:57:45 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "malle"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 13 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="malle" positions=[-] identity=strict-head rejected(identity=11, position=0) kept=2[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 2[39m
+CASE 05 | CIAZ ...359093 | input=porte de coffre | normalized=malle [deterministic] | PASS | expected=MALLE | results=MALLE || MALLE
+[33m[Nest] 24572  - [39m17/12/2026 13:57:45 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "antibrouillard"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 13 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="antibrouillard" positions=[-] identity=strict-head rejected(identity=9, position=0) kept=4[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 4[39m
+CASE 06 | CIAZ ...359093 | input=antibrouillard | normalized=antibrouillard [deterministic] | PASS | expected=ANTIBROUILLARD | results=ANTI BROUILLARD D || ANTI BROUILLARD G || ANTI BROUILLARD AR || ANTI BROUILLARD D
+[33m[Nest] 24572  - [39m17/12/2026 13:57:45 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "poulie tendeur"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:45 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 6 candidates (mode=or)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="poulie tendeur" positions=[-] identity=word-containment rejected(identity=6, position=0) kept=0[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 0[39m
+CASE 07 | CIAZ ...359093 | input=galet tendeur | normalized=poulie tendeur [deterministic] | PASS | expected=no compatible result | results=(none)
+[33m[Nest] 24572  - [39m17/12/2026 13:57:46 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "hayon"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 13 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="hayon" positions=[-] identity=strict-head rejected(identity=11, position=0) kept=2[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 2[39m
+CASE 08 | CIAZ ...359093 | input=hayon | normalized=hayon [deterministic] | PASS | expected=MALLE | results=MALLE || MALLE
+[33m[Nest] 24572  - [39m17/12/2026 13:57:46 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "bas de caisse droite"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVH310-TYPE1] source=vehicle-row vin=MA3KFC42S00397698[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 3 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="bas caisse" positions=[{"axes":[],"sides":["D"],"levels":[]}] identity=strict-head rejected(identity=0, position=1) kept=2[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 2[39m
+CASE 09 | CELERIO ...397698 | input=COTE DE CAISSE DR | normalized=bas de caisse droite [deterministic] | PASS | expected=BAS DE CAISSE | results=BAS DE CAISSE D || BAS DE CAISSE D
+[33m[Nest] 24572  - [39m17/12/2026 13:57:46 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "barre stabilisatrice"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 2 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="barre stabilisatrice" positions=[-] identity=word-containment rejected(identity=2, position=0) kept=0[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 0[39m
+CASE 10 | CIAZ ...359093 | input=barre stabilisatrice | normalized=barre stabilisatrice [deterministic] | PASS | expected=no compatible result | results=(none)
+[33m[Nest] 24572  - [39m17/12/2026 13:57:46 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "revetement de toit"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVH310-TYPE1] source=vehicle-row vin=MA3KFC42S00397698[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 1 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="revetement toit" positions=[-] identity=strict-head rejected(identity=0, position=0) kept=1[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 1[39m
+CASE 11 | CELERIO ...397698 | input=ciel de toit | normalized=revetement de toit [deterministic] | PASS | expected=REVET | results=REVETTEMENT DE TOIT
+[33m[Nest] 24572  - [39m17/12/2026 13:57:46 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "plage inf"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVH310-TYPE1] source=vehicle-row vin=MA3KFC42S00397698[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 1 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="plage" positions=[{"axes":[],"sides":[],"levels":["INF"]}] identity=strict-head rejected(identity=0, position=1) kept=0[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 0[39m
+CASE 12 | CELERIO ...397698 | input=PLAGE INF | normalized=plage inf [deterministic] | PASS | expected=no compatible result | results=(none)
+[33m[Nest] 24572  - [39m17/12/2026 13:57:46 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "support radiateur sup + inf"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVH310-TYPE1] source=vehicle-row vin=MA3KFC42S00397698[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 4 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="support radiateur" positions=[{"axes":[],"sides":[],"levels":["SUP","INF"]}] identity=strict-head rejected(identity=0, position=0) kept=4[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 4[39m
+CASE 13 | CELERIO ...397698 | input=TETON RADIATEUR SUP + INF | normalized=support radiateur sup + inf [deterministic] | PASS | expected=SUPPORT RADIATEUR | results=SUPPORT RADIATEUR  D || SUPPORT RADIATEUR G || SUPPORT RADIATEUR BAS || SUPPORT RADIATEUR H
+[33m[Nest] 24572  - [39m17/12/2026 13:57:46 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "cache plage"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:46 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVH310-TYPE1] source=vehicle-row vin=MA3KFC42S00397698[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 19 candidates (mode=or)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="cache plage" positions=[-] identity=word-containment rejected(identity=19, position=0) kept=0[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 0[39m
+CASE 14 | CELERIO ...397698 | input=CACHE PLAGE | normalized=cache plage [deterministic] | PASS | expected=no compatible result | results=(none)
+[33m[Nest] 24572  - [39m17/12/2026 13:57:47 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "clignotant"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 2 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="clignotant" positions=[-] identity=strict-head rejected(identity=0, position=0) kept=2[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 2[39m
+CASE 15 | CIAZ ...359093 | input=Clignoteur | normalized=clignotant [deterministic] | PASS | expected=CLIGNOTANT | results=CLIGNOTANT RETRO DROIT || CLIGNOTANT RETRO GAUCHE
+[33m[Nest] 24572  - [39m17/12/2026 13:57:47 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "essuie glace / moteur"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 1 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="essuie glace moteur" positions=[-] identity=word-containment rejected(identity=0, position=0) kept=1[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 1[39m
+CASE 16 | CIAZ ...359093 | input=Swiglas / Moutour | normalized=essuie glace / moteur [deterministic] | PASS | expected=ESSUIE GLACE + MOTEUR | results=MOTEUR ESSUIE GLACE
+[33m[Nest] 24572  - [39m17/12/2026 13:57:47 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "lembrayage"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Article normalized to: "embrayage"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:47 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:48 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 33 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:48 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="embrayage" positions=[-] identity=word-containment rejected(identity=25, position=0) kept=8[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:48 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 8[39m
+CASE 17 | CIAZ ...359093 | input=lembrayage | normalized=lembrayage [deterministic] | PASS | expected=EMBRAYAGE | results=ÉMETTEUR EMBRAYAGE || RÉCEPTEUR EMBRAYAGE || DURITE HUILE EMBRAYAGES || SUPPORT DURITE HUILE EMBRAYAGE || PLATEAU EMBRAYAGE
+[33m[Nest] 24572  - [39m17/12/2026 13:57:48 [33m   WARN[39m [38;5;3m[AIQueryNormalizerService] [39m[33m⚠️ AI failed: External AI disabled[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:48 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Input query: "pare brise"[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:48 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Vehicle scope: typeCodes=[AVB415-TYPE2] source=vehicle-row vin=MA3AVC71S00359093[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:48 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Retrieved 5 candidates (mode=and)[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:48 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Constraint gate: part="pare brise" positions=[-] identity=strict-head rejected(identity=4, position=0) kept=1[39m
+[32m[Nest] 24572  - [39m17/12/2026 13:57:48 [32m    LOG[39m [38;5;3m[AdvancedSearchService] [39m[32m[SEARCH] Final results returned: 1[39m
+CASE 18 | CIAZ ...359093 | input=barbriz | normalized=pare brise [deterministic] | PASS | expected=PARE BRISE | results=PARE BRISE
+SUMMARY 18/18 expected catalog outcomes matched
+Not exercised: full HTTP/UI flow, clarification/response wording, final price/stock presentation.

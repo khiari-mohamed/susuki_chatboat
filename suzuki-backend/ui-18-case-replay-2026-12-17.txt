@@ -1,0 +1,97 @@
+FULL UI REPLAY - SUZUKI CHATBOT - 18 EVALUATION CASES
+Run date: 2026-12-17
+
+TEST SETUP
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8000
+- Used the evaluation VIN for each CIAZ/CELERIO case.
+- Each phrase was entered through the chat UI after direct VIN verification.
+- Clarification follow-ups were tested where noted below.
+- The backend used the local database. No .env or source files were changed.
+- External HTTP/fetch calls were blocked and AI keys were replaced with local
+  placeholders. Results therefore use the local deterministic fallback, not a
+  hosted OpenAI/Gemini response.
+- VIN lookup throttling was disabled in the local backend process only to
+  permit the repeated UI verification flow.
+- The first UI batch had four waits time out; those cases were rerun successfully.
+- Temporary chat sessions and their linked search-log rows created by this run
+  were removed using the exact test session IDs after results were recorded.
+
+RESULTS
+01 | CIAZ | filtre climatiseur
+   ANSWER: FILTRE HABITACLE - 70.869 TND, Disponible.
+
+02 | CIAZ | cache antibrouillard
+   CLARIFICATION: asked Gauche/Droite. Follow-up "gauche" returned
+   CACHE ANTIBROUILLARD G CHROME - 194.570 TND, Disponible.
+
+03 | CIAZ | radiateur
+   ANSWER: RADIATEUR - 1271.210 TND, Disponible.
+
+04 | CIAZ | traverse
+   CLARIFICATION: asked Tableau bord/Radiateur. Follow-up "radiateur" returned
+   TRAVERSE RADIATEUR - 440.644 TND, Disponible.
+
+05 | CIAZ | porte de coffre
+   ANSWER: MALLE - 1252.068 TND, Disponible.
+
+06 | CIAZ | antibrouillard
+   CLARIFICATION: asked Droite/Gauche/Arriere. Follow-up "droite" returned
+   ANTI BROUILLARD D - 528.736 TND, Disponible.
+
+07 | CIAZ | galet tendeur
+   SAFE REDIRECT: no compatible part confirmed; directed to the parts counter.
+
+08 | CIAZ | hayon
+   ANSWER: MALLE - 1252.068 TND, Disponible.
+
+09 | CELERIO | COTE DE CAISSE DR
+   ANSWER: BAS DE CAISSE D - Indisponible; contact details shown.
+
+10 | CIAZ | barre stabilisatrice
+   SAFE REDIRECT: no compatible part confirmed; directed to the parts counter.
+
+11 | CELERIO | ciel de toit
+   ANSWER: REVETTEMENT DE TOIT - 443.277 TND, Disponible.
+
+12 | CELERIO | PLAGE INF
+   SAFE NO-RESULT: no inferior-position match; the UI said the available
+   position is "avant" and directed the customer to clarify/contact the counter.
+
+13 | CELERIO | TETON RADIATEUR SUP + INF
+   FAIL: despite asking for SUP + INF, the UI asked the customer to choose
+   between "Superieur (SUP)" and "Inferieur (INF)".
+   Follow-up "sup" prompted another question for Gauche/Droite. After "droite",
+   the UI returned SUPPORT RADIATEUR D - 19.879 TND, Disponible; it did not
+   return the requested upper and lower parts.
+
+14 | CELERIO | CACHE PLAGE
+   SAFE REDIRECT: no reliable exact part match; directed to the parts counter.
+
+15 | CIAZ | Clignoteur
+   CLARIFICATION: asked Gauche/Droite. Follow-up "droite" returned
+   CLIGNOTANT RETRO DROIT - 185.491 TND, Disponible.
+
+16 | CIAZ | Swiglas / Moutour
+   PARTIAL: returned MOTEUR ESSUIE GLACE - 683.505 TND, Disponible.
+   The separate ESSUIE GLACE item was not returned.
+
+17 | CIAZ | lembrayage
+   REVIEW: asked for type but offered Embrayage/Durite/Huile/Recepteur/Capteur,
+   not the expected disc/plateau distinction. Follow-up "disque" returned
+   DISQUE DE FREIN AV - Indisponible, which is not an embrayage part.
+
+18 | CIAZ | barbriz
+   ANSWER: PARE BRISE - Indisponible; the UI advised contacting the counter
+   to check lead time.
+
+SUMMARY
+- 18/18 prompts were completed through the browser UI with successful chat API
+  responses after the four timed-out flows were rerun.
+- Confirmed expected result or safe no-fitment redirect: 15 cases.
+- Partial multi-item result: case 16.
+- Material issues: case 13 (compound SUP + INF still prompts for one position)
+  and case 17 (the "disque" follow-up returns a brake disc).
+- Other clarification flows were completed with the listed follow-up answers.
+- Prices/stock and UI wording above are what the local test database returned;
+  no production system was used.

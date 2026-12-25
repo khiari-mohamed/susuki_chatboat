@@ -143,9 +143,9 @@ const POSITION_SURFACES: Readonly<Record<string, readonly string[]>> = {
 };
 
 /**
- * Emergency-only typo corrections, used when the AI is unavailable. Whole-token
- * matches only. Real corrections belong in the synonyms table (langue='typo'),
- * which overrides this map.
+ * Curated high-confidence whole-token corrections. They normalize local
+ * grounding consistently even when AI is available; only plausible DB typo
+ * rows augment this map.
  */
 const STATIC_TYPO_FALLBACK: Readonly<Record<string, string>> = {
   ilbrequin: 'vilebrequin', vilbrequin: 'vilebrequin',
@@ -157,6 +157,8 @@ const STATIC_TYPO_FALLBACK: Readonly<Record<string, string>> = {
   amorto: 'amortisseur', amortiseur: 'amortisseur', amortizeur: 'amortisseur',
   ovlant: 'volant', olant: 'volant',
   arier: 'arriere',
+  clignoteur: 'clignotant',
+  barbriz: 'pare brise',
   trversear: 'traverse arriere', traversear: 'traverse arriere',
   parbrise: 'pare-brise', parebrise: 'pare-brise',
   retrovisuer: 'retroviseur', retrovisseur: 'retroviseur', retrovissuer: 'retroviseur', retrovizeur: 'retroviseur',
@@ -181,6 +183,7 @@ const STATIC_TYPO_FALLBACK: Readonly<Record<string, string>> = {
   enjolivuer: 'enjoliveur', enjolivueur: 'enjoliveur',
   essuiglace: 'essuie glace', leveglace: 'leve glace', monteglace: 'monte glace', laveglace: 'lave glace',
   moutour: 'moteur',
+  swiglas: 'essuie glace',
   swtche: 'switche', douile: 'douille',
 };
 
@@ -281,7 +284,11 @@ export class AIQueryNormalizerService {
     if (!text) return this.fallbackInterpretation('', 0, 'UNKNOWN');
     if (GREETING_ONLY.test(text)) return this.fallbackInterpretation(text, 1, 'GREETING');
 
-    const lowerText = text.toLowerCase();
+    const exactCatalogPart = await this.synonymsService.findCatalogDesignationInText?.(text) ?? null;
+    // Keep the customer's exact spelling for the AI prompt, while using curated
+    // corrections consistently for local grounding and the deterministic path.
+    const correctedInput = exactCatalogPart ? text : this.applyKnownTypoCorrections(text);
+    const lowerText = correctedInput.toLowerCase();
     const isCarPart = this.synonymsService.isKnownAutomotiveTerm(lowerText);
     const isContextualFollowUp = this.isContextualFollowUp(text);
 
@@ -309,20 +316,30 @@ export class AIQueryNormalizerService {
       ? undefined
       : this.compatibleConceptKeys(compatibleParts, index);
     const vehicleTokens = this.vehicleTokens(vehicle);
-    const candidateEvidence = this.candidateEvidenceTokens(compatibleParts ?? []);
-    const hasUnknownTokens = this.hasUnknownPartTokens(text, vehicleTokens, candidateEvidence);
+    const candidateEvidence = new Set([
+      ...this.candidateEvidenceTokens(compatibleParts ?? []),
+      ...tokenizeName(exactCatalogPart ?? ''),
+    ]);
+    const hasUnknownTokens = this.hasUnknownPartTokens(correctedInput, vehicleTokens, candidateEvidence);
     if (isCarPart && !hasUnknownTokens && !this.hasTunisianMarker(lowerText)) this.stats.passthroughCarPart++;
 
     if (this.isAiCircuitOpen()) {
       this.stats.aiSkippedCircuitOpen++;
+      if (exactCatalogPart) {
+        return this.buildDeterministic(
+          text,
+          { canonical: exactCatalogPart, variants: [exactCatalogPart] },
+          DETERMINISTIC_CONFIDENCE_KNOWN,
+        );
+      }
       return this.emergencyInterpretation(text, index, context, vehicleTokens, allowedConcepts, candidateEvidence);
     }
 
-    const localPart = await this.findCatalogPartInText(text, index, context, allowedConcepts);
+    const localPart = await this.findCatalogPartInText(correctedInput, index, context, allowedConcepts);
     // A price/stock follow-up names no part: the part comes from the conversation, so it is understood.
     const isFollowUpWithContext = isContextualFollowUp && !isCarPart && history.length > 0;
     const deterministicConfidence =
-      (localPart && !hasUnknownTokens) || isFollowUpWithContext
+      (localPart && !hasUnknownTokens) || exactCatalogPart || isFollowUpWithContext
         ? DETERMINISTIC_CONFIDENCE_KNOWN
         : DETERMINISTIC_CONFIDENCE_UNKNOWN;
     const reject = (counter: keyof NormalizationStats, reason: string): StructuredQueryInterpretation => {
@@ -331,7 +348,7 @@ export class AIQueryNormalizerService {
       // the deterministic path already handles it. Only real drift counts toward the breaker.
       if (counter !== 'aiRejectedUngrounded') this.recordAiOutcome(false);
       this.logger.warn(`⚠️ ${reason} — using deterministic interpretation`);
-      return this.buildDeterministic(text, localPart, deterministicConfidence);
+      return this.buildDeterministic(correctedInput, localPart, deterministicConfidence);
     };
 
     try {
@@ -341,21 +358,28 @@ export class AIQueryNormalizerService {
         this.shortlistCandidates(text, index, context, allowedConcepts),
         compatibleParts,
       );
-      const correctedText = this.applyDatabaseTypoCorrections(text);
-      const correctedNormalized = this.applyDatabaseTypoCorrections(aiResult.normalized);
-      const correctedCatalogPart = aiResult.catalogPart
-        ? this.applyDatabaseTypoCorrections(aiResult.catalogPart)
-        : null;
+      const correctedText = exactCatalogPart
+        ? text
+        : this.applyKnownTypoCorrections(this.applyDatabaseTypoCorrections(text));
+      const correctedNormalized = this.applyKnownTypoCorrections(this.applyDatabaseTypoCorrections(aiResult.normalized));
+      const correctedCatalogPart = exactCatalogPart ?? (aiResult.catalogPart
+        ? this.applyKnownTypoCorrections(this.applyDatabaseTypoCorrections(aiResult.catalogPart))
+        : null);
+      const normalizedContainsExactCatalogPart = !!exactCatalogPart &&
+        ` ${normalizeForMatch(correctedNormalized)} `.includes(` ${normalizeForMatch(exactCatalogPart)} `);
+      const preserveExactCatalogQuery = !!exactCatalogPart && !normalizedContainsExactCatalogPart;
       const requiresCatalogPart =
         ['SEARCH', 'PRICE_INQUIRY', 'STOCK_CHECK'].includes(aiResult.intent) || isCarPart || isContextualFollowUp;
-      const grounded = await this.validateCatalogPart(
-        correctedText,
-        correctedNormalized,
-        correctedCatalogPart,
-        index,
-        context,
-        allowedConcepts,
-      );
+      const grounded = exactCatalogPart
+        ? { canonical: exactCatalogPart, variants: [exactCatalogPart] }
+        : await this.validateCatalogPart(
+            correctedText,
+            correctedNormalized,
+            correctedCatalogPart,
+            index,
+            context,
+            allowedConcepts,
+          );
 
       // A price/stock follow-up with no part of its own ("et c'est combien ?") has nothing to ground:
       // the part comes from the conversation context, so this is not an AI failure.
@@ -364,21 +388,27 @@ export class AIQueryNormalizerService {
         return reject('aiRejectedUngrounded', `AI interpretation not grounded in catalog vocabulary: "${correctedCatalogPart ?? ''}"`);
       }
 
-      if (!isContextualFollowUp) {
+      if (!isContextualFollowUp && !preserveExactCatalogQuery) {
         const added = this.findAddedWord(correctedText, correctedNormalized, vehicleTokens);
         if (added) return reject('aiRejectedWordChanged', `AI added a word the customer never wrote: "${added}"`);
       }
 
-      const drift = this.findLexicalDrift(correctedText, correctedNormalized, isContextualFollowUp || !!grounded);
+      const drift = preserveExactCatalogQuery
+        ? null
+        : this.findLexicalDrift(correctedText, correctedNormalized, isContextualFollowUp || !!grounded);
       if (drift) return reject(drift.counter, drift.reason);
 
       // The model may fix words, but it may NOT add, drop or change a position.
-      const guarded = isContextualFollowUp
-        ? correctedNormalized.trim()
-        : this.enforcePositionFidelity(correctedText, correctedNormalized);
-      const normalized = this.canonicalizePositionWording(
-        this.restoreCatalogSpelling(correctedText, guarded, candidateEvidence),
-      );
+      const guarded = preserveExactCatalogQuery
+        ? text
+        : isContextualFollowUp
+          ? correctedNormalized.trim()
+          : this.enforcePositionFidelity(correctedText, correctedNormalized);
+      const normalized = preserveExactCatalogQuery
+        ? text
+        : this.canonicalizePositionWording(
+            this.restoreCatalogSpelling(correctedText, guarded, candidateEvidence),
+          );
       this.stats.aiAccepted++;
       this.recordAiOutcome(true);
       this.logger.log(`✅ AI: "${text}" → "${normalized}" (${aiResult.confidence})`);
@@ -404,6 +434,13 @@ export class AIQueryNormalizerService {
       // about whether the AI's *output* is trustworthy.
       this.stats.aiCallError++;
       this.logger.warn(`⚠️ AI failed: ${error?.message ?? error}`);
+      if (exactCatalogPart) {
+        return this.buildDeterministic(
+          text,
+          { canonical: exactCatalogPart, variants: [exactCatalogPart] },
+          DETERMINISTIC_CONFIDENCE_KNOWN,
+        );
+      }
       return this.emergencyInterpretation(text, index, context, vehicleTokens, allowedConcepts, candidateEvidence);
     }
   }
@@ -940,19 +977,43 @@ export class AIQueryNormalizerService {
     const add = (typo: string, fix: string) => {
       const key = typo.toLowerCase().trim();
       if (!key) return;
-      corrections.set(key, fix);
-      corrections.set(normalizeForMatch(key), fix);
+      if (!corrections.has(key)) corrections.set(key, fix);
+      const normalizedKey = normalizeForMatch(key);
+      if (normalizedKey && !corrections.has(normalizedKey)) corrections.set(normalizedKey, fix);
     };
     for (const [typo, fix] of Object.entries(STATIC_TYPO_FALLBACK)) add(typo, fix);
-    for (const [typo, fix] of Object.entries(this.synonymsService.getTypoMap())) add(typo, fix); // DB wins
+    for (const [typo, fix] of Object.entries(this.synonymsService.getTypoMap())) {
+      // Synonym rows can be stale or wrong. A DB typo correction must be a
+      // close, one-word spelling correction; trusted curated aliases above can
+      // still handle phonetic and multi-word forms such as `barbriz`.
+      if (this.isPlausibleDatabaseTypoCorrection(typo, fix)) add(typo, fix);
+    }
     return corrections;
   }
 
+  private isPlausibleDatabaseTypoCorrection(typo: string, correction: string): boolean {
+    const source = tokenizeName(typo);
+    const target = tokenizeName(correction);
+    if (source.length !== 1 || target.length !== 1) return false;
+    const maxDistance = source[0].length <= 7 ? 1 : 2;
+    return levenshtein(source[0], target[0]) <= maxDistance;
+  }
+
   private applyDatabaseTypoCorrections(text: string): string {
-    const corrections = this.synonymsService.getTypoMap();
+    const corrections = this.buildCorrections();
     return text.replace(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu, (word) => {
       const lower = word.toLowerCase();
-      return corrections[lower] ?? corrections[normalizeForMatch(lower)] ?? word;
+      if (this.synonymsService.isKnownAutomotiveTerm(lower)) return word;
+      return corrections.get(lower) ?? corrections.get(normalizeForMatch(lower)) ?? word;
+    });
+  }
+
+  private applyKnownTypoCorrections(text: string): string {
+    const corrections = this.buildCorrections();
+    return text.replace(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu, (word) => {
+      const lower = word.toLowerCase();
+      if (this.synonymsService.isKnownAutomotiveTerm(lower)) return word;
+      return corrections.get(lower) ?? corrections.get(normalizeForMatch(lower)) ?? word;
     });
   }
 
@@ -967,6 +1028,7 @@ export class AIQueryNormalizerService {
 
     const corrected = rewritten.replace(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu, (word) => {
       const lower = word.toLowerCase();
+      if (this.synonymsService.isKnownAutomotiveTerm(lower)) return word;
       const direct = corrections.get(lower) ?? corrections.get(normalizeForMatch(lower));
       if (direct) return direct;
 

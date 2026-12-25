@@ -1,0 +1,429 @@
+=== Case 38 (FAIL) variant=price part="SUPPORT PLANCHIER AR"
+--- run 1
+│ intent            : PARTS_SEARCH
+│ originalQuery     : Quel est le prix de SUPPORT PLANCHIER AR pour une DZIRE, s'il vous plaît ?
+│ identityMode      : strict-head
+│ requestedPart     : support planchier
+[18] ✘ Product DB id exact
+Expected: 4932
+Got     : 4954
+[19] ✘ Product reference exact
+Expected: 61284M68P00
+Got     : 61514M56R00
+[20] ✘ French designation exact
+Expected: SUPPORT PLANCHIER AR
+Got     : SUPPORT PLANCHIER AR D
+[21] ✘ Display name exact French designation
+Expected: SUPPORT PLANCHIER AR
+Got     : SUPPORT PLANCHIER AR D
+[22] ✘ OEM designation exact
+Expected: REINF,MAIN FLOOR,L
+Got     : EXTENSION, RR FLOOR RR SIDE,RH
+[23] ✘ Search description exact
+Expected: SUPPORT PLANCHIER AR ; REINF,MAIN FLOOR,L
+Got     : SUPPORT PLANCHIER AR D ; EXTENSION, RR FLOOR RR SIDE,RH
+[25] ✘ Category exact
+Expected: PR
+Got     : CARROSSERIE
+[29] ✘ Public TTC exact DB value
+Expected: 95.82749
+Got     : 48.79595
+[30] ✘ Wholesale HT exact DB value
+Expected: 80.5273
+Got     : 41.005
+[31] ✘ Stock totalQuantity exact
+Expected: 4
+Got     : 0
+[33] ✘ Stock stockConsolide exact
+Expected: 4
+Got     : 0
+[34] ✘ Availability status follows stockConsolide rule
+Expected: Disponible
+Got     : Indisponible
+
+=== Case 41 (FAIL) variant=exact part="VITRE DE TOIT OUVRANT"
+--- run 1
+[RATE LIMIT] VIN validation is throttled; waiting 61 seconds, then retrying once.
+│ intent            : PARTS_SEARCH
+│ originalQuery     : Je cherche VITRE DE TOIT OUVRANT pour ma VITARA. C'est disponible ?
+│ identityMode      : strict-head
+│ requestedPart     : vitre toit ouvrant
+[18] ✘ Product DB id exact
+Expected: 7321
+Got     : 7318
+[19] ✘ Product reference exact
+Expected: 78720-61M00-000
+Got     : 78710-61M01-000
+[20] ✘ French designation exact
+Expected: VITRE DE TOIT OUVRANT
+Got     : VITRE TOIT OUVRANTE
+[21] ✘ Display name exact French designation
+Expected: VITRE DE TOIT OUVRANT
+Got     : VITRE TOIT OUVRANTE
+[22] ✘ OEM designation exact
+Expected: GLASS, SLIDING ROOF
+Got     : GLASS, SLIDING ROOF,AKK416
+[23] ✘ Search description exact
+Expected: VITRE DE TOIT OUVRANT ; GLASS, SLIDING ROOF
+Got     : VITRE TOIT OUVRANTE ; GLASS, SLIDING ROOF,AKK416
+[29] ✘ Public TTC exact DB value
+Expected: 2172.83052
+Got     : 2127.39037
+[30] ✘ Wholesale HT exact DB value
+Expected: 1825.908
+Got     : 1787.723
+[36] ✘ Alternate references exact
+Expected: 78720-61M00-0000|3
+Got     : 78710-61M01-0000|3
+[42] ✘ Product identification articleNumber exact
+Expected: 78720-61M00-000
+Got     : 78710-61M01-000
+[43] ✘ UI response contains the exact French designation
+Expected: VITRE DE TOIT OUVRANT
+Got     : false
+[46] ✘ UI response exposes exact TTC to 3 decimals
+Expected: 2172.831 TND
+
+=== Case 53 (FAIL) variant=twoturn part="CONDUIT AERATION AR N 2 D"
+--- run 1
+│ intent            : PARTS_SEARCH
+│ originalQuery     : Vous avez CONDUIT AERATION AR N 2 D pour une NEW SWIFT ?
+│ identityMode      : strict-head
+│ requestedPart     : conduit aeration
+│ intent            : SECURISATION
+│ originalQuery     : vous avez conduit aeration ar n 2 d pour une neuf swift ?
+│ identityMode      : word-containment
+│ requestedPart     : conduit aeration neuf
+│ withheld reason   : no vehicle-compatible catalog candidates returned by search
+[04] ✘ Intent is not a refusal/error
+Expected: resolved parts intent
+Got     : SECURISATION
+[05] ✘ Exactly one expected product is returned
+Expected: 1
+Got     : 0
+[18] ✘ Product DB id exact
+Expected: 6813
+Got     : —
+[19] ✘ Product reference exact
+Expected: 74662M56R00
+Got     : —
+[20] ✘ French designation exact
+Expected: CONDUIT AERATION AR N 2 D
+Got     : —
+[21] ✘ Display name exact French designation
+Expected: CONDUIT AERATION AR N 2 D
+Got     : —
+[22] ✘ OEM designation exact
+Expected: DUCT,REAR VENT NO.2 RH
+Got     : —
+[23] ✘ Search description exact
+Expected: CONDUIT AERATION AR N 2 D ; DUCT,REAR VENT NO.2 RH
+Got     : —
+[24] ✘ Unit exact
+Expected: PCS
+Got     : —
+[25] ✘ Category exact
+Expected: CARROSSERIE
+Got     : —
+[26] ✘ Manufacturer exact
+
+=== Case 57 (FAIL) variant=lowercase part="SERRURE DE PORTE AV G R82202M55R42"
+--- run 1
+│ intent            : NO_RESULTS
+│ originalQuery     : r82202m55r42
+[04] ✘ Intent is not a refusal/error
+Expected: resolved parts intent
+Got     : NO_RESULTS
+[05] ✘ Exactly one expected product is returned
+Expected: 1
+Got     : 0
+[18] ✘ Product DB id exact
+Expected: 7530
+Got     : —
+[19] ✘ Product reference exact
+Expected: 82202M55R40
+Got     : —
+[20] ✘ French designation exact
+Expected: SERRURE DE PORTE AV G R82202M55R42
+Got     : —
+[21] ✘ Display name exact French designation
+Expected: SERRURE DE PORTE AV G R82202M55R42
+Got     : —
+[22] ✘ OEM designation exact
+Expected: LATCH ASSY, FRONT DOOR, LH
+Got     : —
+[23] ✘ Search description exact
+Expected: SERRURE DE PORTE AV G R82202M55R42 ; LATCH ASSY, FRONT DOOR, LH
+Got     : —
+[24] ✘ Unit exact
+Expected: PCS
+Got     : —
+[25] ✘ Category exact
+Expected: CARROSSERIE
+Got     : —
+[26] ✘ Manufacturer exact
+Expected: SUZUKI
+Got     : —
+[27] ✘ Supplier code exact
+Expected: CAR PRO PARTS
+Got     : —
+[28] ✘ Source exact
+Expected: 01_PROD
+
+=== Case 69 (FAIL) variant=typo part="JOINT POIGNEE EXT PORTE"
+--- run 1
+│ intent            : PARTS_SEARCH
+│ originalQuery     : Bonjour, vous avez JOINT poignee EXT PORTE pour ma CELERIO BVA ?
+│ identityMode      : strict-head
+│ requestedPart     : joint poignee ext porte
+[18] ✘ Product DB id exact
+Expected: 7708
+Got     : 7704
+[19] ✘ Product reference exact
+Expected: 82815M75J00
+Got     : 82814M75J00
+[20] ✘ French designation exact
+Expected: JOINT POIGNEE EXT PORTE
+Got     : JOINT POIGNEE EXT PORTE AV
+[21] ✘ Display name exact French designation
+Expected: JOINT POIGNEE EXT PORTE
+Got     : JOINT POIGNEE EXT PORTE AV
+[22] ✘ OEM designation exact
+Expected: CUSHION,SIDE DOOR OUT
+Got     : PAD,FR DOOR OUT
+[23] ✘ Search description exact
+Expected: JOINT POIGNEE EXT PORTE ; CUSHION,SIDE DOOR OUT
+Got     : JOINT POIGNEE EXT PORTE AV ; PAD,FR DOOR OUT
+[29] ✘ Public TTC exact DB value
+Expected: 2.58825
+Got     : 2.56207
+[30] ✘ Wholesale HT exact DB value
+Expected: 2.175
+Got     : 2.153
+[31] ✘ Stock totalQuantity exact
+Expected: 13
+Got     : 2
+[32] ✘ Stock stockDisponible exact
+Expected: 13
+Got     : 0
+[33] ✘ Stock stockConsolide exact
+Expected: 13
+Got     : 2
+[36] ✘ Alternate references exact
+Expected: 82815M75J00-000|3,82815M75J00|3
+Got     : 82814M75J00-000|3,82814M75J00|3
+
+=== Case 112 (FAIL) variant=exact part="PLATE OIL PAN BAFFLE"
+--- run 1
+│ intent            : SECURISATION
+│ originalQuery     : je cherche plato carter baffle pour ma baleno. c'est disponible ?
+│ identityMode      : word-containment
+│ requestedPart     : plato carter baffle
+│ withheld reason   : no vehicle-compatible catalog candidates returned by search
+[04] ✘ Intent is not a refusal/error
+Expected: resolved parts intent
+Got     : SECURISATION
+[05] ✘ Exactly one expected product is returned
+Expected: 1
+Got     : 0
+[18] ✘ Product DB id exact
+Expected: 365
+Got     : —
+[19] ✘ Product reference exact
+Expected: 11541M73K10
+Got     : —
+[20] ✘ French designation exact
+Expected: PLATE OIL PAN BAFFLE
+Got     : —
+[21] ✘ Display name exact French designation
+Expected: PLATE OIL PAN BAFFLE
+Got     : —
+[22] ✘ OEM designation exact
+Expected: PLATE OIL PAN BAFFLE
+Got     : —
+[23] ✘ Search description exact
+Expected: PLATE OIL PAN BAFFLE
+Got     : —
+[24] ✘ Unit exact
+Expected: PCS
+Got     : —
+[25] ✘ Category exact
+Expected: MÉCANIQUE
+Got     : —
+[26] ✘ Manufacturer exact
+Expected: SUZUKI
+Got     : —
+[27] ✘ Supplier code exact
+Expected: CAR PRO PARTS
+
+=== Case 114 (FAIL) variant=twoturn part="Engrenage de 5e vitesse de l’arbre primaire"
+--- run 1
+│ intent            : PARTS_SEARCH
+│ originalQuery     : Vous avez Engrenage de 5e vitesse de l’arbre primaire pour une NEW SWIFT ?
+│ identityMode      : strict-head
+│ requestedPart     : engrenage vitesse arbre primaire
+│ intent            : SECURISATION
+│ originalQuery     : vous avez engrenage de 5e vitesse l’arbre primaire pour une neuf swift ?
+│ identityMode      : word-containment
+│ requestedPart     : engrenage vitesse arbre primaire neuf
+│ withheld reason   : no vehicle-compatible catalog candidates returned by search
+[04] ✘ Intent is not a refusal/error
+Expected: resolved parts intent
+Got     : SECURISATION
+[05] ✘ Exactly one expected product is returned
+Expected: 1
+Got     : 0
+[18] ✘ Product DB id exact
+Expected: 1723
+Got     : —
+[19] ✘ Product reference exact
+Expected: 24114-52R80-000
+Got     : —
+[20] ✘ French designation exact
+Expected: Engrenage de 5e vitesse de l’arbre primaire
+Got     : —
+[21] ✘ Display name exact French designation
+Expected: Engrenage de 5e vitesse de l’arbre primaire
+Got     : —
+[22] ✘ OEM designation exact
+Expected: GEAR,INPUT SHAFT 5TH
+Got     : —
+[23] ✘ Search description exact
+Expected: Engrenage de 5e vitesse de l’arbre primaire ; GEAR,INPUT SHAFT 5TH
+Got     : —
+[24] ✘ Unit exact
+Expected: PCS
+Got     : —
+[25] ✘ Category exact
+Expected: PR
+Got     : —
+[26] ✘ Manufacturer exact
+
+=== Case 141 (FAIL) variant=price part="VIS DE FIXATION M6 × 16 MM"
+--- run 1
+[RATE LIMIT] VIN validation is throttled; waiting 61 seconds, then retrying once.
+│ intent            : PARTS_SEARCH
+│ originalQuery     : Quel est le prix de VIS DE FIXATION M6 × 16 MM pour une VITARA, s'il vous plaît ?
+│ identityMode      : strict-head
+│ requestedPart     : vis fixation mm
+[18] ✘ Product DB id exact
+Expected: 47
+Got     : 48
+[19] ✘ Product reference exact
+Expected: 09128-06090-000
+Got     : 09132-05053-000
+[20] ✘ French designation exact
+Expected: VIS DE FIXATION M6 × 16 MM
+Got     : VIS DE FIXATION M5 × 16 MM
+[21] ✘ Display name exact French designation
+Expected: VIS DE FIXATION M6 × 16 MM
+Got     : VIS DE FIXATION M5 × 16 MM
+[22] ✘ OEM designation exact
+Expected: SCREW(6X16)
+Got     : SCREW AN650
+[23] ✘ Search description exact
+Expected: VIS DE FIXATION M6 × 16 MM ; SCREW(6X16)
+Got     : VIS DE FIXATION M5 × 16 MM ; SCREW AN650
+[29] ✘ Public TTC exact DB value
+Expected: 16.65405
+Got     : 14.76195
+[30] ✘ Wholesale HT exact DB value
+Expected: 13.995
+Got     : 12.405
+[31] ✘ Stock totalQuantity exact
+Expected: 49
+Got     : 48
+[32] ✘ Stock stockDisponible exact
+Expected: 49
+Got     : 48
+[33] ✘ Stock stockConsolide exact
+Expected: 49
+Got     : 48
+[35] ✘ Complete fitment rows exact
+Expected: A6N415-TYPE1|A6N415-TYPE1,APK414-3-TYPE3|APK414-TYPE3,APK416-TYPE1|APK416-TYPE1
+
+=== Case 148 (FAIL) variant=twoturn part="KIT SOUFFLET DE CARDAN COTE BOITE"
+--- run 1
+│ intent            : PARTS_SEARCH
+│ originalQuery     : Vous avez KIT SOUFFLET DE CARDAN COTE BOITE pour une ERTIGA ?
+│ identityMode      : strict-head
+│ requestedPart     : kit soufflet cardan boite
+│ intent            : SECURISATION
+│ originalQuery     : vous avez kit carrosserie soufflet de cardan cote boite pour une ertiga ?
+│ identityMode      : word-containment
+│ requestedPart     : kit carrosserie soufflet cardan boite
+│ withheld reason   : no vehicle-compatible catalog candidates returned by search
+[04] ✘ Intent is not a refusal/error
+Expected: resolved parts intent
+Got     : SECURISATION
+[05] ✘ Exactly one expected product is returned
+Expected: 1
+Got     : 0
+[18] ✘ Product DB id exact
+Expected: 3868
+Got     : —
+[19] ✘ Product reference exact
+Expected: 44119M72R00
+Got     : —
+[20] ✘ French designation exact
+Expected: KIT SOUFFLET DE CARDAN COTE BOITE
+Got     : —
+[21] ✘ Display name exact French designation
+Expected: KIT SOUFFLET DE CARDAN COTE BOITE
+Got     : —
+[22] ✘ OEM designation exact
+Expected: .BOOT SET, WHEEL SIDE
+Got     : —
+[23] ✘ Search description exact
+Expected: KIT SOUFFLET DE CARDAN COTE BOITE ; .BOOT SET, WHEEL SIDE
+Got     : —
+[24] ✘ Unit exact
+Expected: PCS
+Got     : —
+[25] ✘ Category exact
+Expected: MÉCANIQUE
+Got     : —
+[26] ✘ Manufacturer exact
+
+=== Case 151 (FAIL) variant=twoturn part="SENSOR ASSY,CLUTCH SPEED"
+--- run 1
+│ intent            : PARTS_SEARCH
+│ originalQuery     : Vous avez SENSOR ASSY,CLUTCH SPEED pour une CELERIO BVA ?
+│ identityMode      : strict-head
+│ requestedPart     : sensor assy clutch speed
+│ intent            : SECURISATION
+│ originalQuery     : vous avez sensor assy,embrayage speed pour une celerio bva ?
+│ identityMode      : word-containment
+│ requestedPart     : sensor assy embrayage speed
+│ withheld reason   : no vehicle-compatible catalog candidates returned by search
+[04] ✘ Intent is not a refusal/error
+Expected: resolved parts intent
+Got     : SECURISATION
+[05] ✘ Exactly one expected product is returned
+Expected: 1
+Got     : 0
+[18] ✘ Product DB id exact
+Expected: 3258
+Got     : —
+[19] ✘ Product reference exact
+Expected: 38888M76M10
+Got     : —
+[20] ✘ French designation exact
+Expected: SENSOR ASSY,CLUTCH SPEED
+Got     : —
+[21] ✘ Display name exact French designation
+Expected: SENSOR ASSY,CLUTCH SPEED
+Got     : —
+[22] ✘ OEM designation exact
+Expected: SENSOR ASSY,CLUTCH SPEED
+Got     : —
+[23] ✘ Search description exact
+Expected: SENSOR ASSY,CLUTCH SPEED
+Got     : —
+[24] ✘ Unit exact
+Expected: PCS
+Got     : —
+[25] ✘ Category exact
+Expected: ELECTRIQUE
+Got     : —
+[26] ✘ Manufacturer exact

@@ -3,6 +3,7 @@ import {
   buildIdentityKeys,
   buildRequestedPartTokens,
   extractColorTokens,
+  extractMetricDimensions,
   extractNumericSpecifications,
   extractRequestedPositions,
   getOptionalQueryWords,
@@ -173,6 +174,24 @@ describe('identity + position gate', () => {
     expect(r.outcome.rejectedByIdentity).toBe(1);
   });
 
+  it('accepts an exact OEM designation while retaining the French identity gate otherwise', () => {
+    const oemPart = part('PLATO CARTER BAFFLE', 'PLATE OIL PAN BAFFLE');
+    const requestedPartTokens = ['plate', 'oil', 'pan', 'baffle'];
+    const identityKeys = buildIdentityKeys([requestedPartTokens], () => []);
+    const spec = {
+      requestedPositions: { axes: [], sides: [], levels: [] },
+      requestedPartTokens,
+      identityKeys,
+      identityAlternatives: [requestedPartTokens],
+    };
+
+    expect(applyCatalogConstraints([oemPart], spec).kept).toEqual([]);
+    expect(applyCatalogConstraints([oemPart], {
+      ...spec,
+      exactOemDesignation: 'PLATE OIL PAN BAFFLE',
+    }).kept).toEqual([oemPart]);
+  });
+
   it('matches fallback identity words in any order and accepts supplied synonyms', () => {
     const catalog = [part('SUPPORT CAPOT'), part('TRAVERSE AV')];
     expect(names(run('capot support', catalog))).toEqual(['SUPPORT CAPOT']);
@@ -218,6 +237,14 @@ describe('identity + position gate', () => {
   it('extracts exact decimal specifications independent of comma or dot notation', () => {
     expect(extractNumericSpecifications('Coussinet 0,25 rouge')).toEqual(['0.25']);
     expect(extractNumericSpecifications('Coussinet 0.250')).toEqual(['0.25']);
+  });
+
+  it('extracts exact metric screw dimensions without confusing different diameters', () => {
+    const requested = extractMetricDimensions('VIS DE FIXATION M6 × 16 MM');
+
+    expect(requested).toEqual(['6x16']);
+    expect(extractMetricDimensions('SCREW(6X16)')).toEqual(requested);
+    expect(extractMetricDimensions('VIS M5 X 16 MM')).not.toEqual(requested);
   });
 
   it('door: keeps the door in the requested position, drops lock/seal/handle', () => {

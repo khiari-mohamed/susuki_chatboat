@@ -138,6 +138,20 @@ describe('AdaptiveDecisionEngine', () => {
   });
 
   describe('deterministic checks', () => {
+    it('withholds a natural-language result when no part identity was established', () => {
+      const decision = engine.evaluate(withChecks({ identity: 'not-applicable' }));
+
+      expect(decision.allowed).toBe(false);
+      expect(decision.reasons).toContain('part identity not established: redirect instead of guessing');
+    });
+
+    it('allows missing part identity only for an exact reference lookup', () => {
+      expect(engine.evaluate(withChecks(
+        { identity: 'not-applicable' },
+        { allowIdentityNotApplicable: true },
+      )).allowed).toBe(true);
+    });
+
     it('always blocks on a failed deterministic check', () => {
       const decision = engine.evaluate(withChecks({ position: 'failed' }));
       expect(decision.allowed).toBe(false);

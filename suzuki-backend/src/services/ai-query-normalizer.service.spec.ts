@@ -49,6 +49,62 @@ function createNormalizer(
 }
 
 describe('AIQueryNormalizerService conversation context', () => {
+  it('applies curated whole-token typo corrections before AI or retrieval', () => {
+    const { service } = createNormalizer(() => false);
+
+    expect((service as any).applyKnownTypoCorrections('Clignoteur')).toBe('clignotant');
+    expect((service as any).applyKnownTypoCorrections('Swiglas / Moutour')).toBe('essuie glace / moteur');
+    expect((service as any).applyKnownTypoCorrections('barbriz')).toBe('pare brise');
+  });
+
+  it('preserves a known catalog word even if a typo row maps it elsewhere', () => {
+    const { service } = createNormalizer((text) => text.split(/\s+/).includes('glass'));
+    (service as any).synonymsService.getTypoMap = () => ({ glass: 'verre' });
+
+    expect((service as any).applyKnownTypoCorrections('glass')).toBe('glass');
+    expect((service as any).applyDatabaseTypoCorrections('glass')).toBe('glass');
+    expect((service as any).normalizeEmergencyFallback('glass')).toBe('glass');
+  });
+
+  it('keeps an exact catalog designation when the AI rewrites its OEM words', async () => {
+    const source = 'Je cherche PLATE OIL PAN BAFFLE';
+    const { service, completeJson } = createNormalizer(() => false, true, {
+      normalized: 'plato carter baffle',
+      intent: 'SEARCH',
+      catalogPart: 'plato',
+      positions: { axes: [], sides: [], levels: [] },
+      qualifiers: [],
+      isGreeting: false,
+      isThanks: false,
+      confidence: 0.9,
+      uncertainty: 0.1,
+    });
+    (service as any).synonymsService.findCatalogDesignationInText = async (text: string) =>
+      text.toLowerCase().includes('plate oil pan baffle') ? 'plate oil pan baffle' : null;
+
+    await expect(service.normalizeQuery(source)).resolves.toMatchObject({
+      normalized: source,
+      catalogPart: 'plate oil pan baffle',
+      source: 'ai',
+    });
+    expect(completeJson).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps an exact OEM designation when OpenAI is unavailable', async () => {
+    const source = 'Je cherche PLATE OIL PAN BAFFLE pour ma BALENO. C’est disponible ?';
+    const { service, completeJson } = createNormalizer(() => false);
+    completeJson.mockRejectedValue(new Error('OpenAI unavailable') as unknown);
+    (service as any).synonymsService.findCatalogDesignationInText = async (text: string) =>
+      text.toLowerCase().includes('plate oil pan baffle') ? 'plate oil pan baffle' : null;
+
+    await expect(service.normalizeQuery(source)).resolves.toMatchObject({
+      normalized: source,
+      catalogPart: 'plate oil pan baffle',
+      intent: 'STOCK_CHECK',
+      source: 'deterministic',
+    });
+  });
+
   it('does not call OpenAI for a pure greeting or thanks', async () => {
     const { service, completeJson } = createNormalizer(() => false);
 

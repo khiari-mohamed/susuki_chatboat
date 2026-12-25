@@ -133,21 +133,39 @@ export class ClarificationService {
     const requested = extractRequestedPositions(message);
     const hasPosition = hasAnyPosition(requested);
     if (context.dimension === 'type' && hasPosition) return false;
+    if (context.dimension === 'type' && !context.variants?.length) return false;
     if (context.dimension === 'side' && requested.sides.length === 0) return false;
 
     const residual = this.contentWords(message).filter((token) => !FOLLOW_UP_WORDS.has(token));
     if (residual.length === 0) return hasPosition;
     if (context.dimension !== 'type') return false;
 
-    return context.products.some((product) => this.containsAll(product, residual));
+    const selectedVariant = this.offeredTypeForAnswer(context, message);
+    if (context.variants?.length && !selectedVariant) return false;
+
+    return context.products.some((product) =>
+      this.containsAll(product, residual) &&
+      (!selectedVariant || this.productMatchesTypeVariant(product, selectedVariant, context.variants ?? [])),
+    );
   }
 
   /** Keeps the articles whose designation contains every word of the type answer. */
-  applyTypeAnswer(products: any[], answer: string): any[] {
+  applyTypeAnswer(
+    products: any[],
+    answer: string,
+    context?: Pick<ClarificationContext, 'originalQuery' | 'variants'>,
+  ): any[] {
     const wanted = this.contentWords(answer);
-    if (wanted.length === 0) return products;
-    const typed = products.filter((product) => this.containsAll(product, wanted));
-    return typed.length > 0 ? typed : products;
+    if (wanted.length === 0) return [];
+    if (context && !context.variants?.length) return [];
+    // A clarification answer must narrow to French catalog evidence. Returning
+    // the original set on a miss can silently select a different requested part.
+    const selectedVariant = context ? this.offeredTypeForAnswer(context, answer) : null;
+    if (context?.variants?.length && !selectedVariant) return [];
+    return products.filter((product) =>
+      this.containsFrenchDesignationWords(product, wanted) &&
+      (!selectedVariant || this.productMatchesTypeVariant(product, selectedVariant, context?.variants ?? [])),
+    );
   }
 
   // ─── is a question needed? ──────────────────────────────────────
@@ -376,25 +394,56 @@ export class ClarificationService {
   }
 
   private containsAll(product: any, words: string[]): boolean {
-    const tokens = this.tokenSet(`${this.clarificationText(product)} ${this.combinedText(product)}`);
+    return this.containsFrenchDesignationWords(product, words);
+  }
+
+  private containsFrenchDesignationWords(product: any, words: string[]): boolean {
+    const designation = String(product.designation2 ?? product.designation_2 ?? '').trim();
+    if (!designation) return false;
+    const tokens = this.tokenSet(designation);
     return words.every((word) => tokens.has(compactKey([word])));
+  }
+
+  private offeredTypeForAnswer(
+    context: Pick<ClarificationContext, 'originalQuery' | 'variants'>,
+    answer: string,
+  ): string | null {
+    const parentWords = new Set(this.contentWords(context.originalQuery));
+    const answerWords = [...new Set(
+      this.contentWords(answer)
+        .filter((word) => !FOLLOW_UP_WORDS.has(word) && !parentWords.has(word))
+        .map((word) => compactKey([word])),
+    )].sort();
+    if (answerWords.length === 0) return null;
+
+    const matches = [...new Set(context.variants ?? [])].filter((variant) => {
+      const variantWords = [...new Set(this.contentWords(variant).map((word) => compactKey([word])))].sort();
+      return variantWords.length > 0 &&
+        variantWords.length === answerWords.length &&
+        variantWords.every((word, index) => word === answerWords[index]);
+    });
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  /** A shorter offered label must not also select a more specific type. */
+  private productMatchesTypeVariant(product: any, selectedVariant: string, variants: string[]): boolean {
+    const designation = String(product.designation2 ?? product.designation_2 ?? '').trim();
+    if (!designation) return false;
+    const frenchWords = this.tokenSet(designation);
+    const matching = [...new Set(variants)].filter((variant) => {
+      const words = [...new Set(this.contentWords(variant).map((word) => compactKey([word])))];
+      return words.length > 0 && words.every((word) => frenchWords.has(word));
+    });
+    if (matching.length === 0) return false;
+
+    const specificity = (variant: string) => this.contentWords(variant).length;
+    const maxSpecificity = Math.max(...matching.map(specificity));
+    const mostSpecific = matching.filter((variant) => specificity(variant) === maxSpecificity);
+    return mostSpecific.length === 1 && mostSpecific[0] === selectedVariant;
   }
 
   private tokenSet(text: string): Set<string> {
     return new Set(contentTokens(text).map((token) => compactKey([token])));
   }
 
-  /** Curated search description when available, otherwise the French display name. */
-  private clarificationText(product: any): string {
-    const description = (product.searchDescription ?? product.search_description ?? '').trim();
-    if (description.length > 0) return description;
-    const french = (product.designation2 ?? product.designation_2 ?? '').trim();
-    return french.length > 0 ? french : (product.designation ?? '').trim();
-  }
-
-  private combinedText(product: any): string {
-    const french = (product.designation2 ?? product.designation_2 ?? '').trim();
-    const english = (product.designation ?? '').trim();
-    return french.toLowerCase() === english.toLowerCase() ? french : `${french} ${english}`.trim();
-  }
 }

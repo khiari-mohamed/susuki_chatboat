@@ -56,9 +56,9 @@ export class ResponseService {
     });
   }
 
-  private availableList(products: any[]): string {
+  private availableList(products: any[], limit = RESPONSE_PRODUCT_LIMIT): string {
     return this.dedupeProductsByReference(products.filter((product) => stockIsAvailable(product)))
-      .slice(0, RESPONSE_PRODUCT_LIMIT)
+      .slice(0, limit)
       .map((product) => `• ${this.getDisplayName(product)}${this.getSourceSuffix(product)} — ${this.getPrice(product) ?? 'prix non communiqué'}`)
       .join('\n');
   }
@@ -85,20 +85,41 @@ export class ResponseService {
   }
 
   // ─── product answers ────────────────────────────────────────────
-  buildProductResponse(products: any[], vehicle: any): string {
+  buildProductResponse(products: any[], vehicle: any, includeAll = false): string {
     const primary = this.selectPrimaryProduct(products);
     if (!primary) return this.buildNoResultsResponse(vehicle);
-    if (this.stockUnknown(primary)) return this.buildUnknownStockResponse(vehicle);
 
     const suffix = this.vehicleSuffix(vehicle);
-    if (stockIsAvailable(primary)) {
-      return `Pièces disponibles${suffix} :\n\n${this.availableList([primary])}\n\nStatut: Disponible\n\n${RESERVE_LINE}`;
+    if (!includeAll) {
+      if (this.stockUnknown(primary)) return this.buildUnknownStockResponse(vehicle);
+      if (stockIsAvailable(primary)) {
+        return `Pièces disponibles${suffix} :\n\n${this.availableList([primary])}\n\nStatut: Disponible\n\n${RESERVE_LINE}`;
+      }
+      return (
+        `Pièces trouvées${suffix} :\n\n` +
+        `• ${this.getDisplayName(primary)}${this.getSourceSuffix(primary)} — Indisponible\n\n` +
+        `💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ ${PR_COUNTER_PHONE} pour vérifier les délais.`
+      );
     }
-    return (
-      `Pièces trouvées${suffix} :\n\n` +
-      `• ${this.getDisplayName(primary)}${this.getSourceSuffix(primary)} — Indisponible\n\n` +
-      `💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ ${PR_COUNTER_PHONE} pour vérifier les délais.`
-    );
+
+    const shown = this.dedupeProductsByReference(products);
+    if (shown.some((product) => this.stockUnknown(product))) {
+      return this.buildUnknownStockResponse(vehicle);
+    }
+    const available = shown.filter((product) => stockIsAvailable(product));
+    const unavailable = shown.filter((product) => !stockIsAvailable(product));
+    const sections = [
+      available.length > 0
+        ? `Pièces disponibles${suffix} :\n\n${this.availableList(available, available.length)}\n\nStatut: Disponible`
+        : '',
+      unavailable.length > 0
+        ? `Pièces trouvées${suffix} :\n\n${unavailable
+            .map((product) => `• ${this.getDisplayName(product)}${this.getSourceSuffix(product)} — Indisponible`)
+            .join('\n')}`
+        : '',
+    ].filter(Boolean);
+
+    return `${sections.join('\n\n')}\n\n${available.length > 0 ? RESERVE_LINE : CONTACT_LINE}`;
   }
 
   buildPriceResponse(products: any[], vehicle: any): string {

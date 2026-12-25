@@ -677,4 +677,123 @@ describe('AdvancedSearchService retrieval and ranking', () => {
     expect(result.parts).toEqual([row]);
     expect(queryRaw.mock.calls[0][0]).toContain('translate(lower(COALESCE(p.designation_2');
   });
+
+  it('ranks an exact requested designation ahead of a more specific sibling', () => {
+    const service = createService() as any;
+    const scope = {
+      active: true,
+      typeCodes: ['T1'],
+      primaryTypeCodes: ['T1'],
+    };
+    const pairs = [
+      ['SUPPORT PLANCHIER AR', 'SUPPORT PLANCHIER AR D'],
+      ['VITRE DE TOIT OUVRANT', 'VITRE TOIT OUVRANTE'],
+      ['JOINT POIGNEE EXT PORTE', 'JOINT POIGNEE EXT PORTE AV'],
+    ];
+
+    for (const [requested, sibling] of pairs) {
+      const context = {
+        groups: requested.toLowerCase().split(' ').map((word) => [word]),
+        positionInfo: { avant: false, arriere: false, gauche: false, droite: false },
+        compactQuery: '',
+        phraseQuery: requested.toLowerCase(),
+      };
+      const candidate = (designation2: string, typeCodes: string[]) => ({
+        reference: designation2,
+        designation2,
+        designation: designation2,
+        searchDescription: designation2,
+        stock: null,
+        fitments: typeCodes.map((typeCode) => ({ typeCode })),
+      });
+
+      expect(service.rank(candidate(requested, ['T1', 'T2']), context, scope))
+        .toBeGreaterThan(service.rank(candidate(sibling, ['T1']), context, scope));
+    }
+  });
+
+  it('filters metric screw dimensions before ranking candidates', () => {
+    const service = createService() as any;
+    const m5 = { designation2: 'VIS DE FIXATION M5 X 16 MM' };
+    const m6 = { designation2: 'VIS DE FIXATION M6 X 16 MM' };
+
+    expect(service.filterByMetricDimensions([m5, m6], ['6x16'])).toEqual([m6]);
+  });
+
+  it('preserves an exact OEM designation through dialect handling and identity filtering', async () => {
+    const candidate = {
+      id: 1,
+      reference: 'OEM-1',
+      designation2: 'PLATO CARTER BAFFLE',
+      designation: 'PLATE OIL PAN BAFFLE',
+      searchDescription: 'PLATO CARTER BAFFLE ; PLATE OIL PAN BAFFLE',
+      stock: null,
+      fitments: [],
+    };
+    const service = createService() as any;
+    service.synonymsService.findCatalogDesignationInText = jest.fn(async () => 'plate oil pan baffle');
+    service.resolveVehicleScope = jest.fn().mockResolvedValue({
+      active: false,
+      vin: null,
+      vehicleNo: null,
+      model: null,
+      modelDescription: null,
+      typeCodes: [],
+      primaryTypeCodes: [],
+      typeCodeSource: 'none',
+    });
+    service.applyDialect = jest.fn(async (text: string) => ({ text, applied: false }));
+    service.tokenize = jest.fn().mockResolvedValue(['plate', 'oil', 'pan', 'baffle']);
+    service.buildTermGroups = jest.fn().mockReturnValue([['plate'], ['oil'], ['pan'], ['baffle']]);
+    service.fetchCandidates = jest.fn().mockResolvedValue({
+      parts: [candidate],
+      mode: 'and',
+      truncated: false,
+      droppedGroups: [],
+    });
+    service.requestedPartTokensForCandidates = jest.fn().mockReturnValue(['plate', 'oil', 'pan', 'baffle']);
+    service.resolveUnknownWords = jest.fn().mockResolvedValue([]);
+    service.rank = jest.fn().mockReturnValue(1);
+    service.formatPartResult = (part: any) => part;
+
+    const result = await service.searchPartsDetailed('PLATE OIL PAN BAFFLE');
+
+    expect(result.results.map((part: any) => part.reference)).toEqual(['OEM-1']);
+    expect(result.constraint).toMatchObject({ rejectedByIdentity: 0, kept: 1 });
+    expect(service.applyDialect).not.toHaveBeenCalled();
+  });
+
+  it('finds a mistaken reference embedded in a vehicle-compatible designation', async () => {
+    const expected = {
+      reference: '82202M55R40',
+      designation2: 'SERRURE DE PORTE AV G R82202M55R42',
+      designation: 'LATCH ASSY, FRONT DOOR, LH',
+      searchDescription: 'SERRURE DE PORTE AV G R82202M55R42 ; LATCH ASSY, FRONT DOOR, LH',
+    };
+    const findMany = jest.fn()
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([expected]);
+    const service = createService() as any;
+    service.prisma = {
+      part: { findMany },
+      itemReference: { findMany: jest.fn().mockResolvedValue([]) },
+    };
+    service.buildCompatibilityWhere = jest.fn(() => ({ fitments: { some: { typeCode: 'T1' } } }));
+    service.formatPartResult = (part: any) => part;
+    service.tablesFor = jest.fn(() => []);
+    service.computeBreakdowns = jest.fn(() => ({}));
+    service.logger = { log: jest.fn() };
+
+    const results = await service.searchByReference('R82202M55R42', {
+      active: true,
+      typeCodes: ['T1'],
+      primaryTypeCodes: ['T1'],
+    });
+
+    expect(results.map((part: any) => part.reference)).toEqual(['82202M55R40']);
+    expect(findMany.mock.calls[2][0].where.AND[0].OR).toEqual(expect.arrayContaining([
+      { designation2: { contains: 'R82202M55R42', mode: 'insensitive' } },
+    ]));
+  });
 });

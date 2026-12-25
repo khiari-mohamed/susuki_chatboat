@@ -59,6 +59,8 @@ export interface ConstraintSpec {
   requestedPositions: PositionRequest;
   /** Ordered, cleaned part tokens typed by the user (no positions/filler/model). */
   requestedPartTokens: string[];
+  /** Exact OEM designation supplied by the customer, when present in the catalog. */
+  exactOemDesignation?: string;
   /** Compact identity keys (typed phrase + synonym variants). */
   identityKeys: string[];
   /** Whole-phrase synonym alternatives for the no-standalone-name fallback. */
@@ -139,19 +141,37 @@ export function dedupeAdjacentWords(text: string): string {
     .join(' ');
 }
 
-// Words that carry a REQUEST (not a part identity). Kept deliberately small
-// and purely linguistic — no part names in here.
+// Words that carry a REQUEST (not a part identity). Keep this list linguistic;
+// catalog terms such as `feux`, `cote`, and `moteur` must remain searchable.
+const TUNISIAN_REQUEST_WORDS = new Set([
+  'n7eb', 'nheb', 'n7ib', 'nhib', 'mawjoud', 'ch7al', 'famma', 'lel', 'lil',
+  'salem', 'salam', 'ahla', 'nchri', 'a3tini',
+]);
+
 const REQUEST_WORDS = new Set([
   'je', 'j', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles', 'moi', 'toi',
-  'veux', 'veut', 'voudrais', 'cherche', 'chercher', 'besoin', 'avoir', 'trouver',
+  'me', 'te', 'se', 'eux', 'veux', 'veut', 'voudrais', 'voudrait', 'voudriez',
+  'cherche', 'chercher', 'besoin', 'avoir', 'trouver', 'faut', 'faudrait',
   'ai', 'as', 'avez', 'est', 'sont', 'y', 'ya', 'existe', 'famma', 'svp', 'stp',
   'plait', 'pour', 'avec', 'sans', 'sur', 'ce', 'cet', 'cette', 'ces', 'mon', 'ma', 'mes',
   'ton', 'ta', 'tes', 'votre', 'notre', 'que', 'qui', 'quoi', 'ou',
+  'quel', 'quelle', 'quels', 'quelles', 'lequel', 'laquelle', 'lesquels', 'lesquelles',
   'prix', 'combien', 'cout', 'tarif', 'disponible', 'dispo', 'stock',
+  'disponibilite', 'disponibilites', 'compatible', 'compatibles',
+  'ca', 'cela', 'ceci', 'voici', 'chez', 'alors', 'salam', 'salem', 'ahla', 'slt',
   'piece', 'pieces', 'voiture', 'auto', 'vehicule', 'vehicle', 'vin', 'associe', 'associee', 'associated', 'suzuki',
   'bonjour', 'salut', 'bonsoir', 'merci', 'hello',
   'position', 'cote', 'cotes', 'type', 'modele', 'model', 'reference', 'ref',
+  ...TUNISIAN_REQUEST_WORDS,
 ]);
+
+export function isRequestWord(token: string): boolean {
+  return REQUEST_WORDS.has(normalizeForMatch(token));
+}
+
+export function isTunisianRequestWord(token: string): boolean {
+  return TUNISIAN_REQUEST_WORDS.has(normalizeForMatch(token));
+}
 
 function singular(token: string): string {
   if (token.length > 3 && token.endsWith('eaux')) return token.slice(0, -1);
@@ -198,6 +218,19 @@ function canonicalNumericSpecification(value: string): string {
 export function extractNumericSpecifications(text: string): string[] {
   const matches = text.match(/(?<![a-z0-9])\d+(?:[.,]\d+)(?![a-z0-9])/gi) ?? [];
   return [...new Set(matches.map(canonicalNumericSpecification))];
+}
+
+export function extractMetricDimensions(text: string): string[] {
+  const matches = text.match(/(?<![a-z0-9])(?:m\s*)?(\d{1,2})\s*[x×*]\s*(\d{1,3})(?:\s*mm)?(?![a-z0-9])/gi) ?? [];
+  return [...new Set(matches.map((match) => {
+    const [, diameter, length] = /(?:m\s*)?(\d{1,2})\s*[x×*]\s*(\d{1,3})/i.exec(match) ?? [];
+    return `${Number(diameter)}x${Number(length)}`;
+  }))];
+}
+
+export function hasMetricDimensions(text: string, requested: string[]): boolean {
+  const available = new Set(extractMetricDimensions(text));
+  return requested.every((dimension) => available.has(dimension));
 }
 
 export function hasNumericSpecifications(text: string, requested: string[]): boolean {
@@ -549,7 +582,7 @@ export function buildRequestedPartTokens(
     if (isColorToken(token)) continue;
     if (isPositionToken(token)) continue;
     if (index === normalizedTokens.length - 1 && index > 0 && fuzzyPositionAtom(token)) continue;
-    if (FUNCTION_WORDS.has(token) || REQUEST_WORDS.has(token)) continue;
+    if (FUNCTION_WORDS.has(token) || isRequestWord(token)) continue;
     if (ignore.has(token)) continue;
     if (/\d/.test(token)) continue;
     out.push(token);
@@ -683,16 +716,29 @@ export function applyCatalogConstraints<T extends CatalogPartLike>(
   if (hasIdentityRequest) {
     const heads = new Set<T>();
     const foreignHeads = new Set<T>();
+    const exactOemDesignation = spec.exactOemDesignation
+      ? normalizeForMatch(spec.exactOemDesignation)
+      : null;
+    const exactOemMatches = new Set(exactOemDesignation
+      ? parts.filter((part) => normalizeForMatch(part.designation ?? '') === exactOemDesignation)
+      : []);
     const alternatives = spec.identityAlternatives?.length
       ? spec.identityAlternatives
       : [spec.requestedPartTokens];
     const matchingWords = new Set(
-      parts.filter((part) => {
-        const core = getCoreTokens(part);
-        return core !== null && matchesIdentityWords(core, alternatives);
-      }),
+      [
+        ...parts.filter((part) => {
+          const core = getCoreTokens(part);
+          return core !== null && matchesIdentityWords(core, alternatives);
+        }),
+        ...exactOemMatches,
+      ],
     );
     for (const part of parts) {
+      if (exactOemMatches.has(part)) {
+        heads.add(part);
+        continue;
+      }
       const core = getCoreTokens(part);
       if (core === null) continue; // no French name → unverifiable, keep as before
       (matchesHead(core, spec.identityKeys) ? heads : foreignHeads).add(part);

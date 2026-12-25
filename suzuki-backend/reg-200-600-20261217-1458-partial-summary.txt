@@ -1,0 +1,48 @@
+Partial Regression Run Summary
+Generated: 2026-12-17
+Suite: ui-chatbot-generated-clean.md (200 cases per run)
+Requested run: 3 passes (600 total cases)
+Runner: node run-regression.js --runs=3 --count=all --pause=70 --prefix=reg-200-600-20261217-1458
+Status: Stopped at the user's request; the 600-case run did not complete.
+
+Run 1
+- Completed: 200/200 cases
+- Full-score cases: 130
+- Below 100%: 70
+- Evidence: reg-200-600-20261217-1458-run1.log
+
+Run 2
+- Attempted: 200/200 cases
+- Full-score cases: 0
+- The run is not a valid chatbot-quality result: the first chat request ended with
+  "read ECONNRESET", and subsequent VIN requests logged API errors. The backend
+  also logged a Nest watch compile/restart during this interval.
+- Evidence: reg-200-600-20261217-1458-run2.log
+
+Run 3
+- Fully completed: 161 cases
+- Case 162 VIN verification completed, but its chat request was interrupted.
+- 188 chatbot response scores were recorded: 131 at 100%, 57 below 100%.
+- No final per-case summary was produced because the runner was stopped.
+- Evidence: reg-200-600-20261217-1458-run3.log
+
+What the chatbot failures mean
+- Run 1: 68 of the 70 below-100% chatbot responses returned no product; 2 returned
+  a catalog product that did not match the fixture's expected reference.
+- Run 3: 55 of the 57 below-100% responses returned no product; the same 2 cases
+  returned a mismatching reference.
+- Example no-result: Case 3 requested CAPTEUR TEMP INT. Search found one raw DB
+  candidate but the constraint gate filtered it out, so the bot refused rather
+  than returning a part.
+- Wrong-reference examples: Case 41 returned 78710-61M01-000 instead of the
+  expected 78720-61M00-000; Case 69 returned 82814M75J00 instead of 82815M75J00.
+- These chatbot responses received HTTP 201; the failures are search/answer
+  correctness issues, not HTTP/API transport failures.
+
+Overall
+- 562 cases were started across the three logs; 361 completed full case flows.
+- 38 cases in run 3 were not started.
+- Do not treat this as a completed 600-case pass. Run 2 needs a stable-backend rerun,
+  and run 3 remains incomplete.
+- The runner's automated aggregate failure report was not generated because it was
+  stopped before its final aggregation step.

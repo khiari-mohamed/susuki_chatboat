@@ -15,6 +15,13 @@ describe('ClarificationService: positions come from the candidates', () => {
     expect(service.checkNeeded([p('PARE CHOC AV'), p('PARE CHOC AR')], 'pare choc avant')).toEqual({ needed: false });
   });
 
+  it('does not ask for a level when both radiator-support levels were requested', () => {
+    expect(service.checkNeeded(
+      [p('SUPPORT RADIATEUR SUP'), p('SUPPORT RADIATEUR INF')],
+      'support radiateur SUP INF',
+    )).toEqual({ needed: false });
+  });
+
   it('hood: a single candidate generates no position question', () => {
     expect(service.checkNeeded([p('CAPOT')], 'capot')).toEqual({ needed: false });
   });
@@ -159,6 +166,19 @@ describe('ClarificationService: positions come from the candidates', () => {
     });
   });
 
+  it('does not accept an unoffered clutch type as a clarification answer', () => {
+    const context = {
+      originalQuery: 'embrayage',
+      dimension: 'type' as const,
+      products: [p('DURITE HUILE EMBRAYAGE'), p('RECEPTEUR EMBRAYAGE')],
+      variants: ['embrayage', 'durite', 'huile', 'recepteur', 'capteur'],
+      timestamp: Date.now(),
+    };
+
+    expect(service.isAnswer('disque', context)).toBe(false);
+    expect(service.applyTypeAnswer(context.products, 'disque', context)).toEqual([]);
+  });
+
   it('does not offer DEMBRAYAGE as a separate type for EMBRAYAGE', () => {
     const candidates = [
       p('CAPTEUR DEMBRAYAGE'),
@@ -195,8 +215,64 @@ describe('ClarificationService: positions come from the candidates', () => {
     const pending = pendingService.getPending('session');
     expect(pending?.variants).toEqual(['balai', 'bras balai', 'buse eau', 'moteur']);
     expect(pending && pendingService.isAnswer('moteur', pending)).toBe(true);
+    expect(pending && pendingService.isAnswer('essuie glace', pending)).toBe(false);
     expect(pendingService.applyTypeAnswer(products, 'moteur').map((product) => product.designation2))
       .toEqual(['MOTEUR ESSUIE GLACE']);
+  });
+
+  it('selects the most specific offered French type when choice names overlap', () => {
+    const pendingService = new ClarificationService();
+    const products = [
+      p('BALAI ESSUIE GLACE'),
+      p('BRAS BALAI ESSUIE GLACE'),
+    ];
+    const context = {
+      originalQuery: 'essuie-glace',
+      dimension: 'type' as const,
+      products,
+      variants: ['balai', 'bras balai'],
+      timestamp: Date.now(),
+    };
+
+    expect(pendingService.isAnswer('essuie glace', context)).toBe(false);
+    expect(pendingService.isAnswer('balai', context)).toBe(true);
+    expect(pendingService.applyTypeAnswer(products, 'balai', context).map((product) => product.designation2))
+      .toEqual(['BALAI ESSUIE GLACE']);
+    expect(pendingService.applyTypeAnswer(products, 'bras balai', context).map((product) => product.designation2))
+      .toEqual(['BRAS BALAI ESSUIE GLACE']);
+  });
+
+  it('does not keep broad candidates when a type answer matches no French designation', () => {
+    const products = [
+      { ...p('DURITE HUILE EMBRAYAGE'), designation: 'CLUTCH OIL HOSE' },
+      { ...p('RECEPTEUR EMBRAYAGE'), designation: 'CLUTCH SLAVE CYLINDER' },
+    ];
+
+    expect(service.applyTypeAnswer(products, 'disque')).toEqual([]);
+    expect(service.isAnswer('disque', {
+      originalQuery: 'embrayage',
+      dimension: 'type',
+      products,
+      variants: ['durite', 'recepteur'],
+      timestamp: Date.now(),
+    })).toBe(false);
+  });
+
+  it('does not treat English OEM text as evidence for a type clarification answer', () => {
+    const products = [{
+      ...p('DURITE EMBRAYAGE'),
+      designation: 'CLUTCH DISC',
+      searchDescription: 'DISQUE EMBRAYAGE',
+    }];
+
+    expect(service.applyTypeAnswer(products, 'disque')).toEqual([]);
+    expect(service.isAnswer('disque', {
+      originalQuery: 'embrayage',
+      dimension: 'type',
+      products,
+      variants: ['disque'],
+      timestamp: Date.now(),
+    })).toBe(false);
   });
 
   it('removes adjacent duplicate words from the clarification header', () => {
@@ -230,6 +306,7 @@ describe('ClarificationService: positions come from the candidates', () => {
       originalQuery: 'embrayage',
       dimension: 'type' as const,
       products: [p('DISQUE EMBRAYAGE'), p('PLATEAU EMBRAYAGE')],
+      variants: ['disque', 'plateau'],
       timestamp: Date.now(),
     };
     const sideContext = {

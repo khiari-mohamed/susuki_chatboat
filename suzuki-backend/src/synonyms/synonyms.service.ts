@@ -31,6 +31,8 @@ interface CatalogCorpus {
   padded: string;
   /** Space-free designations joined with "|". */
   compact: string;
+  /** Normalized French and OEM designations, for exact phrase grounding. */
+  designations: string[];
 }
 
 /** Wrong pairs known to exist in the data. The right fix is deleting the row (see comment at use). */
@@ -293,6 +295,18 @@ export class SynonymsService implements OnModuleInit {
     return corpus.padded.includes(` ${normalized} `);
   }
 
+  async findCatalogDesignationInText(text: string): Promise<string | null> {
+    const normalized = this.normalize(text);
+    if (!normalized) return null;
+    const padded = ` ${normalized} `;
+    const corpus = await this.getCatalogCorpus();
+    return corpus.designations.find((designation) =>
+      designation.length >= 8 &&
+      designation.includes(' ') &&
+      padded.includes(` ${designation} `),
+    ) ?? null;
+  }
+
   private async getCatalogCorpus(): Promise<CatalogCorpus> {
     const fresh = this.catalogCorpus && Date.now() - this.catalogCorpusAt < CATALOG_CORPUS_TTL_MS;
     if (fresh && this.catalogCorpus) return this.catalogCorpus;
@@ -342,13 +356,14 @@ export class SynonymsService implements OnModuleInit {
       this.catalogCorpus = {
         padded: ` ${list.join(' | ')} `,
         compact: list.map((designation) => designation.replace(/\s/g, '')).join('|'),
+        designations: list.sort((left, right) => right.length - left.length),
       };
       this.catalogCorpusAt = Date.now();
     } catch (error) {
       this.logger.error('❌ Failed to refresh the catalog designation corpus', error);
       if (this.catalogCorpus) this.catalogCorpusAt = Date.now(); // back off, keep serving the stale corpus
     }
-    return this.catalogCorpus ?? { padded: ' ', compact: '' };
+    return this.catalogCorpus ?? { padded: ' ', compact: '', designations: [] };
   }
 
   /** Tunisian mot (lowercase) → French word */

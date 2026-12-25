@@ -20,6 +20,7 @@ import {
   isColorToken,
   isFillerToken,
   isPositionToken,
+  isTunisianRequestWord,
   normalizeForMatch,
   positionsSatisfy,
   stripColorTokens,
@@ -284,6 +285,7 @@ export class ChatOrchestratorService implements OnModuleDestroy {
     constraint?: ConstraintOutcome | null;
     identityMode?: ConstraintOutcome['identityMode'];
     requireVehicleScope?: boolean;
+    allowIdentityNotApplicable?: boolean;
     build: (shownProducts: any[]) => string;
     requireUnderstanding?: boolean;
     chooseProduct?: (products: any[]) => any;
@@ -348,6 +350,7 @@ export class ChatOrchestratorService implements OnModuleDestroy {
         ? await this.advancedSearch.resolveVehicleScope(vehicle)
         : null;
     const exactReferenceExempt = options.requireVehicleScope === false;
+    const allowIdentityNotApplicable = options.allowIdentityNotApplicable === true;
     const compatibleTypeCodes = exactReferenceExempt ? [] : (resolvedVehicleScope?.typeCodes ?? []);
     modelCode = resolvedVehicleScope?.primaryTypeCodes[0] ?? null;
     const vehicleModelResolved = exactReferenceExempt || !vehicleScoped || (
@@ -373,6 +376,11 @@ export class ChatOrchestratorService implements OnModuleDestroy {
         .filter((value): value is string => typeof value === 'string')
         .flatMap((value) => tokenizeName(value)),
     );
+    const verifierPositions = this.toPositionRequest(interpretation.positions);
+    const messagePositions = extractRequestedPositions(message);
+    verifierPositions.axes = [...new Set([...verifierPositions.axes, ...messagePositions.axes])];
+    verifierPositions.sides = [...new Set([...verifierPositions.sides, ...messagePositions.sides])];
+    verifierPositions.levels = [...new Set([...verifierPositions.levels, ...messagePositions.levels])];
     const verifierInterpretation: VerifierInterpretation = {
       catalogPart: interpretation.catalogPart || constrainedPartHead,
       catalogAliases: [...new Set([
@@ -381,7 +389,7 @@ export class ChatOrchestratorService implements OnModuleDestroy {
         ...(constrainedPart ? [constrainedPart] : []),
         ...(constrainedPartHead ? [constrainedPartHead] : []),
       ])],
-      positions: this.toPositionRequest(interpretation.positions),
+      positions: verifierPositions,
       // Qualifiers only matter for words the identity phrase does not already cover.
       qualifiers: (interpretation.qualifiers ?? []).filter((qualifier) => {
         const typed = new Set(tokenizeName(options.message));
@@ -453,6 +461,7 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       requireUnderstanding: options.requireUnderstanding ?? true,
       allowLowUnderstandingToJudge: false,
       requireVehicleScope: options.requireVehicleScope ?? false,
+      allowIdentityNotApplicable,
       query: message,
       vehicle,
       selectedProduct: product,
@@ -500,13 +509,36 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       confirmedChecks(b.verification) - confirmedChecks(a.verification) ||
       (b.product.score ?? 0) - (a.product.score ?? 0),
     );
-    const primary = options.chooseProduct?.(rankedCandidates.map(({ product }) => product)) ?? rankedCandidates[0].product;
-    const primaryVerification = rankedCandidates.find(({ product }) => product === primary)?.verification
-      ?? rankedCandidates[0].verification;
+    const preferredPrimary = options.chooseProduct?.(rankedCandidates.map(({ product }) => product)) ?? rankedCandidates[0].product;
+    let shownCandidates = [
+      rankedCandidates.find(({ product }) => product === preferredPrimary) ?? rankedCandidates[0],
+    ];
+    const requestedLevels = verifierInterpretation.positions.levels;
+    if (requestedLevels.includes('SUP') && requestedLevels.includes('INF')) {
+      const levels: PositionRequest['levels'] = ['SUP', 'INF'];
+      const candidatesByLevel = levels.map((level) =>
+        rankedCandidates.find(({ product }) => getCatalogPositions(product).levels.includes(level)),
+      );
+      if (candidatesByLevel.some((candidate) => !candidate)) {
+        return withheld(['not every requested radiator-support level has a verified catalog candidate']);
+      }
+
+      const seenReferences = new Set<string>();
+      shownCandidates = candidatesByLevel.filter((candidate): candidate is typeof rankedCandidates[number] => {
+        if (!candidate) return false;
+        const key = candidate.product.reference.trim().toUpperCase();
+        if (seenReferences.has(key)) return false;
+        seenReferences.add(key);
+        return true;
+      });
+    }
+
+    const primary = shownCandidates[0].product;
+    const primaryVerification = shownCandidates[0].verification;
     // CarPro rule: availability must never be stated or implied without a
     // consolidated stock value. No stock row = redirect to the Comptoir.
-    if (!hasKnownStock(primary.stock ?? primary)) {
-      return withheld(['stock unknown: no consolidated stock value for the proposed article'], {
+    if (shownCandidates.some(({ product }) => !hasKnownStock(product.stock ?? product))) {
+      return withheld(['stock unknown: no consolidated stock value for every requested article'], {
         compatibility: primaryVerification.vehicle === 'confirmed' ? 'CONFIRMEE'
           : primaryVerification.vehicle === 'failed' ? 'NON_CONFORME' : 'NON_VERIFIEE',
         checks: {
@@ -518,13 +550,14 @@ export class ChatOrchestratorService implements OnModuleDestroy {
         },
       });
     }
-    const shownProducts = [primary];
+    const shownProducts = shownCandidates.map(({ product }) => product);
     const response = options.build(shownProducts);
     const responseCheck = checkResponseAgainstCatalog(response, shownProducts);
     const decisionInput = {
       requireUnderstanding: options.requireUnderstanding ?? true,
       allowLowUnderstandingToJudge: false,
       requireVehicleScope: options.requireVehicleScope ?? false,
+      allowIdentityNotApplicable,
       query: message,
       vehicle,
       selectedProduct: primary,
@@ -541,6 +574,24 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       constraintOutcome: options.constraint ?? null,
       unresolvedClarification: false,
     };
+    const decideForCandidate = (
+      candidate: typeof shownCandidates[number],
+      aiFlags: AiFlag[],
+      aiJudgeAvailable?: boolean,
+    ) => decisionEngine.evaluate({
+      ...decisionInput,
+      selectedProduct: candidate.product,
+      catalogHeadConfirmed: hasConfirmedRequestedFrenchHead(candidate.product, candidate.verification),
+      deterministicChecks: {
+        identity: candidate.verification.identity,
+        position: candidate.verification.position,
+        qualifiers: candidate.verification.qualifiers,
+        vehicle: candidate.verification.vehicle,
+        stockPrice: responseCheck.status,
+      },
+      aiJudgeAvailable,
+      aiFlags,
+    });
     const verificationFor = (
       aiAudit: AnswerVerification['aiAudit'],
       reasons: string[],
@@ -558,10 +609,16 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       },
       reasons, aiAudit, aiFlags,
     });
-    const baseDecision = decisionEngine.evaluate({ ...decisionInput, aiFlags: [] });
-    if (!baseDecision.allowed) {
-      const reasons = responseCheck.status === 'failed' ? responseCheck.issues : baseDecision.reasons;
-      return withheld(reasons, verificationFor('skipped', reasons, baseDecision.aiFlags, responseCheck.status));
+    const baseDecisions = shownCandidates.map((candidate) => decideForCandidate(candidate, []));
+    const rejectedBaseDecisions = baseDecisions.filter((decision) => !decision.allowed);
+    if (rejectedBaseDecisions.length > 0) {
+      const reasons = responseCheck.status === 'failed'
+        ? responseCheck.issues
+        : [...new Set(rejectedBaseDecisions.flatMap((decision) => decision.reasons))];
+      return withheld(reasons, verificationFor('skipped', reasons, {
+        effective: [],
+        ignored: rejectedBaseDecisions.flatMap((decision) => decision.aiFlags.ignored),
+      }, responseCheck.status));
     }
 
     const aiAudit = await this.flagInconsistencies(
@@ -569,25 +626,34 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       interpretation,
       vehicle,
       response,
-      shownProducts.map((product) => ({
+      shownCandidates.map(({ product, verification }) => ({
         product,
-        verification: { ...primaryVerification, stockPrice: responseCheck.status },
+        verification: { ...verification, stockPrice: responseCheck.status },
       })),
       compatibleTypeCodes,
     );
-    const adaptiveDecision = decisionEngine.evaluate({
-      ...decisionInput,
-      aiJudgeAvailable: aiAudit.status === 'ran',
-      aiFlags: aiAudit.flags,
-    });
-    if (adaptiveDecision.aiFlags.ignored.length) {
-      this.logger.log(`[AI-FLAGS] Ignored because DB checks settled them: ${JSON.stringify(adaptiveDecision.aiFlags.ignored)}`);
+    const adaptiveDecisions = shownCandidates.map((candidate) =>
+      decideForCandidate(candidate, aiAudit.flags, aiAudit.status === 'ran'),
+    );
+    const combinedAiFlags: AnswerVerification['aiFlags'] = {
+      effective: [...new Map(
+        adaptiveDecisions.flatMap((decision) => decision.aiFlags.effective)
+          .map((flag) => [`${flag.type}:${flag.reference ?? ''}:${flag.detail ?? ''}`, flag]),
+      ).values()],
+      ignored: [...new Map(
+        adaptiveDecisions.flatMap((decision) => decision.aiFlags.ignored)
+          .map((flag) => [`${flag.type}:${flag.reference ?? ''}:${flag.detail ?? ''}`, flag]),
+      ).values()],
+    };
+    if (combinedAiFlags.ignored.length) {
+      this.logger.log(`[AI-FLAGS] Ignored because DB checks settled them: ${JSON.stringify(combinedAiFlags.ignored)}`);
     }
 
-    if (!adaptiveDecision.allowed) {
+    const adaptiveReasons = [...new Set(adaptiveDecisions.flatMap((decision) => decision.reasons))];
+    if (adaptiveReasons.length > 0) {
       return withheld(
-        adaptiveDecision.reasons,
-        verificationFor(aiAudit.status, adaptiveDecision.reasons, adaptiveDecision.aiFlags, responseCheck.status),
+        adaptiveReasons,
+        verificationFor(aiAudit.status, adaptiveReasons, combinedAiFlags, responseCheck.status),
       );
     }
 
@@ -595,8 +661,8 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       accepted: true,
       response,
       products: shownProducts,
-      verification: verificationFor(aiAudit.status, [], adaptiveDecision.aiFlags, responseCheck.status),
-        trace: buildTrace(shownProducts),
+      verification: verificationFor(aiAudit.status, [], combinedAiFlags, responseCheck.status),
+      trace: buildTrace(shownProducts),
     };
   }
 
@@ -632,6 +698,10 @@ export class ChatOrchestratorService implements OnModuleDestroy {
     const vehicleWords = this.vehicleModels.getNameTokens();
     const translated = await Promise.all(text.split(/\s+/).map(async (token) => {
       const key = normalizeForMatch(token);
+      // These are request/greeting connectors, never catalog terminology. Keep
+      // them intact so a faulty DB dialect row cannot turn `n7eb` into a part
+      // name (for example, `feux`) and poison retrieval or identity checks.
+      if (isTunisianRequestWord(key)) return token;
       const french = map[token.toLowerCase()] ?? map[key];
       if (!french || key.length < 4) return token;
       if (vehicleWords.has(key) || lookup[key] !== undefined) return token;
@@ -743,7 +813,10 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
     const startTime = Date.now();
     // Repair typos first: the preflight search, follow-up detection and AI all see the corrected words.
     const repaired = await this.aiNormalizer.repairTypos(rawMessage, vehicle);
-    const message = await this.translateKnownDialect(repaired);
+    const exactCatalogPart = await this.synonymsService?.findCatalogDesignationInText?.(repaired) ?? null;
+    const message = exactCatalogPart
+      ? repaired
+      : await this.translateKnownDialect(repaired);
 
     // Resolve context and vehicle-compatible candidates before interpretation.
     const session = await this.sessionService.getOrCreate(sessionId, vehicle);
@@ -758,10 +831,20 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
     const isPositionOnlyReply = messageTokens.length > 0 && messageTokens.every(isPositionToken);
     const replyPositions = extractRequestedPositions(message);
     if (
-      (pendingClarification?.dimension === 'type' ||
-        (pendingClarification?.dimension === 'side' && replyPositions.sides.length === 0)) &&
+      pendingClarification &&
       !pendingClarification.confirmationCanonical &&
-      isPositionOnlyReply
+      (
+        (
+          (pendingClarification.dimension === 'type' ||
+            (pendingClarification.dimension === 'side' && replyPositions.sides.length === 0)) &&
+          isPositionOnlyReply
+        ) ||
+        (
+          pendingClarification.dimension === 'type' &&
+          !isRawClarificationAnswer &&
+          messageTokens.length === 1
+        )
+      )
     ) {
       const response = this.clarificationService.buildQuestion(
         this.extractPartName(pendingClarification.originalQuery),
@@ -771,7 +854,7 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       const userMessageId = await this.sessionService.saveUserMessage(session.id, rawMessage);
       await this.saveBot(session.id, response, { intent: 'CLARIFICATION_NEEDED' });
       this.logger.log(
-        `Position reply did not answer the ${pendingClarification.dimension} clarification; asking again`,
+        `Reply did not answer the ${pendingClarification.dimension} clarification; asking again`,
       );
       return {
         response,
@@ -805,14 +888,21 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       { validate: false },
     );
     const isReferenceRequest = this.searchService.isReferenceQuery(message);
-    const compatibleCandidates: CompatiblePartCandidate[] | undefined = isReferenceRequest
-      ? undefined
-      : preflightSearch.scope?.active
-        ? preflightSearch.products.map((product) => ({
-            reference: product.reference,
-            designation: product.designation2 || product.designation || product.reference,
-          }))
-        : [];
+    let compatibleCandidates: CompatiblePartCandidate[] | undefined;
+    if (!isReferenceRequest) {
+      if (!preflightSearch.scope?.active) {
+        compatibleCandidates = [];
+      } else if (preflightSearch.products.length > 0) {
+        compatibleCandidates = preflightSearch.products.map((product) => ({
+          reference: product.reference,
+          designation: product.designation2 || product.designation || product.reference,
+        }));
+      }
+      // An empty preflight is a retrieval miss, not proof that the VIN has no
+      // valid article. Leave the concept list unrestricted so the normalizer
+      // can repair the query; the second search still applies the VIN fitment
+      // filter and answerFromVerifiedProducts independently verifies the row.
+    }
     const userMessageId = await this.sessionService.saveUserMessage(session.id, rawMessage);
 
     const hasVehiclePartRequest = !isReferenceRequest && (
@@ -866,45 +956,36 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       };
     }
 
-    const requestedLevels = extractRequestedPositions(message).levels;
-    if (requestedLevels.includes('SUP') && requestedLevels.includes('INF')) {
-      const clarifiedPart = tokenizeName(message).filter((token) => !isPositionToken(token)).join(' ');
-      if (clarifiedPart) {
-        const variants = ['Supérieur (SUP)', 'Inférieur (INF)'];
-        const response = this.clarificationService.buildQuestion(clarifiedPart, variants, 'position');
-        this.clarificationService.setPending(
-          session.id,
-          clarifiedPart,
-          'position',
-          [],
-          undefined,
-          variants,
-        );
-        await this.saveBot(session.id, response, { intent: 'CLARIFICATION_NEEDED' });
-        return {
-          response,
-          sessionId: session.id,
-          products: [],
-          confidence: 'MEDIUM',
-          intent: 'CLARIFICATION_NEEDED',
-          metadata: {
-            productsFound: preflightSearch.products.length,
-            conversationLength: conversationHistory.length,
-            queryClarity: 0,
-            duration: Date.now() - startTime,
-            userMessageId,
-          },
-        };
-      }
-    }
-
     // Interpret only within the designations returned by the vehicle-filtered search.
-    const normalized = await this.aiNormalizer.normalizeQuery(
+    const normalizedResult = await this.aiNormalizer.normalizeQuery(
       message,
       previousHistory,
       vehicle,
       compatibleCandidates,
     );
+    const hasPriceOrAvailabilityCue =
+      /\b(prix|price|combien|tarif|cout|co[uû]t|stock|disponible|dispo|ch7al|mawjoud|famma)\b/i.test(message);
+    const useVerifiedContextForFollowUp =
+      !!lastPartFromContext &&
+      hasPriceOrAvailabilityCue &&
+      !this.hasExplicitPartConcept(message) &&
+      preflightQuery !== message &&
+      preflightSearch.products.length > 0;
+    const contextualProduct = useVerifiedContextForFollowUp
+      ? this.responseService.selectPrimaryProduct(preflightSearch.products) ?? preflightSearch.products[0]
+      : null;
+    const contextualPart = contextualProduct
+      ? String(contextualProduct.designation2 || contextualProduct.designation || contextualProduct.reference)
+      : '';
+    const normalized: StructuredQueryInterpretation = useVerifiedContextForFollowUp
+      ? {
+          ...normalizedResult,
+          normalized: preflightQuery,
+          catalogPart: contextualPart,
+          catalogAliases: contextualPart ? [contextualPart] : [],
+          positions: extractRequestedPositions(preflightQuery),
+        }
+      : normalizedResult;
     const processedMessage = normalized.normalized;
     const safeLog = (s: string) => s.replace(/[\r\n\t]/g, ' ').slice(0, 200);
     this.logger.log(`Original: "${safeLog(rawMessage)}" → Normalized: "${safeLog(processedMessage)}"`);
@@ -1054,38 +1135,16 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       const clarifiedConstraint: ConstraintOutcome | null = clarifiedSearch.constraint;
 
       this.clarificationService.clearPending(session.id);
-      this.contextService.setLastPart(
-        session.id,
-        confirmationCanonical ?? pendingClarification.originalQuery,
-      );
-
-
-      // A type clarification is a hard constraint on the selected variant.
-      // Match the answer against catalog words so "Base" cannot fall back to
-      // the available but different "Antenne radio" product.
+      // A type clarification is a hard constraint: the French designation must
+      // support the selected variant or the flow returns no result.
       let clarificationNarrowed = false;
       if (pendingClarification.dimension === 'type') {
-        const answerTokens = processedMessage
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .split(/[^a-z0-9]+/)
-          .filter((token) => token.length > 1);
-        if (answerTokens.length > 0) {
-          const typedProducts = products.filter((product) => {
-            const catalogTokens = this.getCombinedText(product)
-              .toLowerCase()
-              .normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .split(/[^a-z0-9]+/)
-              .filter((token) => token.length > 1);
-            return answerTokens.every((token) => catalogTokens.includes(token));
-          });
-          if (typedProducts.length > 0) {
-            products = typedProducts;
-            clarificationNarrowed = true;
-          }
-        }
+        products = this.clarificationService.applyTypeAnswer(
+          products,
+          processedMessage,
+          pendingClarification,
+        );
+        clarificationNarrowed = products.length > 0;
       }
 
       // Position answer refinement
@@ -1178,13 +1237,18 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
             constraint: clarifiedConstraint,
             identityMode: clarifiedConstraint?.identityMode,
             requireVehicleScope: true,
-            build: (shown) => this.responseService.buildProductResponse(shown, vehicle),
+            build: (shown) => this.responseService.buildProductResponse(shown, vehicle, shown.length > 1),
           });
           response = checked.response;
           clarifiedVerification = checked.verification;
           clarifiedTrace = checked.trace;
           if (checked.accepted) {
             productToReturn = this.mapProductForResponse(checked.products[0]);
+            const verifiedPart = checked.products[0];
+            this.contextService.setLastPart(
+              session.id,
+              String(verifiedPart.designation2 || verifiedPart.designation || verifiedPart.reference),
+            );
             resolvedIntent = 'PARTS_SEARCH';
           }
         }
@@ -1240,9 +1304,6 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
     const intent = normalized.intent !== 'UNKNOWN' && normalized.confidence >= 0.6
       ? { ...fallbackIntent, type: normalized.intent }
       : fallbackIntent;
-
-    const partName = this.extractPartName(processedMessage);
-    if (partName) this.contextService.setLastPart(session.id, partName);
 
     // 6. Non-search intents
     if (intent.type === 'GREETING' || intent.type === 'THANKS') {
@@ -1345,21 +1406,43 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       const refProducts = referenceSearch.products;
 
       if (refProducts.length > 0) {
+        const referenceCandidate = this.responseService.selectPrimaryProduct(refProducts) ?? refProducts[0];
+        const candidateDesignation = String(
+          referenceCandidate.designation2 || referenceCandidate.designation || '',
+        );
+        const exactDesignationMentioned = candidateDesignation.length > 0 &&
+          ` ${normalizeForMatch(rawMessage)} `.includes(` ${normalizeForMatch(candidateDesignation)} `);
+        const referenceInterpretation: StructuredQueryInterpretation = exactDesignationMentioned
+          ? {
+              ...normalized,
+              normalized: candidateDesignation,
+              catalogPart: candidateDesignation,
+              catalogAliases: [candidateDesignation],
+            }
+          : normalized;
         const checkedReference = await this.answerFromVerifiedProducts({
           message,
-          interpretation: normalized,
+          interpretation: referenceInterpretation,
           vehicle,
           products: refProducts,
           scope: referenceSearch.scope,
           constraint: referenceSearch.constraint,
           requireUnderstanding: false,
           requireVehicleScope: false,
+          allowIdentityNotApplicable: true,
           build: (shown) => this.responseService.buildReferenceResponse(reference, shown[0], vehicle),
         });
         const response = checkedReference.response;
+        const verifiedReference = checkedReference.accepted ? checkedReference.products[0] : null;
         const referenceProduct = checkedReference.accepted
-          ? this.mapProductForResponse(checkedReference.products[0])
+          ? this.mapProductForResponse(verifiedReference)
           : null;
+        if (verifiedReference) {
+          this.contextService.setLastPart(
+            session.id,
+            String(verifiedReference.designation2 || verifiedReference.designation || verifiedReference.reference),
+          );
+        }
         const referenceIntent = checkedReference.accepted ? 'PARTS_SEARCH' : 'SECURISATION';
         await this.saveBot(session.id, response, { intent: referenceIntent, productsFound: referenceProduct ? 1 : 0 });
         return {
@@ -1396,10 +1479,6 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
 
     this.contextService.clearFilters(session.id);
     this.contextService.setLastQuery(session.id, searchQuery);
-    if (products.length > 0) {
-      const foundPart = this.extractPartName(searchQuery) || this.extractPartName(processedMessage);
-      if (foundPart) this.contextService.setLastPart(session.id, foundPart);
-    }
 
     // CarPro rule (email 2026-09-18): the vehicle comes FIRST. If a vehicle was
     // supplied but its model code is missing, or only inferred from the model
@@ -1550,6 +1629,24 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
           queryClarity: 0,
           duration: Date.now() - startTime,
           userMessageId,
+          verification: {
+            compatibility: 'NON_VERIFIEE',
+            checks: {
+              identity: 'not-applicable',
+              position: 'not-applicable',
+              qualifiers: 'not-applicable',
+              vehicle: 'unverifiable',
+              stockPrice: 'not-applicable',
+            },
+            reasons: ['no vehicle-compatible catalog candidates returned by search'],
+            aiAudit: 'skipped',
+            aiFlags: { effective: [], ignored: [] },
+          },
+          trace: {
+            identifiedPart: this.extractPartName(searchQuery) || searchQuery,
+            modelCode: mainSearch.scope?.primaryTypeCodes[0] ?? null,
+            proposedReferences: [],
+          },
         },
       };
     }
@@ -1605,13 +1702,26 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       response = this.responseService.buildNoResultsResponse(vehicle);
     }
 
-    let securedProduct: any = null;
+    let securedProducts: any[] = [];
     let mainVerification: AnswerVerification | undefined;
     let mainTrace: AnswerTrace | undefined;
     if (preFilteredProducts.length > 0) {
+      const exactOemCandidate = exactCatalogPart
+        ? preFilteredProducts.find((product) =>
+            normalizeForMatch(product.designation ?? '') === normalizeForMatch(exactCatalogPart),
+          )
+        : undefined;
+      const verifiedInterpretation: StructuredQueryInterpretation = exactOemCandidate?.designation2
+        ? {
+            ...normalized,
+            normalized: exactOemCandidate.designation2,
+            catalogPart: exactOemCandidate.designation2,
+            catalogAliases: [exactOemCandidate.designation2],
+          }
+        : normalized;
       const checked = await this.answerFromVerifiedProducts({
         message,
-        interpretation: normalized,
+        interpretation: verifiedInterpretation,
         vehicle,
         products: preFilteredProducts,
         scope: mainSearch.scope,
@@ -1620,18 +1730,28 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
         requireVehicleScope: true,
         build: (shown) => intent.type === 'PRICE_INQUIRY'
           ? this.responseService.buildPriceResponse(shown, vehicle)
-          : this.responseService.buildProductResponse(shown, vehicle),
+          : this.responseService.buildProductResponse(shown, vehicle, shown.length > 1),
       });
       response = checked.response;
       mainVerification = checked.verification;
       mainTrace = checked.trace;
-      if (checked.accepted) securedProduct = checked.products[0];
-      else resolvedIntent = 'SECURISATION';
+      if (checked.accepted) {
+        securedProducts = checked.products;
+        const verifiedPart = checked.products[0];
+        if (verifiedPart) {
+          this.contextService.setLastPart(
+            session.id,
+            String(verifiedPart.designation2 || verifiedPart.designation || verifiedPart.reference),
+          );
+        }
+      } else {
+        resolvedIntent = 'SECURISATION';
+      }
     }
 
     await this.saveBot(session.id, response, {
       intent: resolvedIntent,
-      productsFound: securedProduct ? 1 : 0,
+      productsFound: securedProducts.length,
     });
 
     // 12. Confidence + suggestions
@@ -1646,9 +1766,9 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
     return {
       response,
       sessionId:      session.id,
-      products:       securedProduct ? [this.mapProductForResponse(securedProduct)] : [],
-      confidence:     securedProduct ? confidence.level : 'LOW',
-      confidenceScore: securedProduct ? confidence.score : 0,
+      products:       securedProducts.map((product) => this.mapProductForResponse(product)),
+      confidence:     securedProducts.length > 0 ? confidence.level : 'LOW',
+      confidenceScore: securedProducts.length > 0 ? confidence.score : 0,
       suggestions:    [],
       intent:         resolvedIntent,
       metadata: {

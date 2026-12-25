@@ -40,6 +40,8 @@ export interface AdaptiveDecisionInput {
    * leave false only for exact reference lookups.
    */
   requireVehicleScope?: boolean;
+  /** Only exact reference lookups may answer without a natural-language part identity. */
+  allowIdentityNotApplicable?: boolean;
   vehicle?: Record<string, any> | null;
   selectedProduct?: { reference?: string | null } | null;
   /** True only when the selected VIN-scoped row has the explicitly requested French head noun. */
@@ -68,8 +70,9 @@ export interface AdaptiveDecisionResult {
  *  - The database (deterministic checks) is the source of truth. A `failed`
  *    check always blocks; a `confirmed` check can never be overridden by AI.
  *  - The AI judge is advisory and can only make the decision stricter:
- *    `unverifiable` identity/position/qualifiers always block, and judge
- *    flags matter where the database has nothing to check against.
+ *    unverifiable semantic checks always block, and natural-language part
+ *    searches also require an established identity. Judge flags matter where
+ *    the database has nothing to check against.
  *  - Missing evidence never becomes a guess: the caller redirects to the
  *    Comptoir Pièces de Rechange.
  */
@@ -104,6 +107,14 @@ export class AdaptiveDecisionEngine {
 
     if (product && input.constraintOutcome?.applied && input.constraintOutcome.noExactMatch) {
       reasons.push('position or identity not confirmed by deterministic gate');
+    }
+
+    if (
+      product &&
+      input.deterministicChecks.identity === 'not-applicable' &&
+      !input.allowIdentityNotApplicable
+    ) {
+      reasons.push('part identity not established: redirect instead of guessing');
     }
 
     for (const [name, status] of Object.entries(input.deterministicChecks)) {

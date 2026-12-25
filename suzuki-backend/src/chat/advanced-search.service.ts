@@ -12,15 +12,18 @@ import {
   buildRequestedPartTokens,
   compactKey,
   extractColorTokens,
+  extractMetricDimensions,
   extractNumericSpecifications,
   extractRequestedPositions,
   getOptionalQueryWords,
   getCatalogPositions,
+  hasMetricDimensions,
   hasNumericSpecifications,
   hasAnyPosition,
   isFillerToken,
   isColorToken,
   isPositionToken,
+  isRequestWord,
   keysMatch,
   normalizeTypeCode,
   tokenizeName,
@@ -116,6 +119,7 @@ interface RankContext {
   groups: string[][];
   positionInfo: PositionRequirements;
   compactQuery: string;
+  phraseQuery: string;
 }
 
 // ─── Constants ────────────────────────────────────────────────────
@@ -131,6 +135,7 @@ const RANK = {
   REFERENCE_CONTAINS: 40_000,
   FULL_COVERAGE_BONUS: 100_000,
   COVERAGE_MAX: 100_000,
+  EXACT_DESIGNATION_PHRASE: 250_000,
   EXACT_DESIGNATION: 50_000,
   STOCK_AVAILABLE: 0,
   FIT_EXCLUSIVE: 30_000,
@@ -513,7 +518,10 @@ export class AdvancedSearchService {
       };
     }
 
-    const dialect = await this.applyDialect(query);
+    const exactCatalogDesignation = await this.synonymsService.findCatalogDesignationInText?.(query) ?? null;
+    const dialect = exactCatalogDesignation
+      ? { text: query, applied: false }
+      : await this.applyDialect(query);
     const searchQuery = dialect.text;
     const normalized = this.normalize(searchQuery);
     const allTokens = await this.tokenize(normalized);
@@ -549,11 +557,19 @@ export class AdvancedSearchService {
       );
     }
 
+    const metricDimensions = extractMetricDimensions(query);
+    const dimensionMatches = this.filterByMetricDimensions(numericMatches, metricDimensions);
+    if (metricDimensions.length > 0) {
+      this.logger.log(
+        `[SEARCH] Metric dimensions [${metricDimensions.join(', ')}]: ${dimensionMatches.length}/${numericMatches.length} candidates matched`,
+      );
+    }
+
     const requestedColors = extractColorTokens(query);
-    let parts = this.filterByRequestedColors(numericMatches, requestedColors);
+    let parts = this.filterByRequestedColors(dimensionMatches, requestedColors);
     if (requestedColors.length > 0) {
       this.logger.log(
-        `[SEARCH] Explicit colors [${requestedColors.join(', ')}]: ${parts.length}/${numericMatches.length} candidates matched`,
+        `[SEARCH] Explicit colors [${requestedColors.join(', ')}]: ${parts.length}/${dimensionMatches.length} candidates matched`,
       );
     }
     let cabinExpanded = false;
@@ -607,6 +623,7 @@ export class AdvancedSearchService {
       groups: informativeGroups.length > 0 ? informativeGroups : groups,
       positionInfo,
       compactQuery: this.normalizeForDB(query),
+      phraseQuery: normalized,
     };
     let results = parts
       .map((part) => ({ ...part, _score: this.rank(part, rankContext, vehicleScope) }))
@@ -636,6 +653,7 @@ export class AdvancedSearchService {
     const gate = applyCatalogConstraints(results, {
       requestedPositions,
       requestedPartTokens,
+      ...(exactCatalogDesignation ? { exactOemDesignation: exactCatalogDesignation } : {}),
       identityKeys,
       identityAlternatives,
     });
@@ -834,7 +852,10 @@ export class AdvancedSearchService {
     const groups: string[][] = [];
     const seen = new Set<string>();
     for (const token of tokens) {
-      if (isColorToken(token) || isPositionToken(token) || isFillerToken(token) || ignore.has(token)) continue;
+      if (
+        isColorToken(token) || isPositionToken(token) || isFillerToken(token) ||
+        isRequestWord(token) || ignore.has(token)
+      ) continue;
       const group = this.expandToken(token);
       const key = [...group].sort().join('|');
       if (group.length === 0 || seen.has(key)) continue;
@@ -1044,6 +1065,7 @@ export class AdvancedSearchService {
   private rank(part: any, ctx: RankContext, scope?: VehicleSearchScope): number {
     return (
       this.rankReference(part, ctx) +
+      this.rankExactDesignationPhrase(part, ctx) +
       this.rankRelevance(part, ctx) +
       this.rankPosition(part, ctx.positionInfo) +
       this.rankBusiness(part, scope)
@@ -1053,6 +1075,14 @@ export class AdvancedSearchService {
   private filterByNumericSpecifications(parts: any[], requested: string[]): any[] {
     if (requested.length === 0) return parts;
     return parts.filter((part) => hasNumericSpecifications(
+      [part.designation2, part.searchDescription, part.designation].filter(Boolean).join(' '),
+      requested,
+    ));
+  }
+
+  private filterByMetricDimensions(parts: any[], requested: string[]): any[] {
+    if (requested.length === 0) return parts;
+    return parts.filter((part) => hasMetricDimensions(
       [part.designation2, part.searchDescription, part.designation].filter(Boolean).join(' '),
       requested,
     ));
@@ -1074,6 +1104,16 @@ export class AdvancedSearchService {
     if (refs.some((ref) => ref === ctx.compactQuery)) return RANK.REFERENCE_EXACT;
     if (ctx.compactQuery.length >= 5 && refs.some((ref) => ref.includes(ctx.compactQuery))) return RANK.REFERENCE_CONTAINS;
     return 0;
+  }
+
+  private rankExactDesignationPhrase(part: any, ctx: RankContext): number {
+    if (!ctx.phraseQuery) return 0;
+    const query = ` ${this.normalize(ctx.phraseQuery)} `;
+    const designations = [part.designation2, part.designation]
+      .filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
+    return designations.some((value) => query.includes(` ${this.normalize(value)} `))
+      ? RANK.EXACT_DESIGNATION_PHRASE
+      : 0;
   }
 
   private rankRelevance(part: any, ctx: RankContext): number {
@@ -1218,6 +1258,28 @@ export class AdvancedSearchService {
       });
     }
 
+    if (results.length === 0) {
+      results = await this.prisma.part.findMany({
+        where: {
+          AND: [
+            {
+              OR: [
+                { designation2: { contains: cleanRef, mode: 'insensitive' } },
+                { designation2: { contains: originalRef, mode: 'insensitive' } },
+                { designation: { contains: cleanRef, mode: 'insensitive' } },
+                { designation: { contains: originalRef, mode: 'insensitive' } },
+                { searchDescription: { contains: cleanRef, mode: 'insensitive' } },
+                { searchDescription: { contains: originalRef, mode: 'insensitive' } },
+              ],
+            },
+            ...(vehicleScope.active ? [compatibility] : []),
+          ],
+        },
+        include: PART_INCLUDE,
+        take: 10,
+      });
+    }
+
     this.logger.log(`[SEARCH] Reference search found ${results.length} results`);
     const mapped = results.map((part) => this.formatPartResult(part, RANK.REFERENCE_EXACT, vehicleScope));
     this.lastSearchDebug = {
@@ -1229,7 +1291,7 @@ export class AdvancedSearchService {
       expandedTerms: [cleanRef],
       mainPartType: null,
       positionInfo: { avant: false, arriere: false, gauche: false, droite: false },
-      fieldsSearched: ['reference', 'item_references.reference_no'],
+      fieldsSearched: ['reference', 'item_references.reference_no', 'designation2', 'designation', 'searchDescription'],
       tablesQueried: this.tablesFor(vehicleScope),
       dbRawCount: mapped.length,
       qualifiedCount: mapped.length,

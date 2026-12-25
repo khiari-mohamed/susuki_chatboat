@@ -46,6 +46,30 @@ describe('ContextService.buildSearchQuery', () => {
     })).toBe(lastQuery);
   });
 
+  it('prefers the verified catalog designation over a query containing the vehicle model', () => {
+    const lastPart = 'CONDUIT AERATION AR N 2 D';
+    expect(contextService.buildSearchQuery('D’accord. Et le prix ?', {
+      lastPart,
+      lastQuery: 'Vous avez CONDUIT AERATION AR N 2 D pour une NEW SWIFT ?',
+    })).toBe(lastPart);
+  });
+
+  it('keeps numeric and color qualifiers from the prior query when the stored part is only a head term', () => {
+    const lastQuery = 'COUSSINET PALIER VILEBREQUIN SUP 0,25 ROUGE/MARRON';
+    expect(contextService.buildSearchQuery('Et le prix ?', {
+      lastPart: 'coussinet palier',
+      lastQuery,
+    })).toBe(lastQuery);
+  });
+
+  it('keeps a requested position when the stored part is only a generic family name', () => {
+    const lastQuery = 'cache antibrouillard gauche pour swift';
+    expect(contextService.buildSearchQuery('Et le prix ?', {
+      lastPart: 'cache antibrouillard',
+      lastQuery,
+    })).toBe(lastQuery);
+  });
+
   it('uses the previous query when no synonym-backed part name was stored', () => {
     const lastQuery = 'RETROV INT VITARA';
     expect(contextService.buildSearchQuery("D'accord. Et le prix, s'il vous plaît ?", {
