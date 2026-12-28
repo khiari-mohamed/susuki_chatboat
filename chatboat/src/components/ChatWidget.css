@@ -855,6 +855,18 @@ body {
   font-weight: 600;
 }
 
+.vin-question {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--suzuki-blue);
+  border-radius: 6px;
+  color: #1e293b;
+  background: #eef3ff;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .vin-entry-controls {
   display: flex;
   align-items: center;

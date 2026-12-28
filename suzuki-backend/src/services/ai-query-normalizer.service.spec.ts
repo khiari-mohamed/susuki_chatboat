@@ -525,3 +525,50 @@ describe('AIQueryNormalizerService conversation context', () => {
     expect(completeJson).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('AIQueryNormalizerService circuit breaker', () => {
+  const CALLS = 25;
+  const prepare = (service: AIQueryNormalizerService) => {
+    (service as any).logger = { log: jest.fn(), warn: jest.fn(), debug: jest.fn(), error: jest.fn() };
+    (service as any).synonymsService.getTypoMapSize = () => 0;
+  };
+
+  it('stays closed when validation keeps rejecting the AI answers', async () => {
+    // The AI answers, but adds a word the customer never wrote: rejected every time.
+    const { service, completeJson } = createNormalizer((text) => text.includes('filtre'));
+    prepare(service);
+
+    for (let i = 0; i < CALLS; i++) await service.normalizeQuery('filtre');
+
+    const stats = service.getNormalizationStats();
+    expect(stats.aiAccepted).toBe(0);
+    expect(stats.aiCallError).toBe(0);
+    expect(stats.aiRejectedUngrounded + stats.aiRejectedWordChanged).toBe(CALLS);
+    expect(stats).toMatchObject({ aiCircuitOpen: false, aiRecentErrorRate: 0, aiSkippedCircuitOpen: 0 });
+    expect(completeJson).toHaveBeenCalledTimes(CALLS);
+  });
+
+  it.each([
+    ['timeouts', () => Promise.reject(new Error('timeout of 8000ms exceeded'))],
+    ['unreadable answers', () => Promise.resolve('')],
+  ])('opens after repeated %s, then retries after the cooldown', async (_label, failure) => {
+    const { service, completeJson } = createNormalizer((text) => text.includes('retroviseur'));
+    prepare(service);
+    completeJson.mockImplementation(failure);
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+
+    try {
+      for (let i = 0; i < CALLS; i++) await service.normalizeQuery('retroviseur droit');
+      expect(completeJson).toHaveBeenCalledTimes(20);
+      expect(service.getNormalizationStats()).toMatchObject({
+        aiCircuitOpen: true, aiRecentErrorRate: 1, aiSkippedCircuitOpen: CALLS - 20,
+      });
+
+      now.mockReturnValue(1_000_000 + 60_001);
+      await service.normalizeQuery('retroviseur droit');
+      expect(completeJson).toHaveBeenCalledTimes(21);
+    } finally {
+      now.mockRestore();
+    }
+  });
+});

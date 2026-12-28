@@ -3,12 +3,20 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { GEMINI_CHAT_PROMPT, GEMINI_OCR_PROMPT } from './prompt-templates';
 import { VehicleModelsService } from '../constants/vehicle-models.service';
+const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_FALLBACK_MODEL = 'gemini-3.5-flash';
+/** Model retired (404), quota used up (429) or overloaded (503): the other model may still answer. */
+const FALLBACK_STATUSES = new Set([404, 429, 503]);
+/** Reasoning models count their thinking in this limit: 2048 could cut the JSON. */
+const MAX_OUTPUT_TOKENS = 8192;
+
 @Injectable()
 export class GeminiService {
   private readonly logger = new Logger(GeminiService.name);
   private readonly apiKey: string;
-  private readonly apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-  private readonly fallbackApiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+  private readonly model: string;
+  private readonly fallbackModel: string;
 
   // Rate limiting
   private readonly RATE_LIMIT_DELAY = 1000; // ms between calls
@@ -37,7 +45,9 @@ export class GeminiService {
       this.logger.error('❌ GEMINI_API_KEY not configured');
       throw new Error('GEMINI_API_KEY not configured');
     }
-    this.logger.log('✅ GeminiService initialized');
+    this.model = this.config.get<string>('GEMINI_MODEL')?.trim() || DEFAULT_MODEL;
+    this.fallbackModel = this.config.get<string>('GEMINI_FALLBACK_MODEL')?.trim() || DEFAULT_FALLBACK_MODEL;
+    this.logger.log(`✅ GeminiService initialized (${this.model}, fallback ${this.fallbackModel})`);
   }
 
   // Chat method removed - OpenAI handles all chat responses
@@ -68,30 +78,27 @@ export class GeminiService {
           temperature: 0.1,
           topK: 1,
           topP: 0.8,
-          maxOutputTokens: 2048
+          maxOutputTokens: MAX_OUTPUT_TOKENS
         }
       };
-      const requestConfig = { headers: { 'Content-Type': 'application/json' }, timeout: 60000 };
 
       let response;
       try {
-        response = await axios.post(`${this.apiUrl}?key=${this.apiKey}`, requestBody, requestConfig);
+        response = await this.generate(this.model, requestBody);
       } catch (primaryError: any) {
-        if (primaryError?.response?.status === 503) {
-          this.logger.warn('⚠️ gemini-2.5-flash unavailable (503), retrying with gemini-1.5-flash');
-          response = await axios.post(`${this.fallbackApiUrl}?key=${this.apiKey}`, requestBody, requestConfig);
-        } else {
-          throw primaryError;
-        }
+        const status = primaryError?.response?.status;
+        if (!FALLBACK_STATUSES.has(status)) throw primaryError;
+        this.logger.warn(`⚠️ ${this.model} unavailable (HTTP ${status}), retrying with ${this.fallbackModel}`);
+        response = await this.generate(this.fallbackModel, requestBody);
       }
 
-      const text = response.data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      this.logger.log(`🤖 Gemini raw response (full): ${text}`);
-      
+      // The answer holds personal data (plate, VIN): its content is never logged.
+      const parts: { text?: string }[] = response.data.candidates?.[0]?.content?.parts ?? [];
+      const text = parts.map((part) => part.text ?? '').join('') || '{}';
+
       const jsonMatch = text.match(/\{[\s\S]*/);
       if (!jsonMatch) {
         this.logger.error('❌ No JSON found in Gemini response');
-        this.logger.error(`Full text was: ${text}`);
         throw new Error('OCR_FAILED');
       }
 
@@ -119,8 +126,6 @@ export class GeminiService {
           fixedJson = fixedJson.trimEnd().replace(/,\s*$/, '') + '}'.repeat(openBraces - closeBraces);
         }
 
-        this.logger.log(`🔧 Fixed JSON: ${fixedJson}`);
-
         try {
           parsed = JSON.parse(fixedJson);
           this.logger.log('✅ Successfully parsed fixed JSON');
@@ -134,9 +139,8 @@ export class GeminiService {
 
       const marque = (parsed.marque || '').toString().toUpperCase().trim();
       if (!marque.includes('SUZUKI')) {
-        this.logger.warn(`⚠️ Invalid brand detected: ${marque}`);
-        this.logger.warn(`Full parsed data: ${JSON.stringify(parsed)}`);
-        throw new Error('INVALID_BRAND');
+        this.logger.warn(marque ? '⚠️ The brand read is not SUZUKI' : '⚠️ No brand could be read');
+        throw new Error(marque ? 'INVALID_BRAND' : 'OCR_FAILED');
       }
 
       const modeleRaw = (parsed.modele || '').toString().trim();
@@ -186,11 +190,21 @@ export class GeminiService {
         if (error.response.status === 429) {
           throw new Error('GEMINI_QUOTA_EXCEEDED');
         }
+        if (error.response.status === 404 || error.response.status === 503) {
+          throw new Error('GEMINI_UNAVAILABLE');
+        }
       } else {
         this.logger.error(`❌ Gemini OCR request failed: ${error?.message || 'Unknown error'}`);
       }
 
       throw error;
     }
+  }
+
+  private generate(model: string, body: unknown) {
+    return axios.post(`${API_ROOT}/${model}:generateContent`, body, {
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
+      timeout: 60000,
+    });
   }
 }

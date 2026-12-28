@@ -57,8 +57,8 @@ export class VerificationController {
   }
 
   @Post('vin')
-  async verifyVin(@Body() body: { vin?: string }, @Req() req: Request) {
+  async verifyVin(@Body() body: { vin?: string; afterCard?: boolean }, @Req() req: Request) {
     const vin = typeof body?.vin === 'string' ? body.vin : '';
-    return this.verificationService.verifyVin(vin, req.ip || req.socket?.remoteAddress || 'unknown');
+    return this.verificationService.verifyVin(vin, req.ip || req.socket?.remoteAddress || 'unknown', body?.afterCard === true);
   }
 }

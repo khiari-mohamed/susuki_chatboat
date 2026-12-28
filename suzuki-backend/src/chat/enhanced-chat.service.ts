@@ -40,8 +40,8 @@ export interface AnalyticsResponse {
 
 const MAX_MESSAGE_LENGTH = 10_000;
 const RATE_WINDOW_MS = 60_000;
-/** Kept at the previous value; set CHAT_RATE_LIMIT in production. */
-const DEFAULT_RATE_LIMIT = 10_000;
+/** Messages per minute and per IP address, unless CHAT_RATE_LIMIT is set. */
+const DEFAULT_RATE_LIMIT = 30;
 const RATE_MAP_PRUNE_THRESHOLD = 5_000;
 const DEFAULT_TIME_RANGE = '7d';
 const ANALYTICS_CACHE_TTL_MS = 60_000;
@@ -65,7 +65,7 @@ export class EnhancedChatService {
     const configured = Number(config.get('CHAT_RATE_LIMIT'));
     this.rateLimit = Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_RATE_LIMIT;
     if (this.rateLimit > 200 && config.get('NODE_ENV') === 'production') {
-      this.logger.warn(`Chat rate limit is ${this.rateLimit} requests/min per IP: set CHAT_RATE_LIMIT for production`);
+      this.logger.warn(`Chat rate limit is ${this.rateLimit} requests/min per IP: lower CHAT_RATE_LIMIT for production`);
     }
   }
 

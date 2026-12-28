@@ -34,6 +34,35 @@ const MODEL_KEYS_BY_SPECIFICITY = Object.entries(SUZUKI_MODELS_CANONICAL).sort(
 
 const SUPPORTED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']);
 const MAX_CACHE_ENTRIES = 500;
+const DEFAULT_MODEL = 'gpt-6-luna';
+/** Measured with the default model only: another OPENAI_MODEL keeps its own setting. */
+const DEFAULT_MODEL_REASONING_EFFORT = 'none';
+
+/** Asked only when the main model leaves a doubt about the part. */
+const DEFAULT_DOUBT_MODEL = 'gpt-6.1-terra';
+const DEFAULT_DOUBT_REASONING_EFFORT = 'none';
+
+/** Rate limits (429): wait as long as OpenAI asks, within what a customer can bear. */
+const RATE_LIMIT_MAX_RETRIES = 4;
+const RATE_LIMIT_WAIT_BUDGET_MS = 20_000;
+/** Reasoning models spend part of the completion budget before writing the answer. */
+const REASONING_TOKEN_ALLOWANCE = 2_000;
+
+/** A model, its setting, and the parameters it refuses, learnt from the first HTTP 400. */
+interface ModelProfile {
+  model: string;
+  /** Optional, for the models that reason: "none" keeps them fast enough for a chat. */
+  reasoningEffort: string;
+  unsupported: Set<string>;
+}
+
+interface CompletionRequest {
+  profile?: ModelProfile;
+  messages: unknown[];
+  maxTokens: number;
+  temperature: number;
+  extra?: Record<string, unknown>;
+}
 
 export interface ExtractedVehicleInfo {
   immatriculation: string | null;
@@ -50,7 +79,9 @@ export class OpenAIService {
   private readonly logger = new Logger(OpenAIService.name);
   private readonly apiKey: string;
   private readonly apiUrl = 'https://api.openai.com/v1/chat/completions';
-  private readonly model = 'gpt-4o-mini';
+  private readonly main: ModelProfile;
+  /** Null when the second opinion is switched off. */
+  private readonly doubt: ModelProfile | null;
   private readonly CACHE_TTL = 5 * 60 * 1000;
   private readonly responseCache = new Map<string, { response: string; timestamp: number }>();
 
@@ -60,6 +91,7 @@ export class OpenAIService {
     failedCalls: 0,
     averageResponseTime: 0,
     cacheHits: 0,
+    rateLimited: 0,
   };
 
   constructor(private config: ConfigService) {
@@ -68,7 +100,16 @@ export class OpenAIService {
       this.logger.error('❌ OPENAI_API_KEY not configured');
       throw new Error('OPENAI_API_KEY not configured');
     }
-    this.logger.log('✅ OpenAIService initialized with gpt-4o-mini');
+    const setting = (key: string) => this.config.get<string>(key)?.trim() ?? '';
+    const profile = (model: string, reasoningEffort: string): ModelProfile => ({ model, reasoningEffort, unsupported: new Set() });
+    const model = setting('OPENAI_MODEL') || DEFAULT_MODEL;
+    this.main = profile(model, setting('OPENAI_REASONING_EFFORT') || (model === DEFAULT_MODEL ? DEFAULT_MODEL_REASONING_EFFORT : ''));
+    const doubtModel = setting('OPENAI_MODEL_DOUTE') || DEFAULT_DOUBT_MODEL;
+    this.doubt = doubtModel.toLowerCase() === 'off' ? null : profile(
+      doubtModel,
+      setting('OPENAI_REASONING_EFFORT_DOUTE') || (doubtModel === DEFAULT_DOUBT_MODEL ? DEFAULT_DOUBT_REASONING_EFFORT : ''),
+    );
+    this.logger.log(`✅ OpenAIService initialized with ${model} (second opinion: ${this.doubt?.model ?? 'off'})`);
   }
 
   // ─────────────────────────────────────────────────────────────────
@@ -156,15 +197,22 @@ export class OpenAIService {
    * persona: temperature 0, JSON mode, small budget. Throws when the API keeps
    * failing so callers can fall back deterministically.
    */
+  /** A stronger model can be asked when the main one leaves a doubt. */
+  hasSecondOpinion(): boolean {
+    return this.doubt !== null;
+  }
+
   async completeJson(
     systemPrompt: string,
     userPrompt: string,
     maxTokens = 200,
     maxInputChars = 4000,
+    options: { timeoutMs?: number; retryOnFailure?: boolean; schema?: Record<string, unknown>; secondOpinion?: boolean } = {},
   ): Promise<string> {
     this.metrics.totalCalls++;
+    const profile = (options.secondOpinion && this.doubt) || this.main;
     const boundedUserPrompt = String(userPrompt).slice(0, maxInputChars);
-    const cacheKey = `json::${createHash('sha256').update(systemPrompt).update('\u0000').update(boundedUserPrompt).digest('hex')}`;
+    const cacheKey = `json::${profile.model}::${createHash('sha256').update(systemPrompt).update('\u0000').update(boundedUserPrompt).digest('hex')}`;
     const cached = this.getCachedResponse(cacheKey);
     if (cached) {
       this.metrics.cacheHits++;
@@ -172,29 +220,39 @@ export class OpenAIService {
     }
 
     let lastErr: any;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    const attempts = options.retryOnFailure === false ? 1 : 2;
+    const startedAt = Date.now();
+    for (let attempt = 0; attempt < attempts; attempt++) {
       try {
-        const resp = await axios.post(
-          this.apiUrl,
+        const resp = await this.postCompletion(
           {
-            model: this.model,
+            profile,
             messages: [
               { role: 'system', content: systemPrompt },
               { role: 'user', content: boundedUserPrompt },
             ],
             temperature: 0,
-            max_tokens: maxTokens,
-            response_format: { type: 'json_object' },
+            maxTokens,
+            extra: {
+              response_format: options.schema
+                ? { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: options.schema } }
+                : { type: 'json_object' },
+            },
           },
-          { headers: this.headers(), timeout: 8000 },
+          options.timeoutMs ?? 8000,
         );
         const content: string = resp.data.choices?.[0]?.message?.content ?? '';
         this.metrics.successfulCalls++;
+        const { prompt_tokens = 0, completion_tokens = 0, prompt_tokens_details: details } = resp.data.usage ?? {};
+        this.logger.log(
+          `[OPENAI] model=${profile.model} in=${prompt_tokens} cached=${details?.cached_tokens ?? 0} ` +
+            `written=${details?.cache_write_tokens ?? 0} out=${completion_tokens} ms=${Date.now() - startedAt}`,
+        );
         if (content) this.cacheResponse(cacheKey, content);
         return content;
       } catch (err: any) {
         lastErr = err;
-        if (attempt === 0 && this.isRetryable(err)) await this.delay(this.retryDelay(err, 400));
+        if (attempt < attempts - 1 && this.isRetryable(err)) await this.delay(400);
         else break;
       }
     }
@@ -216,7 +274,7 @@ export class OpenAIService {
         lastErr = err;
         this.logger.warn(`OpenAI API attempt ${attempt + 1} failed: ${err.message || err}`);
         if (!this.isRetryable(err)) break;
-        if (attempt < maxRetries - 1) await this.delay(this.retryDelay(err, 500 * (attempt + 1)));
+        if (attempt < maxRetries - 1) await this.delay(500 * (attempt + 1));
       }
     }
     throw lastErr || new Error('All retry attempts failed');
@@ -236,10 +294,9 @@ export class OpenAIService {
       { role: 'user', content: message },
     ];
 
-    const resp = await axios.post(
-      this.apiUrl,
-      { model: this.model, messages, temperature: 0.3, max_tokens: 1024, top_p: 0.8 },
-      { headers: this.headers(), timeout: 15000 },
+    const resp = await this.postCompletion(
+      { messages, temperature: 0.3, maxTokens: 1024, extra: { top_p: 0.8 } },
+      15000,
     );
     return resp.data.choices?.[0]?.message?.content || "Désolé, je n'ai pas pu générer de réponse.";
   }
@@ -251,17 +308,76 @@ export class OpenAIService {
     return { 'Content-Type': 'application/json', Authorization: `Bearer ${this.apiKey}` };
   }
 
-  /** Network errors, rate limits and server errors are worth a retry; 4xx are not. */
-  private isRetryable(err: any): boolean {
-    const status = err?.response?.status;
-    return status === undefined || status === 429 || status >= 500;
+  /** Single entry point for completions: model, parameters the model accepts, and rate limits. */
+  private async postCompletion(request: CompletionRequest, timeoutMs: number): Promise<any> {
+    let waitedMs = 0;
+    let rateLimitRetries = 0;
+    for (;;) {
+      const body = this.completionBody(request);
+      try {
+        return await axios.post(this.apiUrl, body, {
+          headers: this.headers(),
+          timeout: timeoutMs,
+        });
+      } catch (err: any) {
+        // Compared with what was sent: a simultaneous request may have learnt the same parameter meanwhile.
+        if (this.learnUnsupportedParameter(err, request.profile) && JSON.stringify(this.completionBody(request)) !== JSON.stringify(body)) continue;
+        if (err?.response?.status !== 429) throw err;
+
+        this.metrics.rateLimited++;
+        const delayMs = this.rateLimitDelay(err, rateLimitRetries);
+        const quotaExhausted = err.response.data?.error?.code === 'insufficient_quota';
+        if (quotaExhausted || rateLimitRetries >= RATE_LIMIT_MAX_RETRIES || waitedMs + delayMs > RATE_LIMIT_WAIT_BUDGET_MS) {
+          this.logger.warn(`OpenAI 429 (${quotaExhausted ? 'quota exhausted' : 'rate limit'}): giving up after ${waitedMs} ms`);
+          throw err;
+        }
+        this.logger.warn(`OpenAI 429 (rate limit): retrying in ${delayMs} ms`);
+        await this.delay(delayMs);
+        waitedMs += delayMs;
+        rateLimitRetries++;
+      }
+    }
   }
 
-  private retryDelay(err: any, fallbackMs: number): number {
-    const retryAfterSeconds = Number(err?.response?.headers?.['retry-after']);
-    return Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
-      ? Math.min(retryAfterSeconds * 1000, 2000)
-      : fallbackMs;
+  private completionBody({ profile = this.main, messages, maxTokens, temperature, extra }: CompletionRequest): Record<string, unknown> {
+    const body: Record<string, unknown> = { model: profile.model, messages, temperature, ...extra };
+    if (profile.unsupported.has('max_tokens')) {
+      body.max_completion_tokens = maxTokens + REASONING_TOKEN_ALLOWANCE;
+    } else {
+      body.max_tokens = maxTokens;
+    }
+    if (profile.reasoningEffort && !profile.unsupported.has('reasoning_effort')) body.reasoning_effort = profile.reasoningEffort;
+    if (profile.unsupported.has('temperature')) delete body.temperature;
+    if (profile.unsupported.has('top_p')) delete body.top_p;
+    if (profile.unsupported.has('response_format')) body.response_format = { type: 'json_object' };
+    return body;
+  }
+
+  /** True when the 400 names a parameter this model refuses. */
+  private learnUnsupportedParameter(err: any, profile = this.main): boolean {
+    if (err?.response?.status !== 400) return false;
+    // "response_format.json_schema"... names the same parameter.
+    const parameter = String(err.response.data?.error?.param ?? '').split('.')[0];
+    if (!['temperature', 'top_p', 'max_tokens', 'response_format', 'reasoning_effort'].includes(parameter)) return false;
+    if (profile.unsupported.has(parameter)) return true;
+    profile.unsupported.add(parameter);
+    this.logger.log(`${profile.model} does not accept this "${parameter}": calling it without`);
+    return true;
+  }
+
+  /** "retry-after" header, else the delay written in the message ("try again in 1.2s"), else exponential. */
+  private rateLimitDelay(err: any, retries: number): number {
+    const header = Number(err?.response?.headers?.['retry-after']);
+    if (Number.isFinite(header) && header > 0) return header * 1000;
+    const written = /try again in ([\d.]+)(ms|s)\b/i.exec(String(err?.response?.data?.error?.message ?? ''));
+    if (written) return Math.ceil(Number(written[1]) * (written[2].toLowerCase() === 's' ? 1000 : 1)) + 100;
+    return 1000 * 2 ** retries;
+  }
+
+  /** Network and server errors are worth a retry; 4xx are not (429 is already handled by postCompletion). */
+  private isRetryable(err: any): boolean {
+    const status = err?.response?.status;
+    return status === undefined || status >= 500;
   }
 
   // ─────────────────────────────────────────────────────────────────
@@ -334,7 +450,7 @@ export class OpenAIService {
   }
 
   // ─────────────────────────────────────────────────────────────────
-  // OCR — registration card via gpt-4o-mini Vision
+  // OCR — registration card via OpenAI Vision
   // ─────────────────────────────────────────────────────────────────
 
   /** Accepts a data URL, or raw base64 together with its mime type. */
@@ -374,10 +490,8 @@ export class OpenAIService {
     }
 
     try {
-      const response = await axios.post(
-        this.apiUrl,
+      const response = await this.postCompletion(
         {
-          model: this.model,
           messages: [
             {
               role: 'user',
@@ -388,9 +502,9 @@ export class OpenAIService {
             },
           ],
           temperature: 0.1,
-          max_tokens: 2048,
+          maxTokens: 2048,
         },
-        { headers: this.headers(), timeout: 30000 },
+        30000,
       );
 
       const text: string = response.data.choices?.[0]?.message?.content || '{}';

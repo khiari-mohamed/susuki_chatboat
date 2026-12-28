@@ -2,15 +2,20 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { SessionService } from './session.service';
 import { ClarificationService } from './clarification.service';
 import { ContextService } from './context.service';
-import { ResponseService } from './response.service';
+import { AVAILABILITY_TO_CONFIRM, ResponseService } from './response.service';
 import { SearchService } from './search.service';
 import { IntelligenceService } from '../chat/intelligence.service';
 import { OpenAIService } from '../chat/openai.service';
 import { AIQueryNormalizerService } from './ai-query-normalizer.service';
 import { AdvancedSearchService } from '../chat/advanced-search.service';
 import type { VehicleSearchScope } from '../chat/advanced-search.service';
+import { partByVersion } from '../constants/vehicle-type-aliases';
 import { VehicleModelsService } from '../constants/vehicle-models.service';
 import { SynonymsService } from '../synonyms/synonyms.service';
+import { sameLabel } from './part-decision';
+import { headOf } from './part-review';
+import { PartInterpreterService } from './part-interpreter.service';
+import type { InterpreterOutcome, InterpreterResult, LastShownPart, PendingPartQuestion } from './part-interpreter.service';
 import {
   dedupeAdjacentWords,
   extractRequestedPositions,
@@ -31,6 +36,7 @@ import {
   checkResponseAgainstCatalog,
   publicPrice,
   publicPriceSource,
+  stockIsAvailable,
   verifyProductAgainstCatalog,
 } from '../chat/catalog-verifier';
 import { hasKnownStock, isQuantityAvailable } from '../constants/business-rules.constants';
@@ -96,6 +102,49 @@ interface VerifiedAnswer {
   trace: AnswerTrace;
 }
 
+interface HistoryEntry {
+  role: string;
+  content: string;
+  metadata?: any;
+}
+
+/** One customer message, with what every circuit needs to answer it. */
+interface Turn {
+  rawMessage: string;
+  vehicle: any;
+  session: { id: string };
+  history: HistoryEntry[];
+  startTime: number;
+}
+
+/** What the customer still has to answer, saved on every bot message of the interpreter. */
+interface PendingRequests {
+  question: PendingPartQuestion | null;
+  /** Asked one by one, in this order. */
+  queue: PendingPartQuestion[];
+  /** Words quoted as not understood, to be asked once the questions are answered. */
+  words: string[];
+}
+
+/** One part that may be shown: compatible with the vehicle, chosen by the existing rules. */
+interface ResolvedPart {
+  /** The exact type of the vehicle is unknown, and only some of its types have this part: no card, no price. */
+  someTypes?: boolean;
+  outcome: Extract<InterpreterOutcome, { type: 'answer' }>;
+  product: any;
+  /** The articles behind the card `product`. */
+  versions: any[];
+  label: string;
+}
+
+/** The card says something about the availability: known stock, or left to the Comptoir with its price. */
+const canBeShown = (product: any): boolean => !!product.toConfirm || hasKnownStock(product.stock);
+
+const NOTHING_PENDING: PendingRequests = { question: null, queue: [], words: [] };
+
+/** A question left unanswered this many times is set aside, and the customer is told so. */
+const MAX_TIMES_ASKED = 2;
+
 @Injectable()
 export class ChatOrchestratorService implements OnModuleDestroy {
   private readonly logger = new Logger(ChatOrchestratorService.name);
@@ -113,6 +162,7 @@ export class ChatOrchestratorService implements OnModuleDestroy {
     private advancedSearch: AdvancedSearchService,
     private vehicleModels: VehicleModelsService,
     private synonymsService: SynonymsService,
+    private partInterpreter: PartInterpreterService,
   ) {
     this.cleanupTimer = setInterval(() => {
       this.clarificationService.cleanup();
@@ -135,10 +185,11 @@ export class ChatOrchestratorService implements OnModuleDestroy {
     metadata: Record<string, any> = {},
   ): Promise<void> {
     const part = this.contextService.getLastPart(sessionId);
+    const reference = this.contextService.getLastReference?.(sessionId);
     await this.sessionService.saveBotResponse(
       sessionId,
       response,
-      part ? { ...metadata, part } : metadata,
+      part ? { ...metadata, part, ...(reference ? { reference } : {}) } : metadata,
     );
   }
 
@@ -198,6 +249,9 @@ export class ChatOrchestratorService implements OnModuleDestroy {
         referenceType: r.referenceType ?? null,
       })),
       identificationSource: p.identificationSource ?? null,
+      /** Printed price: a range when several articles share the card. */
+      price: p.toConfirm || isQuantityAvailable(this.formatStock(p.stock)?.stockConsolide) ? this.responseService.getPrice(p) : null,
+      ...(p.toConfirm ? { availability: AVAILABILITY_TO_CONFIRM } : {}),
       // Carry the internal relevance score through for debug visibility.
       score: p.score ?? undefined,
     };
@@ -288,6 +342,8 @@ export class ChatOrchestratorService implements OnModuleDestroy {
     allowIdentityNotApplicable?: boolean;
     build: (shownProducts: any[]) => string;
     requireUnderstanding?: boolean;
+    /** The customer gave the reference itself: no name to compare. */
+    byReference?: boolean;
     chooseProduct?: (products: any[]) => any;
   }): Promise<VerifiedAnswer> {
     const { message, interpretation, vehicle } = options;
@@ -329,14 +385,18 @@ export class ChatOrchestratorService implements OnModuleDestroy {
     };
 
     const seenReferences = new Set<string>();
-    const candidates = (options.products ?? []).filter((product) => {
+    const listed = (options.products ?? []).filter((product) => {
       if (typeof product?.reference !== 'string' || !product.reference.trim()) return false;
       const key = product.reference.trim().toUpperCase();
       if (seenReferences.has(key)) return false;
       seenReferences.add(key);
       return true;
     });
-    if (candidates.length === 0) return withheld(['no DB candidate']);
+    if (listed.length === 0) return withheld(['no DB candidate']);
+    const candidates = options.byReference || !this.partInterpreter?.acceptedProducts ? listed : await this.partInterpreter.acceptedProducts(
+      { message, name: interpretation.catalogPart ?? '', previous: interpretation.normalized === message ? undefined : interpretation.normalized }, listed.slice(0, 40),
+    );
+    if (candidates.length === 0) return withheld(['part gate: no article is exactly the requested part']);
     const vinScoped = !!(
       vehicle?.vin || vehicle?.VIN || vehicle?.numeroChassis || vehicle?.numChassis || vehicle?.chassis
     );
@@ -349,7 +409,8 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       : vehicleScoped
         ? await this.advancedSearch.resolveVehicleScope(vehicle)
         : null;
-    const exactReferenceExempt = options.requireVehicleScope === false;
+    // Without any vehicle a reference can still be looked up; with one, its fitment is always checked.
+    const exactReferenceExempt = options.requireVehicleScope === false && !vehicleScoped;
     const allowIdentityNotApplicable = options.allowIdentityNotApplicable === true;
     const compatibleTypeCodes = exactReferenceExempt ? [] : (resolvedVehicleScope?.typeCodes ?? []);
     modelCode = resolvedVehicleScope?.primaryTypeCodes[0] ?? null;
@@ -533,11 +594,24 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       });
     }
 
+    // Several articles of one name: one card for all of them, never one picked in silence.
+    let card: any = null;
+    if (shownCandidates.length === 1) {
+      const nameOf = (product: any) => ({ label: this.getEffectiveText(product), partIds: [], positions: getCatalogPositions(product) });
+      const name = nameOf(shownCandidates[0].product);
+      const same = rankedCandidates.filter(({ product }) => sameLabel(nameOf(product), name));
+      const { product, versions } = this.responseService.oneCard(same.map((candidate) => candidate.product));
+      card = product;
+      shownCandidates = versions.map((version) => same.find((candidate) => candidate.product === version)!);
+    }
+    const severalVersions = card !== null && shownCandidates.length > 1 && stockIsAvailable(card);
+
     const primary = shownCandidates[0].product;
     const primaryVerification = shownCandidates[0].verification;
     // CarPro rule: availability must never be stated or implied without a
     // consolidated stock value. No stock row = redirect to the Comptoir.
-    if (shownCandidates.some(({ product }) => !hasKnownStock(product.stock ?? product))) {
+    const stockKnown = ({ product }: typeof shownCandidates[number]) => hasKnownStock(product.stock ?? product);
+    if (severalVersions ? !shownCandidates.some(stockKnown) : !shownCandidates.every(stockKnown)) {
       return withheld(['stock unknown: no consolidated stock value for every requested article'], {
         compatibility: primaryVerification.vehicle === 'confirmed' ? 'CONFIRMEE'
           : primaryVerification.vehicle === 'failed' ? 'NON_CONFORME' : 'NON_VERIFIEE',
@@ -551,7 +625,8 @@ export class ChatOrchestratorService implements OnModuleDestroy {
       });
     }
     const shownProducts = shownCandidates.map(({ product }) => product);
-    const response = options.build(shownProducts);
+    const cards = card ? [card] : shownProducts;
+    const response = severalVersions ? this.responseService.buildVersionsResponse(card, vehicle) : options.build(cards);
     const responseCheck = checkResponseAgainstCatalog(response, shownProducts);
     const decisionInput = {
       requireUnderstanding: options.requireUnderstanding ?? true,
@@ -660,7 +735,7 @@ export class ChatOrchestratorService implements OnModuleDestroy {
     return {
       accepted: true,
       response,
-      products: shownProducts,
+      products: cards,
       verification: verificationFor(aiAudit.status, [], combinedAiFlags, responseCheck.status),
       trace: buildTrace(shownProducts),
     };
@@ -803,6 +878,506 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
   }
 
   // ─────────────────────────────────────────────────────────────────
+  // Reference typed by the customer
+  // ─────────────────────────────────────────────────────────────────
+  private isExactReference(product: any, reference: string): boolean {
+    const key = (value: unknown) => String(value ?? '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    return [product.reference, ...(product.itemReferences ?? []).map((item: any) => item.referenceNo)]
+      .some((candidate) => key(candidate) === key(reference));
+  }
+
+  /**
+   * A reference found exactly in the database is a fact: no AI opinion on it. Its link
+   * with the vehicle is another fact, checked for every model before it is presented.
+   */
+  private async answerReference(turn: Turn): Promise<ProcessMessageResponse | null> {
+    const { rawMessage, vehicle, session } = turn;
+    if (!(await this.searchService.isReferenceQuery(rawMessage))) return null;
+    const reference = await this.searchService.extractReference(rawMessage);
+    const { products, scope, constraint } = await this.searchService.searchWithDiagnostics(reference, vehicle, { validate: false });
+
+    if (products.length === 0) {
+      return this.reply(turn, this.responseService.buildReferenceNotFoundResponse(reference, vehicle), 'NO_RESULTS');
+    }
+
+    const { scoped, vinScoped } = this.vehicleIdentity(vehicle);
+    const lookup: StructuredQueryInterpretation = {
+      normalized: reference, intent: 'SEARCH', catalogPart: null, catalogAliases: [],
+      positions: { axes: [], sides: [], levels: [] }, qualifiers: [], confidence: 1, uncertainty: 0,
+      isGreeting: false, isThanks: false, source: 'deterministic',
+    };
+    const exact = products.filter((product) => this.isExactReference(product, reference));
+
+    // Only the end of the reference is missing (a colour code): one article, or nothing. A close one is another article.
+    if (exact.length === 0) {
+      const key = (value: unknown) => String(value ?? '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+      const started = products.filter((product) => key(product.reference).startsWith(key(reference)));
+      if (started.length !== 1) return this.reply(turn, this.responseService.buildReferenceNotFoundResponse(reference, vehicle), 'NO_RESULTS');
+      const checked = await this.answerFromVerifiedProducts({
+        message: rawMessage, interpretation: lookup, vehicle, products: started, scope, constraint, byReference: true,
+        requireUnderstanding: false, requireVehicleScope: scoped, allowIdentityNotApplicable: true,
+        build: (shown) => this.responseService.buildReferenceResponse(shown[0].reference, shown[0], vehicle),
+      });
+      return this.reply(turn, checked.response, checked.accepted ? 'PARTS_SEARCH' : 'SECURISATION', {
+        products: checked.products, verification: checked.verification, trace: checked.trace,
+      });
+    }
+
+    const vehicleResolved = !!scope?.active && !(vinScoped && scope.typeCodeSource === 'model-map');
+    const checked = exact.map((product) => ({
+      product,
+      verification: verifyProductAgainstCatalog(product, { catalogPart: null, positions: lookup.positions, qualifiers: [] }, {
+        scoped, compatibleTypeCodes: vehicleResolved ? scope.typeCodes : [],
+      }),
+    }));
+    const usable = checked.filter(({ verification }) => verification.vehicle === (scoped ? 'confirmed' : 'not-applicable'));
+    const pool = usable.length > 0 ? usable : checked;
+    const primary = this.responseService.selectPrimaryProduct(pool.map(({ product }) => product)) ?? pool[0].product;
+    const { verification } = pool.find(({ product }) => product === primary) ?? pool[0];
+    const trace: AnswerTrace = {
+      identifiedPart: this.getEffectiveText(primary),
+      modelCode: scope?.primaryTypeCodes[0] ?? null,
+      proposedReferences: [{ reference: primary.reference, designation: this.getEffectiveText(primary) }],
+    };
+    const verified = (reasons: string[], stockPrice: CheckStatus): AnswerVerification => ({
+      compatibility: verification.vehicle === 'confirmed' ? 'CONFIRMEE'
+        : verification.vehicle === 'failed' ? 'NON_CONFORME' : 'NON_VERIFIEE',
+      checks: {
+        identity: 'confirmed', position: 'not-applicable', qualifiers: 'not-applicable',
+        vehicle: verification.vehicle, stockPrice,
+      },
+      reasons, aiAudit: 'skipped', aiFlags: { effective: [], ignored: [] },
+    });
+
+    if (usable.length === 0) {
+      const response = this.responseService.buildReferenceUnconfirmedResponse(primary, vehicle);
+      return this.reply(turn, response, 'SECURISATION', { verification: verified(verification.issues, 'not-applicable'), trace });
+    }
+    if (!hasKnownStock(primary.stock)) {
+      const response = this.responseService.buildUnknownStockResponse(vehicle);
+      return this.reply(turn, response, 'SECURISATION', {
+        verification: verified(['stock unknown: no consolidated stock value for this article'], 'not-applicable'), trace,
+      });
+    }
+    this.contextService.setLastPart(session.id, this.getEffectiveText(primary), primary.reference);
+    return this.reply(turn, this.responseService.buildReferenceResponse(reference, primary, vehicle), 'PARTS_SEARCH', {
+      products: [primary], verification: verified([], 'confirmed'), trace,
+    });
+  }
+
+  // ─────────────────────────────────────────────────────────────────
+  // Closed-list interpreter (docs/PLAN.md, section 2)
+  // ─────────────────────────────────────────────────────────────────
+  /** Null = the previous circuit must answer (interpreter off, vehicle not resolved, AI unavailable). */
+  private async answerWithInterpreter(turn: Turn): Promise<ProcessMessageResponse | null> {
+    const { rawMessage, vehicle, session, history } = turn;
+    if (!this.partInterpreter?.isEnabled()) return null;
+    const { scoped, vinScoped } = this.vehicleIdentity(vehicle);
+    if (!scoped) return null;
+    const scope = await this.advancedSearch.resolveVehicleScope(vehicle);
+    if (!scope.active || (vinScoped && scope.typeCodeSource === 'model-map')) return null;
+
+    const lastBot = [...history].reverse().find((entry) => entry.role !== 'user')?.metadata ?? {};
+    let pending = this.pendingRequests(history);
+    const result = await this.partInterpreter.interpret({
+      message: rawMessage, history, scope, pending: pending.question, lastShown: this.lastShownParts(session.id, history),
+    });
+    if (!result) return null;
+    this.clarificationService.clearPending(session.id);
+    // No part is ever shown without its control: when the AI is down, the Comptoir answers.
+    if (result.unavailable) return this.reply(turn, this.responseService.buildSecurisationResponse(vehicle), 'SECURISATION', { saved: this.savedRequests(pending) });
+    // The customer asks for something else: the questions left without answer are dropped.
+    if (!this.keepsQuestions(result)) pending = NOTHING_PENDING;
+
+    const [only] = result.requests;
+    const simple = result.requests.length === 1 && result.unknown.length + result.postponed.length + pending.queue.length + pending.words.length === 0
+      && (result.answered || !pending.question);
+    if (!simple) return this.answerSeveral(turn, result, pending, scope);
+
+    const { outcome } = only;
+    switch (outcome.type) {
+      case 'text':
+        return this.replyWithText(turn, outcome.kind);
+      case 'answer': {
+        const answer = await this.answerChosenPart(turn, outcome, scope);
+        if (answer) return answer;
+        break;
+      }
+      case 'ask': {
+        const question = this.questionOf(only, outcome, pending.question);
+        return this.reply(turn, this.questionText(question, vehicle), 'CLARIFICATION_NEEDED', {
+          productsFound: question.labels.length, saved: this.savedRequests({ question, queue: [], words: [] }),
+        });
+      }
+    }
+
+    if (outcome.type === 'unverified') return this.reply(turn, this.responseService.buildSecurisationResponse(vehicle), 'SECURISATION', { saved: this.savedRequests(NOTHING_PENDING) });
+
+    // "how much?" about a part that was just declared absent.
+    if (outcome.type === 'none' && outcome.followUp && Array.isArray(lastBot.someTypesParts)) return this.replyForSomeTypes(turn, lastBot.someTypesParts as string[]);
+    const absent = outcome.type === 'absent' ? [outcome.part] : outcome.type === 'none' && outcome.followUp && Array.isArray(lastBot.absentParts) ? lastBot.absentParts as string[] : [];
+    if (absent.length > 0) {
+      return this.reply(turn, this.responseService.buildAbsentPartResponse(absent, vehicle), 'NO_RESULTS', {
+        saved: { ...this.savedRequests({ question: null, queue: [], words: [] }), absentParts: absent },
+      });
+    }
+
+    // Nothing usable: ask to rephrase, always with the same words and the number of the Comptoir.
+    return this.reply(turn, this.responseService.buildReformulationResponse(vehicle, only.unknown), 'CLARIFICATION_NEEDED', { saved: this.savedRequests(NOTHING_PENDING) });
+  }
+
+  // ─── several requests, one conversation ─────────────────────────
+  /** Questions still open: they survive a reference typed meanwhile, but not a question of the previous circuit. */
+  private pendingRequests(history: HistoryEntry[]): PendingRequests {
+    for (const { role, metadata } of [...history].reverse()) {
+      if (role === 'user') continue;
+      if (metadata && 'partQuestion' in metadata) {
+        const valid = (entry: any): entry is PendingPartQuestion => Array.isArray(entry?.labels) && entry.labels.length > 0;
+        return {
+          question: valid(metadata.partQuestion) ? metadata.partQuestion : null,
+          queue: (metadata.partQueue ?? []).filter(valid),
+          words: metadata.partWords ?? [],
+        };
+      }
+      if (metadata?.intent === 'CLARIFICATION_NEEDED') break;
+    }
+    return { question: null, queue: [], words: [] };
+  }
+
+  private savedRequests({ question, queue, words }: PendingRequests): Record<string, unknown> {
+    return { partQuestion: question, partQueue: queue, partWords: words };
+  }
+
+  private questionOf(
+    { name, unknown }: { name: string; unknown: string[] },
+    outcome: Extract<InterpreterOutcome, { type: 'ask' }>,
+    previous: PendingPartQuestion | null,
+  ): PendingPartQuestion {
+    const question: PendingPartQuestion = {
+      labels: outcome.choices.map(({ label }) => label), partIds: outcome.choices.flatMap(({ partIds }) => partIds), wantsPrice: outcome.wantsPrice, wantsStock: outcome.wantsStock,
+      name, understood: outcome.understood, position: outcome.position, unknown, asked: 1,
+    };
+    return previous && this.sameQuestion(question, previous) ? { ...previous, unknown, asked: 1 } : question;
+  }
+
+  private questionText(question: PendingPartQuestion, vehicle: any): string {
+    const unknown = question.unknown ?? [];
+    const text = this.responseService.buildPartQuestion(question.labels, vehicle);
+    return unknown.length > 0 ? `${this.responseService.buildUnknownWordsNotice(unknown)}\n\n${text}` : text;
+  }
+
+  private sameQuestion(a: PendingPartQuestion, b: PendingPartQuestion | null): boolean {
+    return b !== null && a.labels.join('|') === b.labels.join('|');
+  }
+
+  /** A question waits for its answer, or for a message that says nothing; any other request, or a question about the shop, ends it. */
+  private keepsQuestions(result: InterpreterResult): boolean {
+    return result.answered || result.declined
+      || result.requests.every(({ outcome }) => outcome.type === 'none' || (outcome.type === 'text' && ['greeting', 'thanks', 'unclear', 'not_a_part'].includes(outcome.kind)));
+  }
+
+  /** The sure parts together, what was not understood, then one question; the others wait for their turn. */
+  private async answerSeveral(turn: Turn, result: InterpreterResult, pending: PendingRequests, scope: VehicleSearchScope): Promise<ProcessMessageResponse> {
+    const { vehicle, session } = turn;
+    const shown: ResolvedPart[] = [];
+    const missing: string[] = [];
+    const absent: string[] = [];
+    const someTypes: string[] = [];
+    let unverified = false;
+    const questions: PendingPartQuestion[] = [];
+    const words = [...result.unknown];
+    const texts = new Map<string, string>();
+    for (const { name, outcome, unknown } of result.requests) {
+      switch (outcome.type) {
+        case 'answer': {
+          const part = await this.resolvePart(outcome, scope);
+          if (part?.someTypes) someTypes.push(part.label);
+          else if (part) shown.push(part);
+          else missing.push(name);
+          break;
+        }
+        case 'ask': {
+          const question = this.questionOf({ name, unknown }, outcome, pending.question);
+          if (!questions.some((other) => this.sameQuestion(question, other))) questions.push(question);
+          break;
+        }
+        case 'absent':
+          absent.push(outcome.part);
+          break;
+        case 'text':
+          // Next to real parts, an object that is not one is only named as missing.
+          if (outcome.kind === 'not_a_part' && result.requests.length > 1) missing.push(name);
+          else texts.set(outcome.kind, this.fixedText(outcome.kind, vehicle).text);
+          break;
+        default:
+          if (unknown.length > 0) words.push(...unknown);
+          // "how much?" before the question is answered: the question comes back, nothing is missing.
+          else if (outcome.type === 'unverified') unverified = true;
+          else if (!(outcome.followUp && pending.question)) missing.push(name);
+      }
+    }
+
+    // The question just asked comes after what the customer talks about now.
+    const waiting = [...pending.queue];
+    const asked = pending.question;
+    if (asked && !questions.some((question) => this.sameQuestion(question, asked)) && !result.answered && !result.declined) {
+      waiting.unshift({ ...asked, unknown: [], asked: (asked.asked ?? 1) + 1 });
+    }
+    const all = [...questions, ...waiting.filter((question) => !questions.some((other) => this.sameQuestion(question, other)))];
+    const setAside = all.filter((question) => (question.asked ?? 1) > MAX_TIMES_ASKED);
+    if (asked && result.declined) setAside.unshift(asked);
+    const [question = null, ...queue] = all.filter((entry) => !setAside.includes(entry));
+
+    const products = [...new Map(shown.map((part) => [part.product.reference ?? part.label, part])).values()];
+    const known = products.filter(({ product }) => canBeShown(product));
+    const articlesOf = (parts: ResolvedPart[]) => parts.flatMap(({ versions }) => versions).filter(canBeShown);
+    const sections: string[] = [];
+    let verified: 'confirmed' | 'failed' | null = null;
+    if (products.length > 0) {
+      const text = products.length === 1
+        ? this.partText(products[0], vehicle)
+        : this.responseService.buildPartListResponse(products.map(({ product, versions, outcome }) => ({ product, versions, positionUnspecified: outcome.positionUnspecified })), vehicle);
+      verified = checkResponseAgainstCatalog(text, articlesOf(known)).status === 'failed' ? 'failed' : 'confirmed';
+      sections.push(verified === 'failed' ? this.responseService.buildSecurisationResponse(vehicle) : this.withUnderstood(products, text));
+    }
+    const visible = verified === 'confirmed' ? known : [];
+    const newWords = [...new Set(words)];
+    // A reply that nobody understands is about the question itself, which is asked again: nothing to come back to.
+    const noise = asked !== null && question !== null && this.sameQuestion(question, asked) && result.requests.every(({ outcome }) => outcome.type === 'none');
+    const laterWords = [...new Set([...pending.words, ...(noise ? [] : newWords)])];
+    sections.push(...texts.values());
+    if (unverified) sections.push(this.responseService.buildSecurisationResponse(vehicle));
+    if (someTypes.length > 0) sections.push(this.responseService.buildSomeVersionsResponse([...new Set(someTypes)], vehicle));
+    if (absent.length > 0) sections.push(this.responseService.buildAbsentPartResponse([...new Set(absent)], vehicle));
+    if (missing.length > 0) sections.push(this.responseService.buildMissingPartsNotice([...new Set(missing)]));
+    if (result.postponed.length > 0) sections.push(this.responseService.buildPostponedNotice(result.postponed));
+    for (const { name, labels } of setAside) sections.push(this.responseService.buildSetAsideNotice(name || labels[0]));
+    if (question) {
+      if (newWords.length > 0) {
+        sections.push(noise ? this.responseService.buildUnknownWordsNotice(newWords) : this.responseService.buildUnknownWordsQuestion(newWords, true));
+      }
+      sections.push(this.questionText(question, vehicle));
+      if (queue.length > 0) sections.push(this.responseService.buildQueueNotice(queue.map(({ name, labels }) => name || labels[0])));
+    } else if (laterWords.length > 0) {
+      sections.push(this.responseService.buildUnknownWordsQuestion(laterWords));
+    }
+    if (result.declined && !question && result.requests.length === 0) sections.push('Quelle pièce recherchez-vous ?');
+    if (sections.length === 0) sections.push(this.responseService.buildReformulationResponse(vehicle));
+
+    for (const part of visible) {
+      this.contextService.setLastPart(session.id, part.label, this.onlyReference(part));
+      this.contextService.setLastQuery(session.id, part.label);
+    }
+    const asks = question !== null || laterWords.length > 0;
+    const intent = visible.length > 0 ? 'PARTS_SEARCH'
+      : asks ? 'CLARIFICATION_NEEDED'
+        : products.length > 0 ? 'SECURISATION'
+          : unverified || someTypes.length > 0 ? 'SECURISATION' : missing.length + absent.length > 0 ? 'NO_RESULTS'
+            : texts.size > 0 ? this.fixedText([...texts.keys()][0] as any, vehicle).intent : 'CLARIFICATION_NEEDED';
+    return this.reply(turn, sections.join('\n\n'), intent, {
+      products: visible.map(({ product }) => product),
+      productsFound: visible.length || (question?.labels.length ?? 0),
+      ...(products.length > 0 ? {
+        verification: {
+          compatibility: 'CONFIRMEE' as const,
+          checks: {
+            identity: 'confirmed' as const, qualifiers: 'not-applicable' as const, vehicle: 'confirmed' as const,
+            position: products.some(({ outcome }) => outcome.positionUnspecified) ? 'unverifiable' as const : 'confirmed' as const,
+            stockPrice: verified ?? 'not-applicable' as const,
+          },
+          reasons: products.filter((part) => !known.includes(part)).map(({ product }) => `stock unknown: ${product.reference}`),
+          aiAudit: 'skipped' as const, aiFlags: { effective: [], ignored: [] },
+        },
+        trace: {
+          identifiedPart: products.map(({ label }) => label).join(' + '),
+          modelCode: scope.primaryTypeCodes[0] ?? null,
+          proposedReferences: products.flatMap(({ versions }) => versions.map((product) => ({ reference: product.reference, designation: this.getEffectiveText(product) }))),
+        },
+      } : {}),
+      saved: {
+        ...this.savedRequests({ question, queue, words: question ? laterWords : [] }),
+        ...(visible.length === 0 && absent.length > 0 ? { absentParts: absent } : {}),
+        ...(visible.length === 0 && someTypes.length > 0 ? { someTypesParts: someTypes } : {}),
+        ...(visible.length === 1 ? { shownIds: visible[0].outcome.choice.partIds } : {}),
+        ...(visible.length > 1 ? { parts: visible.map((part) => ({ label: part.label, reference: this.onlyReference(part), partIds: part.outcome.choice.partIds })) } : {}),
+      },
+    });
+  }
+
+  /** The part or parts of the last answer; a message that showed several keeps them together. */
+  private lastShownParts(sessionId: string, history: HistoryEntry[]): LastShownPart[] {
+    const bots = [...history].reverse().filter(({ role }) => role !== 'user');
+    // The customer last asked for a part that does not exist: "how much?" is not about the part before it.
+    if (Array.isArray(bots[0]?.metadata?.absentParts) || Array.isArray(bots[0]?.metadata?.someTypesParts)) return [];
+    const several = bots.find(({ metadata }) => metadata?.parts || metadata?.intent === 'PARTS_SEARCH')?.metadata?.parts;
+    if (Array.isArray(several)) return several;
+    const last = this.lastShownPart(sessionId, history);
+    const shownIds = bots.find(({ metadata }) => metadata?.shownIds)?.metadata?.shownIds;
+    return last ? [{ ...last, ...(Array.isArray(shownIds) ? { partIds: shownIds } : {}) }] : [];
+  }
+
+  private lastShownPart(sessionId: string, history: HistoryEntry[]): LastShownPart | null {
+    const label = this.contextService.getLastPart(sessionId);
+    if (label) return { label, reference: this.contextService.getLastReference(sessionId) };
+    const saved = [...history].reverse().find((entry) => entry.role !== 'user' && entry.metadata?.part)?.metadata;
+    return saved ? { label: saved.part, reference: saved.reference } : null;
+  }
+
+  private replyWithText(turn: Turn, kind: Extract<InterpreterOutcome, { type: 'text' }>['kind']): Promise<ProcessMessageResponse> {
+    const { text, intent } = this.fixedText(kind, turn.vehicle);
+    return this.reply(turn, text, intent, { saved: this.savedRequests({ question: null, queue: [], words: [] }) });
+  }
+
+  private fixedText(kind: Extract<InterpreterOutcome, { type: 'text' }>['kind'], vehicle: any): { text: string; intent: string } {
+    switch (kind) {
+      case 'greeting':
+        return { text: this.responseService.buildGreetingResponse(), intent: 'GREETING' };
+      case 'thanks':
+        return { text: this.responseService.buildThanksResponse(), intent: 'THANKS' };
+      case 'service':
+        return { text: this.responseService.buildServiceQuestionResponse(), intent: 'SERVICE_QUESTION' };
+      case 'diagnostic':
+        return { text: this.responseService.buildDiagnosticRedirectResponse(), intent: 'DIAGNOSTIC_REDIRECT' };
+      default:
+        return { text: this.responseService.buildNotAPartResponse(vehicle), intent: 'NOT_A_PART' };
+    }
+  }
+
+  /** Article of this label that fits the vehicle, by the existing rules. Null when none can back the answer. */
+  private async resolvePart(outcome: Extract<InterpreterOutcome, { type: 'answer' }>, scope: VehicleSearchScope): Promise<ResolvedPart | null> {
+    const parts = await this.advancedSearch.loadCompatibleParts(outcome.choice.partIds, scope);
+    const noPosition = { axes: [], sides: [], levels: [] };
+    const found = partByVersion(parts, (part) => (part.fitments ?? []).map(({ typeCode }) => typeCode), scope.typeCodes);
+    if (found.presence === 'some') {
+      const [product] = found.articles;
+      return { outcome, product, versions: found.articles, label: outcome.choice.label, someTypes: true };
+    }
+    if (found.presence === 'versions') {
+      const { product, versions } = this.responseService.oneCardByType(found.byType);
+      return { outcome, product, versions, label: this.getEffectiveText(product) };
+    }
+    const compatible = found.articles.filter((part) => verifyProductAgainstCatalog(
+      part, { catalogPart: null, positions: noPosition, qualifiers: [] }, { scoped: true, compatibleTypeCodes: scope.typeCodes },
+    ).vehicle === 'confirmed');
+    const pinned = compatible.filter((part) => part.reference === outcome.reference);
+    if (compatible.length === 0) return null;
+    const { product, versions } = this.responseService.oneCard(pinned.length > 0 ? pinned : compatible);
+    return { outcome, product, versions, label: this.getEffectiveText(product) };
+  }
+
+  private replyForSomeTypes(turn: Turn, parts: string[]): Promise<ProcessMessageResponse> {
+    return this.reply(turn, this.responseService.buildSomeVersionsResponse(parts, turn.vehicle), 'SECURISATION', {
+      saved: { ...this.savedRequests(NOTHING_PENDING), someTypesParts: parts },
+    });
+  }
+
+  /** The article to keep in memory: none when the customer still has to be told which version is his. */
+  private onlyReference({ product }: ResolvedPart): string | undefined {
+    return product.reference ?? undefined;
+  }
+
+  private partText({ outcome, product, versions, label }: ResolvedPart, vehicle: any): string {
+    if (!canBeShown(product)) return this.responseService.buildUnknownStockResponse(vehicle);
+    const text = product.byType || (versions.length > 1 && stockIsAvailable(product)) ? this.responseService.buildVersionsResponse(product, vehicle) : outcome.wantsPrice
+      ? this.responseService.buildPriceResponse([product], vehicle)
+      : outcome.wantsStock && outcome.followUp
+        ? this.responseService.buildStockCheckResponse(label, product, vehicle)
+        : this.responseService.buildProductResponse([product], vehicle);
+    return outcome.positionUnspecified ? this.responseService.withUnspecifiedPosition(text) : text;
+  }
+
+  /** Opens the reply with the catalog name of the parts that only the two AI models understood. */
+  private withUnderstood(parts: ResolvedPart[], text: string): string {
+    return this.responseService.withUnderstoodParts(parts.filter(({ outcome }) => outcome.understoodByAi).map(({ label }) => label), text);
+  }
+
+  /** Price, stock and compatibility rules are the existing ones. Null when no article can back the answer. */
+  private async answerChosenPart(
+    turn: Turn,
+    outcome: Extract<InterpreterOutcome, { type: 'answer' }>,
+    scope: VehicleSearchScope,
+  ): Promise<ProcessMessageResponse | null> {
+    const { vehicle, session } = turn;
+    const resolved = await this.resolvePart(outcome, scope);
+    if (!resolved) return null;
+    if (resolved.someTypes) return this.replyForSomeTypes(turn, [resolved.label]);
+    const { product: primary, versions, label } = resolved;
+    const trace: AnswerTrace = {
+      identifiedPart: label,
+      modelCode: scope.primaryTypeCodes[0] ?? null,
+      proposedReferences: versions.map((product) => ({ reference: product.reference, designation: this.getEffectiveText(product) })),
+    };
+    const verification = (reasons: string[], stockPrice: CheckStatus): AnswerVerification => ({
+      compatibility: 'CONFIRMEE',
+      checks: {
+        identity: 'confirmed', position: outcome.positionUnspecified ? 'unverifiable' : 'confirmed',
+        qualifiers: 'not-applicable', vehicle: 'confirmed', stockPrice,
+      },
+      reasons, aiAudit: 'skipped', aiFlags: { effective: [], ignored: [] },
+    });
+    if (!canBeShown(primary)) {
+      return this.reply(turn, this.withUnderstood([resolved], this.responseService.buildUnknownStockResponse(vehicle)), 'SECURISATION', {
+        verification: verification(['stock unknown: no consolidated stock value for this article'], 'not-applicable'), trace,
+        saved: this.savedRequests({ question: null, queue: [], words: [] }),
+      });
+    }
+
+    const response = this.partText(resolved, vehicle);
+    const check = checkResponseAgainstCatalog(response, versions);
+    if (check.status === 'failed') {
+      return this.reply(turn, this.responseService.buildSecurisationResponse(vehicle), 'SECURISATION', {
+        verification: verification(check.issues, 'failed'), trace,
+      });
+    }
+    this.contextService.setLastPart(session.id, label, this.onlyReference(resolved));
+    this.contextService.setLastQuery(session.id, label);
+    return this.reply(turn, this.withUnderstood([resolved], response), 'PARTS_SEARCH', {
+      products: [primary], verification: verification([], 'confirmed'), trace, confidence: outcome.confidence,
+      saved: { ...this.savedRequests(NOTHING_PENDING), shownIds: outcome.choice.partIds },
+    });
+  }
+
+  /** Saves both sides of the turn and builds the API answer (same shape as the previous circuit). */
+  private async reply(
+    { rawMessage, session, history, startTime }: Turn,
+    response: string,
+    intent: string,
+    details: {
+      products?: any[];
+      productsFound?: number;
+      verification?: AnswerVerification;
+      trace?: AnswerTrace;
+      confidence?: number;
+      saved?: Record<string, unknown>;
+    } = {},
+  ): Promise<ProcessMessageResponse> {
+    const products = details.products ?? [];
+    const productsFound = details.productsFound ?? products.length;
+    const redirectedToCounter = intent === 'SECURISATION' || intent === 'NO_RESULTS';
+    const userMessageId = await this.sessionService.saveUserMessage(session.id, rawMessage);
+    await this.saveBot(session.id, response, { intent, productsFound, ...details.saved });
+    return {
+      response,
+      sessionId: session.id,
+      products: products.map((product) => this.mapProductForResponse(product)),
+      confidence: redirectedToCounter ? 'LOW' : intent === 'CLARIFICATION_NEEDED' ? 'MEDIUM' : 'HIGH',
+      ...(details.confidence !== undefined ? { confidenceScore: Math.round(details.confidence * 100) } : {}),
+      suggestions: [],
+      intent,
+      metadata: {
+        productsFound,
+        conversationLength: history.length,
+        queryClarity: 0,
+        duration: Date.now() - startTime,
+        userMessageId,
+        verification: details.verification,
+        trace: details.trace,
+        redirectedToCounter,
+      },
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────────
   // MAIN processMessage
   // ─────────────────────────────────────────────────────────────────
   async processMessage(
@@ -811,7 +1386,13 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
     sessionId?: string,
   ): Promise<ProcessMessageResponse> {
     const startTime = Date.now();
-    // Repair typos first: the preflight search, follow-up detection and AI all see the corrected words.
+    const session = await this.sessionService.getOrCreate(sessionId, vehicle);
+    const previousHistory = await this.sessionService.getHistory(session.id);
+    const turn: Turn = { rawMessage, vehicle, session, history: previousHistory, startTime };
+    const direct = (await this.answerReference(turn)) ?? (await this.answerWithInterpreter(turn));
+    if (direct) return direct;
+
+    // Previous circuit. Repair typos first: the preflight search, follow-up detection and AI all see the corrected words.
     const repaired = await this.aiNormalizer.repairTypos(rawMessage, vehicle);
     const exactCatalogPart = await this.synonymsService?.findCatalogDesignationInText?.(repaired) ?? null;
     const message = exactCatalogPart
@@ -819,8 +1400,6 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       : await this.translateKnownDialect(repaired);
 
     // Resolve context and vehicle-compatible candidates before interpretation.
-    const session = await this.sessionService.getOrCreate(sessionId, vehicle);
-    const previousHistory = await this.sessionService.getHistory(session.id);
     const context = await this.contextService.get(session.id);
     const conversationHistory = previousHistory;
     const lastPartFromContext = this.contextService.getLastPart(session.id) ?? context.lastPart;
@@ -887,25 +1466,22 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       vehicle,
       { validate: false },
     );
-    const isReferenceRequest = this.searchService.isReferenceQuery(message);
     let compatibleCandidates: CompatiblePartCandidate[] | undefined;
-    if (!isReferenceRequest) {
-      if (!preflightSearch.scope?.active) {
-        compatibleCandidates = [];
-      } else if (preflightSearch.products.length > 0) {
-        compatibleCandidates = preflightSearch.products.map((product) => ({
-          reference: product.reference,
-          designation: product.designation2 || product.designation || product.reference,
-        }));
-      }
-      // An empty preflight is a retrieval miss, not proof that the VIN has no
-      // valid article. Leave the concept list unrestricted so the normalizer
-      // can repair the query; the second search still applies the VIN fitment
-      // filter and answerFromVerifiedProducts independently verifies the row.
+    if (!preflightSearch.scope?.active) {
+      compatibleCandidates = [];
+    } else if (preflightSearch.products.length > 0) {
+      compatibleCandidates = preflightSearch.products.map((product) => ({
+        reference: product.reference,
+        designation: product.designation2 || product.designation || product.reference,
+      }));
     }
+    // An empty preflight is a retrieval miss, not proof that the VIN has no
+    // valid article. Leave the concept list unrestricted so the normalizer
+    // can repair the query; the second search still applies the VIN fitment
+    // filter and answerFromVerifiedProducts independently verifies the row.
     const userMessageId = await this.sessionService.saveUserMessage(session.id, rawMessage);
 
-    const hasVehiclePartRequest = !isReferenceRequest && (
+    const hasVehiclePartRequest = (
       this.synonymsService.isKnownAutomotiveTerm(preflightQuery) ||
       preflightSearch.products.length > 0 ||
       isRawClarificationAnswer
@@ -1210,7 +1786,7 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
 
         let response = this.responseService.buildSecurisationResponse(vehicle);
         let resolvedIntent = 'SECURISATION';
-        let productToReturn: any = null;
+        let productsToReturn: any[] = [];
         let clarifiedVerification: AnswerVerification | undefined;
         let clarifiedTrace: AnswerTrace | undefined;
         if (primaryProduct) {
@@ -1243,7 +1819,7 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
           clarifiedVerification = checked.verification;
           clarifiedTrace = checked.trace;
           if (checked.accepted) {
-            productToReturn = this.mapProductForResponse(checked.products[0]);
+            productsToReturn = checked.products.map((product) => this.mapProductForResponse(product));
             const verifiedPart = checked.products[0];
             this.contextService.setLastPart(
               session.id,
@@ -1252,16 +1828,16 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
             resolvedIntent = 'PARTS_SEARCH';
           }
         }
-        if (!productToReturn) {
+        if (productsToReturn.length === 0) {
           this.logger.log('[SECURISATION] Clarified answer withheld by catalog verification');
         }
 
-        await this.saveBot(session.id, response, { intent: resolvedIntent, productsFound: productToReturn ? 1 : 0 });
+        await this.saveBot(session.id, response, { intent: resolvedIntent, productsFound: productsToReturn.length });
         return {
           response,
           sessionId:  session.id,
-          products:   productToReturn ? [productToReturn] : [],
-          confidence: productToReturn ? 'HIGH' : 'LOW',
+          products:   productsToReturn,
+          confidence: productsToReturn.length > 0 ? 'HIGH' : 'LOW',
           intent:     resolvedIntent,
           metadata:   {
             productsFound: products.length,
@@ -1397,67 +1973,6 @@ Allowed flag types: PART_IDENTITY, POSITION, QUALIFIER, VEHICLE, PRICE_STOCK. Ne
       const response = this.responseService.buildServiceQuestionResponse();
       await this.saveBot(session.id, response, { intent: 'SERVICE_QUESTION' });
       return { response, sessionId: session.id, products: [], confidence: 'HIGH', intent: 'SERVICE_QUESTION', metadata: { productsFound: 0, conversationLength: conversationHistory.length, queryClarity: 0 } };
-    }
-
-    // 7. Reference search
-    if (this.searchService.isReferenceQuery(processedMessage)) {
-      const reference  = this.searchService.extractReference(processedMessage);
-      const referenceSearch = await this.searchService.searchWithDiagnostics(processedMessage, vehicle);
-      const refProducts = referenceSearch.products;
-
-      if (refProducts.length > 0) {
-        const referenceCandidate = this.responseService.selectPrimaryProduct(refProducts) ?? refProducts[0];
-        const candidateDesignation = String(
-          referenceCandidate.designation2 || referenceCandidate.designation || '',
-        );
-        const exactDesignationMentioned = candidateDesignation.length > 0 &&
-          ` ${normalizeForMatch(rawMessage)} `.includes(` ${normalizeForMatch(candidateDesignation)} `);
-        const referenceInterpretation: StructuredQueryInterpretation = exactDesignationMentioned
-          ? {
-              ...normalized,
-              normalized: candidateDesignation,
-              catalogPart: candidateDesignation,
-              catalogAliases: [candidateDesignation],
-            }
-          : normalized;
-        const checkedReference = await this.answerFromVerifiedProducts({
-          message,
-          interpretation: referenceInterpretation,
-          vehicle,
-          products: refProducts,
-          scope: referenceSearch.scope,
-          constraint: referenceSearch.constraint,
-          requireUnderstanding: false,
-          requireVehicleScope: false,
-          allowIdentityNotApplicable: true,
-          build: (shown) => this.responseService.buildReferenceResponse(reference, shown[0], vehicle),
-        });
-        const response = checkedReference.response;
-        const verifiedReference = checkedReference.accepted ? checkedReference.products[0] : null;
-        const referenceProduct = checkedReference.accepted
-          ? this.mapProductForResponse(verifiedReference)
-          : null;
-        if (verifiedReference) {
-          this.contextService.setLastPart(
-            session.id,
-            String(verifiedReference.designation2 || verifiedReference.designation || verifiedReference.reference),
-          );
-        }
-        const referenceIntent = checkedReference.accepted ? 'PARTS_SEARCH' : 'SECURISATION';
-        await this.saveBot(session.id, response, { intent: referenceIntent, productsFound: referenceProduct ? 1 : 0 });
-        return {
-          response,
-          sessionId:  session.id,
-          products:   referenceProduct ? [referenceProduct] : [],
-          confidence: referenceIntent === 'PARTS_SEARCH' ? 'HIGH' : 'LOW',
-          intent:     referenceIntent,
-          metadata:   { productsFound: referenceProduct ? 1 : 0, conversationLength: conversationHistory.length, queryClarity: 10, verification: checkedReference.verification, trace: checkedReference.trace, redirectedToCounter: referenceIntent === 'SECURISATION' },
-        };
-      } else {
-        const response = this.responseService.buildReferenceNotFoundResponse(reference, vehicle);
-        await this.saveBot(session.id, response, { intent: 'NO_RESULTS' });
-        return { response, sessionId: session.id, products: [], confidence: 'LOW', intent: 'NO_RESULTS', metadata: { productsFound: 0, conversationLength: conversationHistory.length, queryClarity: 0 } };
-      }
     }
 
     // 8. Main search

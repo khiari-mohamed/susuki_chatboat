@@ -180,7 +180,7 @@ function singular(token: string): string {
   return token;
 }
 
-const COLOR_TOKENS = new Set([
+export const COLOR_TOKENS: ReadonlySet<string> = new Set([
   'rouge', 'rouges',
   'bleu', 'bleue', 'bleus', 'bleues',
   'vert', 'verte', 'verts', 'vertes',
@@ -243,13 +243,16 @@ export function compactKey(tokens: string[]): string {
   return tokens.map(singular).join('');
 }
 
-/** Normalize the mixed vehicle-type spellings found in fitment data. */
+/**
+ * One writing for a vehicle type code: "avh310 type 2", "AVH310-TYPE-2" → AVH310-TYPE2.
+ * Spaces and hyphens count only between two numbers: ARL415-2-TYPE2 is not ARL4152-TYPE2.
+ */
 export function normalizeTypeCode(code: unknown): string {
-  return String(code ?? '')
-    .trim()
-    .toUpperCase()
-    .replace(/\s+/g, '-')
-    .replace(/-TYPE-/g, '-TYPE');
+  const runs: string[] = String(code ?? '').normalize('NFKC').toUpperCase().match(/\d+|[^\d\s\-\u2010-\u2015\u2212]+/g) ?? [];
+  return runs.reduce<string>((text, run) => {
+    const apart = run.startsWith('TYPE') || (/^\d/.test(run) && /\d$/.test(text));
+    return text && apart ? `${text}-${run}` : text + run;
+  }, '');
 }
 
 export function levenshtein(a: string, b: string): number {
@@ -419,7 +422,7 @@ const ENGLISH_SKIP_NEXT = new Set(['view', 'seat']);
  * English OEM designations are comma-separated ("LAMP ASSY, REAR COMB, L").
  * Only used when a part has NO French name at all.
  */
-function parseEnglishPositions(designation: string): PositionRequest {
+export function parseEnglishPositions(designation: string): PositionRequest {
   const result = emptyRequest();
   const fields = (designation ?? '')
     .toString()

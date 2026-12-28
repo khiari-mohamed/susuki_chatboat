@@ -93,7 +93,7 @@ interface TunisianRules {
 
 const AI_WINDOW_SIZE = 100;
 const AI_MIN_SAMPLE = 20; // don't trip on tiny samples
-const AI_REJECTION_THRESHOLD = 0.3;
+const AI_ERROR_THRESHOLD = 0.3;
 const AI_CIRCUIT_COOLDOWN_MS = 60_000;
 const MAX_PROMPT_CANDIDATES = 40;
 const MAX_CONCEPT_CHECKS = 5;
@@ -216,7 +216,7 @@ export class AIQueryNormalizerService {
   private readonly logger = new Logger(AIQueryNormalizerService.name);
   private aiOutcomes: boolean[] = [];
   private circuitOpenUntil = 0;
-  private lastTripRejectionRate = 0;
+  private lastTripErrorRate = 0;
   private stats: NormalizationStats = { ...INITIAL_STATS };
   private readonly candidateIndexCache = new WeakMap<object, CandidateIndex>();
   private tunisianRules: TunisianRules | null = null;
@@ -227,29 +227,30 @@ export class AIQueryNormalizerService {
   ) {}
 
   // ─────────────────────────────────────────────────────────────────
-  // Circuit breaker: when the AI's recent output keeps failing validation
-  // it is skipped for a cooldown, then the window is reset and it is retried.
+  // Circuit breaker: when recent AI calls keep failing technically (timeout, HTTP
+  // error, unreadable JSON) the AI is skipped for a cooldown, then retried. An answer
+  // rejected by validation is not a failure: it must not cut the AI for every customer.
   // ─────────────────────────────────────────────────────────────────
 
-  private recordAiOutcome(accepted: boolean): void {
-    this.aiOutcomes.push(accepted);
+  private recordAiOutcome(answered: boolean): void {
+    this.aiOutcomes.push(answered);
     if (this.aiOutcomes.length > AI_WINDOW_SIZE) this.aiOutcomes.shift();
   }
 
-  private rejectionRate(): number {
+  private aiErrorRate(): number {
     if (this.aiOutcomes.length === 0) return 0;
-    return this.aiOutcomes.filter((accepted) => !accepted).length / this.aiOutcomes.length;
+    return this.aiOutcomes.filter((answered) => !answered).length / this.aiOutcomes.length;
   }
 
   private isAiCircuitOpen(): boolean {
     const now = Date.now();
     if (now < this.circuitOpenUntil) return true;
-    if (this.aiOutcomes.length >= AI_MIN_SAMPLE && this.rejectionRate() > AI_REJECTION_THRESHOLD) {
-      this.lastTripRejectionRate = this.rejectionRate();
+    if (this.aiOutcomes.length >= AI_MIN_SAMPLE && this.aiErrorRate() > AI_ERROR_THRESHOLD) {
+      this.lastTripErrorRate = this.aiErrorRate();
       this.circuitOpenUntil = now + AI_CIRCUIT_COOLDOWN_MS;
       this.aiOutcomes = [];
       this.logger.warn(
-        `⚠️ AI circuit opened (rejection rate ${(this.lastTripRejectionRate * 100).toFixed(0)}%) — ` +
+        `⚠️ AI circuit opened (error rate ${(this.lastTripErrorRate * 100).toFixed(0)}%) — ` +
         `deterministic interpretation for ${AI_CIRCUIT_COOLDOWN_MS / 1000}s`,
       );
       return true;
@@ -263,7 +264,7 @@ export class AIQueryNormalizerService {
     return {
       ...this.stats,
       aiWindowSize: this.aiOutcomes.length,
-      aiRecentRejectionRate: Number((open ? this.lastTripRejectionRate : this.rejectionRate()).toFixed(3)),
+      aiRecentErrorRate: Number((open ? this.lastTripErrorRate : this.aiErrorRate()).toFixed(3)),
       aiCircuitOpen: open,
       dbTypoMapSize: this.synonymsService.getTypoMapSize(),
     };
@@ -344,13 +345,11 @@ export class AIQueryNormalizerService {
         : DETERMINISTIC_CONFIDENCE_UNKNOWN;
     const reject = (counter: keyof NormalizationStats, reason: string): StructuredQueryInterpretation => {
       this.stats[counter]++;
-      // "Not grounded" means the rewrite was unusable, not that the model is misbehaving:
-      // the deterministic path already handles it. Only real drift counts toward the breaker.
-      if (counter !== 'aiRejectedUngrounded') this.recordAiOutcome(false);
       this.logger.warn(`⚠️ ${reason} — using deterministic interpretation`);
       return this.buildDeterministic(correctedInput, localPart, deterministicConfidence);
     };
 
+    let aiAnswered = false;
     try {
       const aiResult = await this.normalizeWithAI(
         text,
@@ -358,6 +357,8 @@ export class AIQueryNormalizerService {
         this.shortlistCandidates(text, index, context, allowedConcepts),
         compatibleParts,
       );
+      aiAnswered = true;
+      this.recordAiOutcome(true);
       const correctedText = exactCatalogPart
         ? text
         : this.applyKnownTypoCorrections(this.applyDatabaseTypoCorrections(text));
@@ -410,7 +411,6 @@ export class AIQueryNormalizerService {
             this.restoreCatalogSpelling(correctedText, guarded, candidateEvidence),
           );
       this.stats.aiAccepted++;
-      this.recordAiOutcome(true);
       this.logger.log(`✅ AI: "${text}" → "${normalized}" (${aiResult.confidence})`);
       // The part is supplied by conversation context, so a low model confidence on a price/stock follow-up
       // should not cause the answer to be withheld.
@@ -430,8 +430,8 @@ export class AIQueryNormalizerService {
         positions: extractRequestedPositions(normalized),
       };
     } catch (error: any) {
-      // Not recorded in the rejection window on purpose: a timeout says nothing
-      // about whether the AI's *output* is trustworthy.
+      // Once the AI has answered, an exception comes from our own code or the database.
+      if (!aiAnswered) this.recordAiOutcome(false);
       this.stats.aiCallError++;
       this.logger.warn(`⚠️ AI failed: ${error?.message ?? error}`);
       if (exactCatalogPart) {

@@ -29,6 +29,7 @@ export interface ConversationContext {
 
 interface SessionState {
   lastPart?: string;
+  lastReference?: string;
   lastQuery?: string;
   filters: PositionRequest[];
   touchedAt: number;
@@ -58,8 +59,15 @@ export class ContextService {
     return created;
   }
 
-  setLastPart(sessionId: string, partName: string): void {
-    this.state(sessionId).lastPart = partName;
+  /** `reference` is the exact article shown, so that "how much?" prices that one and not a namesake. */
+  setLastPart(sessionId: string, partName: string, reference?: string): void {
+    const state = this.state(sessionId);
+    state.lastPart = partName;
+    state.lastReference = reference;
+  }
+
+  getLastReference(sessionId: string): string | undefined {
+    return this.states.get(sessionId)?.lastReference;
   }
 
   getLastPart(sessionId: string): string | undefined {

@@ -13,7 +13,7 @@ import { VerificationController } from './verification.controller';
 
     await controller.verifyVin({ vin: '1HGCM82633A004352' }, request);
 
-    expect(verifyVin).toHaveBeenCalledWith('1HGCM82633A004352', '198.51.100.20');
+    expect(verifyVin).toHaveBeenCalledWith('1HGCM82633A004352', '198.51.100.20', false);
   });
 
   it('falls back to the socket address when Express has no request IP', async () => {
@@ -23,6 +23,6 @@ import { VerificationController } from './verification.controller';
 
     await controller.verifyVin({ vin: '1HGCM82633A004352' }, request);
 
-    expect(verifyVin).toHaveBeenCalledWith('1HGCM82633A004352', '192.0.2.10');
+    expect(verifyVin).toHaveBeenCalledWith('1HGCM82633A004352', '192.0.2.10', false);
   });
 });

@@ -8,7 +8,7 @@
 import { Injectable } from '@nestjs/common';
 import { COMPTOIR_PR_PHONES, COMPTOIR_REDIRECT_MESSAGE, hasKnownStock } from '../constants/business-rules.constants';
 import { publicPrice, stockIsAvailable } from '../chat/catalog-verifier';
-import { dedupeAdjacentWords, formatCodeLabel, formatPositionLabel } from '../chat/part-constraints';
+import { dedupeAdjacentWords, formatCodeLabel, formatPositionLabel, isPositionToken, normalizeForMatch } from '../chat/part-constraints';
 import type { ConstraintOutcome } from '../chat/part-constraints';
 
 // Re-exported so existing imports keep working; the values live in one place.
@@ -16,8 +16,46 @@ export const PR_COUNTER_PHONE = COMPTOIR_PR_PHONES;
 export const SECURISATION_MESSAGE = COMPTOIR_REDIRECT_MESSAGE;
 
 const RESPONSE_PRODUCT_LIMIT = 1;
+const VERSIONS_LINE = `💡 Le Comptoir confirme la référence exacte avec votre numéro de châssis : ☎️ ${PR_COUNTER_PHONE}`;
+/** Card of a vehicle whose exact type is unknown, when a type has no available article. */
+export const AVAILABILITY_TO_CONFIRM = 'Disponibilité à confirmer avec le Comptoir';
+const REPHRASE_HELP = `\n\n💡 Le Comptoir peut aussi vous aider : ☎️ ${PR_COUNTER_PHONE}`;
 const CONTACT_LINE = `💡 ${SECURISATION_MESSAGE}`;
 const RESERVE_LINE = `💡 Contactez le Comptoir Pièces de Rechange CarPro au ☎️ ${PR_COUNTER_PHONE} pour réserver.`;
+
+const PLACE_NAMES: Readonly<Record<string, string>> = {
+  AV: 'avant', AR: 'arrière', G: 'gauche', D: 'droite', SUP: 'supérieure', INF: 'inférieure', INT: 'intérieure', EXT: 'extérieure',
+};
+/** Longer lists are asked as "avant ou arrière, gauche ou droite". */
+const MAX_LISTED_PLACES = 5;
+
+const orList = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ou ${items[items.length - 1]}`);
+
+/** AMORTISSEUR AV D / AMORTISSEUR AR → "AMORTISSEUR": "avant droite ou arrière". Null when the labels differ by more than places. */
+function describePlaces(labels: string[]): { name: string; choices: string } | null {
+  const place = (word: string): string | null => {
+    const key = normalizeForMatch(word).replace(/[^a-z]/g, '');
+    const code = Object.keys(PLACE_NAMES).find((entry) => entry.toLowerCase() === key || normalizeForMatch(PLACE_NAMES[entry]).startsWith(key) && key.length > 3);
+    return code ? PLACE_NAMES[code] : ['malle', 'coffre', 'hayon', 'capot'].includes(key) ? key : null;
+  };
+  const split = labels.map((label) => {
+    // "ARD", "AVG": two places written in one word.
+    const words = label.split(/[\s/]+/).flatMap((word) => /^(AV|AR)(G|D)$/i.exec(word)?.slice(1) ?? [word]);
+    const first = words.findIndex((word, index) => index > 0 && place(word) !== null);
+    const at = first < 0 ? words.length : first;
+    return { name: words.slice(0, at).join(' '), places: words.slice(at).map(place) };
+  });
+  const sameName = split.every(({ name }) => normalizeForMatch(name) === normalizeForMatch(split[0].name));
+  const known = sameName && split.every(({ places }) => places.length > 0 && places.every((entry) => entry !== null));
+  const choices = [...new Set(split.map(({ places }) => places.join(' ')))];
+  if (!known || choices.length < 2) return null;
+  if (choices.length <= MAX_LISTED_PLACES) return { name: split[0].name, choices: orList(choices) };
+  const said = new Set(split.flatMap(({ places }) => places as string[]));
+  const pairs = [['avant', 'arrière'], ['gauche', 'droite'], ['supérieure', 'inférieure'], ['intérieure', 'extérieure']]
+    .map((pair) => pair.filter((entry) => said.has(entry))).filter((pair) => pair.length > 1);
+  const others = [...said].filter((entry) => !pairs.flat().includes(entry) && !Object.values(PLACE_NAMES).includes(entry));
+  return { name: split[0].name, choices: [...pairs.map((pair) => pair.join(' ou ')), ...(others.length > 0 ? [`ou ${orList(others)}`] : [])].join(', ') };
+}
 
 @Injectable()
 export class ResponseService {
@@ -30,7 +68,8 @@ export class ResponseService {
   }
 
   /** Public price only: a missing prix_ttc shows no price rather than the wholesale one. */
-  private getPrice(product: any): string | null {
+  getPrice(product: any): string | null {
+    if (product.priceRange !== undefined) return product.priceRange;
     const value = publicPrice(product);
     return value === null ? null : `${value.toFixed(3)} TND`;
   }
@@ -40,9 +79,13 @@ export class ResponseService {
     return source === '02_CARPRO' || source === 'CarPro Parts' ? ' [CarPro]' : '';
   }
 
+  private vehicleName(vehicle: any): string {
+    return vehicle?.modele ? [vehicle.marque, vehicle.modele].filter(Boolean).join(' ') : '';
+  }
+
   private vehicleSuffix(vehicle: any): string {
-    if (!vehicle?.modele) return '';
-    return ` pour votre ${[vehicle.marque, vehicle.modele].filter(Boolean).join(' ')}`;
+    const name = this.vehicleName(vehicle);
+    return name ? ` pour votre ${name}` : '';
   }
 
   private dedupeProductsByReference(products: any[]): any[] {
@@ -72,6 +115,44 @@ export class ResponseService {
       if (scoreDifference !== 0) return scoreDifference;
       return Number(stockIsAvailable(b)) - Number(stockIsAvailable(a));
     })[0] ?? null;
+  }
+
+  /**
+   * One card for one part, whatever its number of articles. `versions`: the articles
+   * behind the card. Several of them: the card has no reference, none is picked in silence.
+   */
+  oneCard(products: any[]): { product: any; versions: any[] } {
+    const unique = this.dedupeProductsByReference(products).sort((a, b) => Number(b.score ?? 0) - Number(a.score ?? 0));
+    const available = unique.filter((product) => stockIsAvailable(product));
+    if (available.length === 1) return { product: available[0], versions: available };
+    if (available.length > 1) {
+      return { product: { ...available[0], reference: null, itemReferences: [], priceRange: this.priceRangeOf(available) }, versions: available };
+    }
+    // An article without stock value may well be on the shelf: the part is not declared unavailable.
+    const unknown = unique.filter((product) => this.stockUnknown(product));
+    if (unknown.length > 0) return { product: { ...unknown[0], ...(unique.length > 1 ? { reference: null } : {}) }, versions: unknown };
+    return { product: unique.length > 1 ? { ...unique[0], reference: null, itemReferences: [] } : unique[0], versions: unique };
+  }
+
+  /**
+   * One card for a vehicle whose exact type is unknown, when each type has its own articles (`byType`).
+   * Available only if every type has an available article; no reference, only the VIN tells which one fits.
+   */
+  oneCardByType(byType: any[][]): { product: any; versions: any[] } {
+    const offered = byType.map((products) => {
+      const available = products.filter((product) => stockIsAvailable(product));
+      return available.length > 0 ? available : products;
+    });
+    const toConfirm = !offered.every((products) => products.some((product) => stockIsAvailable(product)));
+    const versions = this.dedupeProductsByReference(offered.flat()).map((product) => ({ ...product, toConfirm }));
+    const [first] = [...versions].sort((a, b) => Number(stockIsAvailable(b)) - Number(stockIsAvailable(a)) || Number(b.score ?? 0) - Number(a.score ?? 0));
+    return { product: { ...first, reference: null, itemReferences: [], byType: true, priceRange: this.priceRangeOf(versions) }, versions };
+  }
+
+  private priceRangeOf(products: any[]): string | null {
+    const prices = products.map((product) => publicPrice(product)).filter((price): price is number => price !== null);
+    const [low, high] = [Math.min(...prices), Math.max(...prices)].map((price) => price.toFixed(3));
+    return prices.length === 0 ? null : low === high ? `${low} TND` : `de ${low} à ${high} TND`;
   }
 
   /** No consolidated stock value: availability cannot be stated either way. */
@@ -122,6 +203,39 @@ export class ResponseService {
     return `${sections.join('\n\n')}\n\n${available.length > 0 ? RESERVE_LINE : CONTACT_LINE}`;
   }
 
+  /** Same rules as a single article: public price only, and only for an available one. */
+  private stateOf(product: any): string {
+    if (product.toConfirm) return `${this.getPrice(product) ?? 'prix non communiqué'} — ${AVAILABILITY_TO_CONFIRM}`;
+    if (this.stockUnknown(product)) return 'information à confirmer avec le Comptoir';
+    return stockIsAvailable(product) ? `${this.getPrice(product) ?? 'prix non communiqué'} — Disponible` : 'Indisponible';
+  }
+
+  /** Several available articles have this name for this vehicle: one card, and the VIN tells which one fits. */
+  buildVersionsResponse(card: any, vehicle: any): string {
+    return `${card.toConfirm ? 'Pièce trouvée' : 'Pièce disponible'}${this.vehicleSuffix(vehicle)} :\n\n• ${this.getDisplayName(card)} — ${this.getPrice(card) ?? 'prix non communiqué'}\n\n`
+      + `Statut: ${card.toConfirm ? AVAILABILITY_TO_CONFIRM : 'Disponible'}\n\n${VERSIONS_LINE}`;
+  }
+
+  /** Only some of the types that this vehicle may be have the part: neither card nor price. */
+  buildSomeVersionsResponse(parts: string[], vehicle: any): string {
+    const name = this.vehicleName(vehicle);
+    const several = parts.length > 1;
+    return (
+      `${several ? 'Les pièces' : 'La pièce'} ${this.quoted(parts)} ${several ? 'existent' : 'existe'} pour certaines versions de ${name ? `votre ${name}` : 'votre véhicule'}. `
+      + `Le Comptoir confirme avec votre numéro de châssis : ☎️ ${PR_COUNTER_PHONE}`
+    );
+  }
+
+  /** The part is understood, and it is not in the list of this vehicle: nothing else is proposed. */
+  buildAbsentPartResponse(parts: string[], vehicle: any): string {
+    const name = this.vehicleName(vehicle);
+    const several = parts.length > 1;
+    return (
+      `${several ? 'Les pièces' : 'La pièce'} ${this.quoted(parts)} ${several ? 'ne sont pas référencées' : "n'est pas référencée"} au catalogue pour ` +
+      `${name ? `votre ${name}` : 'votre véhicule'}. Le Comptoir peut vérifier : ☎️ ${PR_COUNTER_PHONE}`
+    );
+  }
+
   buildPriceResponse(products: any[], vehicle: any): string {
     const suffix = this.vehicleSuffix(vehicle);
     const primary = this.selectPrimaryProduct(products);
@@ -164,6 +278,95 @@ export class ResponseService {
       `Statut: ${available ? 'Disponible' : 'Indisponible'}\n\n` +
       RESERVE_LINE
     );
+  }
+
+  /** The reference is real, but nothing links it to this vehicle: neither price nor compatibility is stated. */
+  buildReferenceUnconfirmedResponse(product: any, vehicle: any): string {
+    const name = this.vehicleName(vehicle);
+    return (
+      `La référence ${product.reference} (${this.getDisplayName(product)}) existe au catalogue, ` +
+      `mais sa compatibilité avec ${name ? `votre ${name}` : 'votre véhicule'} n'est pas confirmée.\n\n${CONTACT_LINE}`
+    );
+  }
+
+  // ─── questions of the part interpreter ──────────────────────────
+  /** One short question. The labels stay in the order of the saved options: a customer may still answer "2". */
+  buildPartQuestion(labels: string[], vehicle: any): string {
+    const suffix = this.vehicleSuffix(vehicle);
+    if (labels.length === 1) return `Cherchez-vous « ${labels[0]} »${suffix} ?`;
+    const places = describePlaces(labels);
+    if (places) return `Quelle position cherchez-vous pour « ${places.name} » : ${places.choices} ?`;
+    return `Quelle pièce cherchez-vous${suffix} : ${orList(labels.map((label) => `« ${label} »`))} ?`;
+  }
+
+  // ─── several parts in one message ───────────────────────────────
+  /** Sure parts of one message, shown together; the rules of price and stock are those of a single part. */
+  buildPartListResponse(entries: { product: any; versions?: any[]; positionUnspecified: boolean }[], vehicle: any): string {
+    const lines = entries.map(({ product, positionUnspecified }) => {
+      const name = `• ${this.getDisplayName(product)}${this.getSourceSuffix(product)}`;
+      const note = positionUnspecified ? '\n  ⚠️ Position non précisée au catalogue, à confirmer avec le Comptoir.' : '';
+      return `${name} — ${this.stateOf(product)}${note}`;
+    });
+    const several = entries.some(({ product, versions = [] }) => product.byType || (versions.length > 1 && stockIsAvailable(product)));
+    const contact = several ? VERSIONS_LINE : entries.some(({ product }) => stockIsAvailable(product)) ? RESERVE_LINE : CONTACT_LINE;
+    return `Voici les pièces trouvées${this.vehicleSuffix(vehicle)} :\n\n${lines.join('\n')}\n\n${contact}`;
+  }
+
+  private quoted(words: string[]): string {
+    return words.map((word) => `« ${word} »`).join(', ');
+  }
+
+  buildMissingPartsNotice(names: string[]): string {
+    return `Je n'ai pas identifié ${this.quoted(names)} au catalogue de votre véhicule. ${SECURISATION_MESSAGE}`;
+  }
+
+  /** The words are quoted at once; `later` = another question comes first, this one is asked afterwards. */
+  buildUnknownWordsQuestion(words: string[], later = false): string {
+    return later
+      ? `Je n'ai pas compris ${this.quoted(words)} : je vous demanderai de le préciser juste après.`
+      : `Je n'ai pas compris ${this.quoted(words)}. Pouvez-vous préciser de quelle pièce il s'agit ?`;
+  }
+
+  buildUnknownWordsNotice(words: string[]): string {
+    return `Je n'ai pas compris ${this.quoted(words)}.`;
+  }
+
+  buildPostponedNotice(requests: string[]): string {
+    return `Je traite cinq pièces par message. Merci de me renvoyer ensuite : ${this.quoted(requests)}.`;
+  }
+
+  buildQueueNotice(names: string[]): string {
+    return `Nous verrons ensuite : ${this.quoted(names)}.`;
+  }
+
+  buildSetAsideNotice(name: string): string {
+    return `Je laisse de côté votre demande « ${name} ». Vous pouvez me la redemander à tout moment.`;
+  }
+
+  buildReformulationResponse(vehicle: any, unknown: string[] = []): string {
+    if (unknown.length > 0) {
+      return (
+        `Je n'ai pas compris ${this.quoted(unknown)}. Pouvez-vous préciser le nom de la pièce recherchée${this.vehicleSuffix(vehicle)} ` +
+        `et, si besoin, sa position (avant ou arrière, gauche ou droite) ?${REPHRASE_HELP}`
+      );
+    }
+    return (
+      `Je n'ai pas bien identifié la pièce recherchée${this.vehicleSuffix(vehicle)}. ` +
+      `Pouvez-vous préciser son nom et, si besoin, sa position (avant ou arrière, gauche ou droite) ?${REPHRASE_HELP}`
+    );
+  }
+
+  buildNotAPartResponse(vehicle: any): string {
+    return `Je suis spécialisé dans les pièces de rechange Suzuki. Quelle pièce recherchez-vous${this.vehicleSuffix(vehicle)} ?`;
+  }
+
+  /** The words were understood by the AI alone: the customer sees at once what was understood. */
+  withUnderstoodParts(labels: string[], response: string): string {
+    return labels.length > 0 ? `J'ai compris : ${labels.join(', ')}\n\n${response}` : response;
+  }
+
+  withUnspecifiedPosition(response: string): string {
+    return `${response}\n\n⚠️ La position n'est pas précisée au catalogue, merci de la confirmer avec le Comptoir.`;
   }
 
   buildReferenceNotFoundResponse(reference: string, vehicle?: any): string {
@@ -234,9 +437,7 @@ export class ResponseService {
   buildDiagnosticRedirectResponse(): string {
     return (
       `Bonjour! Pour tout problème technique ou diagnostic, contactez directement notre équipe d'experts CarPro.\n\n` +
-      `☎️ Téléphone: ${PR_COUNTER_PHONE}\n` +
-      `🔹 Service disponible 7j/7\n` +
-      `🔹 Diagnostic professionnel sur place\n\n` +
+      `☎️ Téléphone: ${PR_COUNTER_PHONE}\n\n` +
       `Pour rechercher des pièces de rechange, je reste à votre disposition!`
     );
   }

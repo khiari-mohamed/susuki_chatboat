@@ -792,7 +792,7 @@ const DebugPanel = ({ rawResponse }) => {
   const [open, setOpen]       = useState(false);
   const [showRaw, setShowRaw] = useState(false);
 
-  if (!rawResponse || process.env.NODE_ENV === 'production') return null;
+  if (!rawResponse || !config.debug) return null;
 
   const productsDetail = rawResponse.productsDetail || [];
   const searchDebug     = rawResponse.searchDebug || null;
@@ -904,7 +904,7 @@ const DebugPanel = ({ rawResponse }) => {
         </div>
 
         <div style={{ flexShrink: 0, padding: '10px 20px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', fontSize: '11px', color: '#94a3b8', textAlign: 'right' }}>
-          Panneau visible uniquement hors production
+          Panneau visible uniquement avec REACT_APP_CHAT_DEBUG=true
         </div>
       </div>
     </div>
@@ -943,6 +943,8 @@ const ChatWidget = () => {
   const [uploadProgress,     setUploadProgress]     = useState(0);
   const [imagePreview,       setImagePreview]       = useState(null);
   const [directVin,          setDirectVin]          = useState('');
+  // VIN read on a card whose plate does not match: the customer confirms or corrects it.
+  const [vinQuestion,        setVinQuestion]        = useState('');
   const [isVinVerifying,     setIsVinVerifying]     = useState(false);
   const messagesEndRef    = useRef(null);
   const fileInputRef      = useRef(null);
@@ -994,6 +996,7 @@ const ChatWidget = () => {
   const verifyDocument = async (file) => {
     setIsVerifying(true);
     setVerificationError('');
+    setVinQuestion(''); setDirectVin('');
     console.log('🔍 Verifying file:', { name: file.name, size: file.size, type: file.type });
     let progressInterval = null;
     try {
@@ -1027,6 +1030,10 @@ const ChatWidget = () => {
           setMessages((prev) => [...prev, { id: Date.now(), text: 'VEHICLE_INFO', vehicleData: data.vehicleInfo, sender: 'bot', timestamp: new Date() }]);
         }, 500);
         verifyTimeoutRef.current = tid;
+      } else if (data.confirmVin) {
+        setDirectVin(data.confirmVin);
+        setVinQuestion(data.message);
+        setUploadedFile(null); setImagePreview(null); setUploadProgress(0);
       } else {
         setVerificationError(data.message || 'Seules les cartes grises Suzuki sont acceptées.');
         setUploadedFile(null); setImagePreview(null); setUploadProgress(0);
@@ -1055,7 +1062,7 @@ const ChatWidget = () => {
       const response = await fetch(`${config.apiUrl}/verification/vin`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ vin }),
+        body: JSON.stringify({ vin, ...(vinQuestion ? { afterCard: true } : {}) }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) {
@@ -1064,6 +1071,7 @@ const ChatWidget = () => {
 
       setVehicleInfo(data.vehicleInfo);
       setDirectVin('');
+      setVinQuestion('');
       const tid = setTimeout(() => {
         setIsVerified(true);
         setMessages((prev) => [...prev, { id: Date.now(), text: 'VEHICLE_INFO', vehicleData: data.vehicleInfo, sender: 'bot', timestamp: new Date() }]);
@@ -1157,7 +1165,7 @@ const ChatWidget = () => {
         intent:          data.intent,
         confidence:      data.confidence,
         // FIX-3: store raw response for debug panel
-        _rawResponse:    process.env.NODE_ENV !== 'production' ? data : undefined,
+        _rawResponse:    config.debug ? data : undefined,
       };
 
       setMessages((prev) => [...prev, botMessage]);
@@ -1322,7 +1330,8 @@ const ChatWidget = () => {
             </div>
             <div className="vin-entry-divider"><span>ou</span></div>
             <form className="vin-entry" onSubmit={verifyDirectVin}>
-              <label htmlFor="direct-vin">Saisissez directement votre VIN</label>
+              {vinQuestion && <div className="vin-question" role="status">{vinQuestion}</div>}
+              <label htmlFor="direct-vin">{vinQuestion ? 'Confirmez ou corrigez votre VIN' : 'Saisissez directement votre VIN'}</label>
               <div className="vin-entry-controls">
                 <MdFingerprint className="vin-entry-icon" aria-hidden="true" />
                 <input
@@ -1337,7 +1346,7 @@ const ChatWidget = () => {
                   aria-label="VIN du véhicule"
                 />
                 <button type="submit" disabled={isVinVerifying || isVerifying || !directVin.trim()}>
-                  {isVinVerifying ? 'Vérification...' : 'Valider le VIN'}
+                  {isVinVerifying ? 'Vérification...' : vinQuestion ? 'Confirmer le VIN' : 'Valider le VIN'}
                 </button>
               </div>
               <p>17 caractères alphanumériques</p>
@@ -1396,7 +1405,7 @@ const ChatWidget = () => {
                     {[
                       [<MdBusiness    style={{color:'#3b82f6',fontSize:'18px'}}/>, 'Marque',          msg.vehicleData.marque],
                       [<MdCarRepair   style={{color:'#3b82f6',fontSize:'18px'}}/>, 'Modèle',          msg.vehicleData.modele],
-                      [<MdCalendarToday style={{color:'#3b82f6',fontSize:'18px'}}/>, 'Année',         msg.vehicleData.annee],
+                      ...(msg.vehicleData.annee ? [[<MdCalendarToday style={{color:'#3b82f6',fontSize:'18px'}}/>, 'Année', msg.vehicleData.annee]] : []),
                       [<MdDirectionsCar style={{color:'#3b82f6',fontSize:'18px'}}/>, 'Immatriculation', msg.vehicleData.immatriculation],
                     ].map(([icon, label, value]) => (
                       <div key={label} style={{ display:'flex',alignItems:'center',gap:'8px' }}>
@@ -1444,7 +1453,7 @@ const ChatWidget = () => {
                     </div>
                   )}
 
-                  {/* FIX-3: Debug panel — dev only, hidden in production */}
+                  {/* Debug panel: hidden unless REACT_APP_CHAT_DEBUG=true */}
                   <DebugPanel rawResponse={msg._rawResponse} />
 
                   <span className="message-time">{formatTime(msg.timestamp)}</span>

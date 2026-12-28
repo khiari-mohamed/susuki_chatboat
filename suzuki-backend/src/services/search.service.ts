@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { AdvancedSearchService, extractReferenceCandidate } from '../chat/advanced-search.service';
+import { AdvancedSearchService } from '../chat/advanced-search.service';
 import type { VehicleSearchScope } from '../chat/advanced-search.service';
 import { SearchValidatorService } from './search-validator.service';
 import { isQuantityAvailable } from '../constants/business-rules.constants';
@@ -55,12 +55,12 @@ export class SearchService {
   }
 
   /** One extractor for detection and extraction, shared with the search engine. */
-  isReferenceQuery(message: string): boolean {
-    return extractReferenceCandidate(message) !== null;
+  async isReferenceQuery(message: string): Promise<boolean> {
+    return (await this.advancedSearch.findReference(message)) !== null;
   }
 
-  extractReference(message: string): string {
-    return extractReferenceCandidate(message) ?? message.trim();
+  async extractReference(message: string): Promise<string> {
+    return (await this.advancedSearch.findReference(message)) ?? message.trim();
   }
 
   /** Fire-and-forget quality check; it must never fail or slow the search. */

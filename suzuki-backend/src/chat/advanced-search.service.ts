@@ -5,6 +5,8 @@ import { VehicleModelsService } from '../constants/vehicle-models.service';
 import { OpenAIService } from './openai.service';
 import { pickBestVehicleRow, vinLookupVariants } from './chat/vehicle-lookup';
 import { hasKnownStock, isQuantityAvailable } from '../constants/business-rules.constants';
+import { expandVehicleTypeCode, fitsVehicleTypeCodes, fittedVersions, readFitmentCodes, setVehicleTypeLinks, vehicleTypeRequirement } from '../constants/vehicle-type-aliases';
+import type { FitmentCodes } from '../constants/vehicle-type-aliases';
 import { publicPriceSource } from './catalog-verifier';
 import {
   applyCatalogConstraints,
@@ -28,7 +30,7 @@ import {
   normalizeTypeCode,
   tokenizeName,
 } from './part-constraints';
-import type { ConstraintOutcome } from './part-constraints';
+import type { ConstraintOutcome, PositionRequest } from './part-constraints';
 import { UnknownWordResolver } from './unknown-word-resolver';
 
 
@@ -37,6 +39,21 @@ interface PositionRequirements {
   arriere: boolean;
   gauche: boolean;
   droite: boolean;
+}
+
+/** One distinct part name of a vehicle, with every article that carries it. */
+export interface CatalogLabel {
+  label: string;
+  partIds: number[];
+  positions: PositionRequest;
+  /** Manufacturer names (English) of these articles, when the label is French. */
+  english?: string[];
+  /** The articles of this label under each manufacturer name. */
+  names?: { english: string; partIds: number[] }[];
+  /** False when the label is the manufacturer name: the French one is empty. */
+  french?: boolean;
+  /** Vehicle whose exact type is unknown: the only types that have this label. Absent when all of them have it. */
+  onlyTypes?: string[];
 }
 
 export interface VehicleSearchScope {
@@ -124,6 +141,11 @@ interface RankContext {
 
 // ─── Constants ────────────────────────────────────────────────────
 const DB_CANDIDATE_LIMIT = 1500;
+/** The parts of one vehicle are never cut: this only bounds the query. */
+const VEHICLE_CANDIDATE_LIMIT = 100_000;
+const candidateLimit = (scope: VehicleSearchScope) => (scope.active ? VEHICLE_CANDIDATE_LIMIT : DB_CANDIDATE_LIMIT);
+/** The type codes of `fitment` are read again after this time. */
+const FITMENT_CODES_TTL_MS = 60_000;
 const TOP_N = 10;
 const MAX_TERM_VARIANTS = 12;
 const MAX_SEGMENT_TOKEN_LENGTH = 40;
@@ -172,20 +194,33 @@ const VEHICLE_SELECT = {
 } as const;
 
 const VIN_SHAPE = /^[A-HJ-NPR-Z0-9]{17}$/i;
-export function extractReferenceCandidate(text: string): string | null {
+/** Tunisian spelling uses digits as letters (7, 9, 3, 5): fewer digits than this prove nothing. */
+const MIN_REFERENCE_DIGITS = 5;
+
+/** Words shaped like a reference. The shape alone never makes them one: see findReference(). */
+function listReferenceCandidates(text: string): string[] {
   const input = String(text ?? '');
+  const found: string[] = [];
 
   const labeled = input.match(/\bref[eé]rence[\s:]*([A-Z0-9][A-Z0-9_-]{4,})/i);
-  if (labeled && /\d/.test(labeled[1])) return labeled[1];
+  if (labeled && /\d/.test(labeled[1])) found.push(labeled[1]);
 
-  const candidates = input.match(/[A-Z0-9]+(?:[-_][A-Z0-9]+)*/gi) ?? [];
-  for (const candidate of candidates) {
+  for (const candidate of input.match(/[A-Z0-9]+(?:[-_][A-Z0-9]+)*/gi) ?? []) {
     const clean = candidate.replace(/[^A-Z0-9]/gi, '');
     if (clean.length < 8 || !/\d/.test(clean)) continue;
     if (!/[-_]/.test(candidate) && VIN_SHAPE.test(clean)) continue;
-    return candidate;
+    found.push(candidate);
   }
-  return null;
+  return [...new Set(found)];
+}
+
+function hasReferenceDigits(candidate: string): boolean {
+  return candidate.replace(/\D/g, '').length >= MIN_REFERENCE_DIGITS;
+}
+
+/** A reference recognizable without the database. Use findReference() to also accept the short catalog ones. */
+export function extractReferenceCandidate(text: string): string | null {
+  return listReferenceCandidates(text).find(hasReferenceDigits) ?? null;
 }
 
 @Injectable()
@@ -198,6 +233,8 @@ export class AdvancedSearchService {
   private lastSearchDebug: SearchDebugInfo | null = null;
   private unknownWordResolver: UnknownWordResolver | null = null;
   private unknownWordVocabulary: readonly string[] | null = null;
+  private fitmentCodes: FitmentCodes = readFitmentCodes([]);
+  private fitmentCodesAt = 0;
 
   constructor(
     private prisma: PrismaService,
@@ -379,6 +416,7 @@ export class AdvancedSearchService {
       typeCodeSource: 'none',
     };
     if (!vehicle) return empty;
+    await this.loadFitmentCodes();
 
     const vin = this.pickVehicleValue(vehicle, ['vin', 'VIN', 'numeroChassis', 'numChassis', 'chassis']);
     const vehicleNo = this.pickVehicleValue(vehicle, ['vehicleNo', 'vehicle_no', 'numeroVehicule']);
@@ -413,42 +451,44 @@ export class AdvancedSearchService {
     let typeCodeSource: VehicleSearchScope['typeCodeSource'] = 'none';
 
     if (explicitTypeCode) {
-      const code = normalizeTypeCode(explicitTypeCode);
-      typeCodes.add(code);
-      primaryTypeCodes.add(code);
+      for (const code of this.vehicleTypeCodes(explicitTypeCode)) {
+        typeCodes.add(code);
+        primaryTypeCodes.add(code);
+      }
       typeCodeSource = clientTypeCode ? 'explicit' : 'vehicle-row';
     } else if (modelValues.length > 0) {
-      const addRows = (rows: { typeCode: string }[], primary = false) => {
+      const addRows = async (rows: { typeCode: string }[], primary = false) => {
         for (const row of rows) {
-          const code = normalizeTypeCode(row.typeCode);
-          typeCodes.add(code);
-          if (primary) primaryTypeCodes.add(code);
+          for (const code of this.vehicleTypeCodes(row.typeCode)) {
+            typeCodes.add(code);
+            if (primary) primaryTypeCodes.add(code);
+          }
         }
       };
       const equalsAny = (values: string[]) =>
         values.map((modele) => ({ modele: { equals: modele, mode: 'insensitive' as const } }));
 
       if (primaryCandidates.length > 0) {
-        addRows(
+        await addRows(
           await this.prisma.vehicleModelMap.findMany({ where: { OR: equalsAny(primaryCandidates) }, select: { typeCode: true } }),
           true,
         );
       }
-      addRows(await this.prisma.vehicleModelMap.findMany({ where: { OR: equalsAny(modelValues) }, select: { typeCode: true } }));
+      await addRows(await this.prisma.vehicleModelMap.findMany({ where: { OR: equalsAny(modelValues) }, select: { typeCode: true } }));
 
       const variants = [...new Set(modelValues.flatMap((value) => this.generateModelVariants(value)))];
 
       // vehicle_type_master.model_name mirrors type_code for ~86% of rows, so
       // the richer vehicle_model_map.modele gets the fuzzy pass first.
       if (typeCodes.size === 0) {
-        addRows(
+        await addRows(
           await this.prisma.vehicleModelMap.findMany({
             where: { OR: variants.map((modele) => ({ modele: { contains: modele, mode: 'insensitive' as const } })) },
             select: { typeCode: true },
           }),
         );
       }
-      addRows(
+      await addRows(
         await this.prisma.vehicleTypeMaster.findMany({
           where: { OR: variants.map((modelName) => ({ modelName: { contains: modelName, mode: 'insensitive' as const } })) },
           select: { typeCode: true },
@@ -469,19 +509,48 @@ export class AdvancedSearchService {
     };
   }
 
-  /** fitment.type_code mixes "AON312-TYPE1" and "AON312 TYPE1": match both spellings. */
-  private buildCompatibilityWhere(scope: VehicleSearchScope): any {
-    if (!scope.active || scope.typeCodes.length === 0) return {};
-    const codes = [...new Set(scope.typeCodes.flatMap((rawCode) => {
+  /** The vehicle's own code; its aliases only when no part of the catalog is linked to this code. */
+  private vehicleTypeCodes(code: unknown): string[] {
+    const codes = expandVehicleTypeCode(code);
+    return this.fitmentCodes.spellings.has(codes[0]) ? [codes[0]] : codes;
+  }
+
+  /** The spellings and the other names of the type codes, as this database writes them. */
+  private async loadFitmentCodes(): Promise<void> {
+    if (Date.now() - this.fitmentCodesAt < FITMENT_CODES_TTL_MS) return;
+    const rows = await this.prisma.fitment.groupBy({ by: ['typeCode', 'modelName'] });
+    this.fitmentCodes = readFitmentCodes(rows);
+    setVehicleTypeLinks(this.fitmentCodes.links);
+    this.fitmentCodesAt = Date.now();
+  }
+
+  /** fitment.type_code mixes "AON312-TYPE1", "AON312 TYPE1"...: match the usual spellings and all those of the database. */
+  private typeCodeSpellings(typeCodes: string[]): string[] {
+    return [...new Set(typeCodes.flatMap((rawCode) => {
       const code = normalizeTypeCode(rawCode);
       return [
         code,
         code.replace(/-TYPE(\d)/g, '-TYPE-$1'),
         code.replace(/-/g, ' '),
         code.replace(/-TYPE(\d)/g, ' TYPE $1'),
+        ...(this.fitmentCodes.spellings.get(code) ?? []),
       ];
     }))];
-    return { fitments: { some: { typeCode: { in: codes } } } };
+  }
+
+  /** `someType`: also the articles of only some of the types that the vehicle may be. Never shown as compatible: see partByVersion. */
+  private buildCompatibilityWhere(scope: VehicleSearchScope, someType = false): any {
+    if (!scope.active || scope.typeCodes.length === 0) return {};
+    const { anyOf, allOf } = vehicleTypeRequirement(scope.typeCodes);
+    const fits = (codes: string[]) => ({ fitments: { some: { typeCode: { in: this.typeCodeSpellings(codes) } } } });
+    if (allOf.length === 0) return fits(anyOf);
+    if (someType) return fits([...anyOf, ...allOf.flat()]);
+    return {
+      OR: [
+        ...(anyOf.length > 0 ? [fits(anyOf)] : []),
+        ...allOf.map((group) => ({ AND: group.map((code) => fits([code])) })),
+      ],
+    };
   }
 
   // ─── MAIN SEARCH ────────────────────────────────────────────────
@@ -506,7 +575,7 @@ export class AdvancedSearchService {
     this.logger.log(`[SEARCH] Input query: "${query}"`);
 
     const vehicleScope = await this.resolveVehicleScope(vehicle);
-    const reference = extractReferenceCandidate(query);
+    const reference = await this.findReference(query);
     if (reference) {
       this.logger.log(`[SEARCH] Reference detected: "${reference}"`);
       const refResults = await this.searchByReference(reference, vehicleScope);
@@ -595,7 +664,7 @@ export class AdvancedSearchService {
           ],
         },
         include: PART_INCLUDE,
-        take: 100,
+        ...(vehicleScope.active ? {} : { take: 100 }),
       });
       cabinExpanded = expansion.length > 0;
       if (cabinExpanded) parts = expansion;
@@ -765,7 +834,6 @@ export class AdvancedSearchService {
       const rows = await this.prisma.part.findMany({
         where: { designation2: { not: null } },
         select: { designation2: true },
-        take: 5000,
       });
       const heads = new Set<string>();
       for (const row of rows) {
@@ -952,22 +1020,19 @@ export class AdvancedSearchService {
     });
 
     if (scope.active && scope.typeCodes.length > 0) {
-      const codes = [...new Set(scope.typeCodes.flatMap((rawCode) => {
-        const code = normalizeTypeCode(rawCode);
-        return [
-          code,
-          code.replace(/-TYPE(\d)/g, '-TYPE-$1'),
-          code.replace(/-/g, ' '),
-          code.replace(/-TYPE(\d)/g, ' TYPE $1'),
-        ];
-      }))];
-      parameters.push(codes);
-      groupConditions.push(
-        `EXISTS (SELECT 1 FROM fitment f WHERE f.part_reference = p.reference AND f.type_code = ANY($${parameters.length}::text[]))`,
-      );
+      const { anyOf, allOf } = vehicleTypeRequirement(scope.typeCodes);
+      const fits = (codes: string[]) => {
+        parameters.push(this.typeCodeSpellings(codes));
+        return `EXISTS (SELECT 1 FROM fitment f WHERE f.part_reference = p.reference AND f.type_code = ANY($${parameters.length}::text[]))`;
+      };
+      const alternatives = [
+        ...(anyOf.length > 0 ? [fits(anyOf)] : []),
+        ...allOf.map((group) => `(${group.map((code) => fits([code])).join(' AND ')})`),
+      ];
+      groupConditions.push(`(${alternatives.join(' OR ')})`);
     }
 
-    parameters.push(DB_CANDIDATE_LIMIT);
+    parameters.push(candidateLimit(scope));
     const rows = await this.prisma.$queryRawUnsafe<Array<{ id: number }>>(
       `SELECT p.id FROM parts p WHERE ${groupConditions.join(' AND ')} LIMIT $${parameters.length}`,
       ...parameters,
@@ -977,7 +1042,6 @@ export class AdvancedSearchService {
     return this.prisma.part.findMany({
       where: { id: { in: rows.map((row) => row.id) } },
       include: PART_INCLUDE,
-      take: DB_CANDIDATE_LIMIT,
     });
   }
 
@@ -1002,8 +1066,9 @@ export class AdvancedSearchService {
     if (groups.length === 0) return { parts: [], mode: 'none', truncated: false, droppedGroups: [] };
 
     const compatibility = scope.active ? [this.buildCompatibilityWhere(scope)] : [];
+    const limit = candidateLimit(scope);
     const find = (where: any) =>
-      this.prisma.part.findMany({ where, include: PART_INCLUDE, take: DB_CANDIDATE_LIMIT });
+      this.prisma.part.findMany({ where, include: PART_INCLUDE, take: limit });
     const allOf = (subset: string[][]) => ({
       AND: [...subset.map((group) => ({ OR: this.termConditions(group) })), ...compatibility],
     });
@@ -1014,7 +1079,7 @@ export class AdvancedSearchService {
       ]);
       const byId = new Map<number, any>();
       for (const row of [...primary, ...folded]) byId.set(row.id, row);
-      return [...byId.values()].slice(0, DB_CANDIDATE_LIMIT);
+      return [...byId.values()].slice(0, limit);
     };
 
     let parts = await findAll(groups);
@@ -1033,7 +1098,7 @@ export class AdvancedSearchService {
           parts = rows;
           mode = 'relaxed';
           droppedGroups = groups.filter((_, index) => !known[index]);
-          capHit = rows.length >= DB_CANDIDATE_LIMIT;
+          capHit = rows.length >= limit;
         }
       }
     }
@@ -1049,7 +1114,7 @@ export class AdvancedSearchService {
       if (merged.size > 0) {
         parts = [...merged.values()];
         mode = 'relaxed';
-        capHit = dropOne.some((rows) => rows.length >= DB_CANDIDATE_LIMIT);
+        capHit = dropOne.some((rows) => rows.length >= limit);
       }
     }
 
@@ -1058,7 +1123,7 @@ export class AdvancedSearchService {
       parts = await find({ AND: [{ OR: groups.flatMap((group) => this.termConditions(group)) }, ...compatibility] });
       mode = 'or';
     }
-    return { parts, mode, truncated: capHit ?? parts.length >= DB_CANDIDATE_LIMIT, droppedGroups };
+    return { parts, mode, truncated: capHit ?? parts.length >= limit, droppedGroups };
   }
 
   // ─── Ranking (never accepts or rejects) ─────────────────────────
@@ -1205,7 +1270,90 @@ export class AdvancedSearchService {
     return score;
   }
 
+  // ─── CLOSED LIST (part interpreter) ─────────────────────────────
+  /** Every distinct part name compatible with the vehicle, sorted. */
+  async listCompatibleLabels(scope: VehicleSearchScope): Promise<CatalogLabel[]> {
+    if (!scope.active) return [];
+    const severalTypes = vehicleTypeRequirement(scope.typeCodes).allOf.length > 0;
+    const parts = await this.prisma.part.findMany({
+      where: this.buildCompatibilityWhere(scope, true),
+      select: { id: true, designation: true, designation2: true, ...(severalTypes ? { fitments: { select: { typeCode: true } } } : {}) },
+      orderBy: { id: 'asc' },
+    });
+    const labels = new Map<string, CatalogLabel>();
+    const types = new Map<string, string[]>();
+    for (const part of parts) {
+      const label = this.getDisplayName(part).replace(/\s+/g, ' ');
+      if (!label) continue;
+      const key = label.toUpperCase();
+      if (severalTypes) {
+        const codes = ((part as any).fitments ?? []).map((fitment: { typeCode: string }) => fitment.typeCode);
+        types.set(key, [...new Set([...(types.get(key) ?? []), ...fittedVersions(codes, scope.typeCodes)])].sort());
+      }
+      const known = labels.get(key);
+      const { axes, sides, levels } = getCatalogPositions(part);
+      const english = (part.designation ?? '').replace(/\s+/g, ' ').trim();
+      const other = english && english.toUpperCase() !== key ? [english] : [];
+      if (known) {
+        known.partIds.push(part.id);
+        const name = known.names?.find((entry) => entry.english === english);
+        if (name) name.partIds.push(part.id);
+        else known.names?.push({ english, partIds: [part.id] });
+        known.english = [...new Set([...(known.english ?? []), ...other])];
+        // Two articles of one name in two places: the name alone says neither.
+        known.positions = {
+          axes: known.positions.axes.filter((value) => axes.includes(value)),
+          sides: known.positions.sides.filter((value) => sides.includes(value)),
+          levels: known.positions.levels.filter((value) => levels.includes(value)),
+        };
+      } else {
+        labels.set(key, { label, partIds: [part.id], positions: { axes, sides, levels }, english: other, names: [{ english, partIds: [part.id] }], french: other.length > 0 || !english });
+      }
+    }
+    for (const [key, codes] of types) {
+      if (!fitsVehicleTypeCodes(codes, scope.typeCodes)) labels.get(key)!.onlyTypes = codes;
+    }
+    return [...labels.values()].sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+  }
+
+  /** The articles behind the chosen names, of any type that the vehicle may be, ranked by the usual business rule. */
+  async loadCompatibleParts(partIds: number[], scope: VehicleSearchScope): Promise<PartResult[]> {
+    if (!scope.active || partIds.length === 0) return [];
+    const parts = await this.prisma.part.findMany({
+      where: { AND: [{ id: { in: partIds } }, this.buildCompatibilityWhere(scope, true)] },
+      include: PART_INCLUDE,
+    });
+    return parts
+      .map((part) => this.formatPartResult(part, this.rankBusiness(part, scope), scope))
+      .sort((a, b) => b.score - a.score || a.reference.localeCompare(b.reference));
+  }
+
   // ─── REFERENCE SEARCH ───────────────────────────────────────────
+  /**
+   * The reference written in the message, or null. A word is a reference only when it has
+   * enough digits or exists in the catalog; otherwise ("9oddemani", "masse7at") it stays text.
+   */
+  async findReference(text: string): Promise<string | null> {
+    for (const candidate of listReferenceCandidates(text)) {
+      if (hasReferenceDigits(candidate) || (await this.referenceExists(candidate))) return candidate;
+    }
+    return null;
+  }
+
+  private async referenceExists(candidate: string): Promise<boolean> {
+    const spellings = [...new Set([candidate, candidate.replace(/[^A-Z0-9]/gi, '')])];
+    const part = await this.prisma.part.findFirst({
+      where: { OR: spellings.map((value) => ({ reference: { equals: value, mode: 'insensitive' as const } })) },
+      select: { id: true },
+    });
+    if (part) return true;
+    const alternate = await this.prisma.itemReference.findFirst({
+      where: { OR: spellings.map((value) => ({ referenceNo: { equals: value, mode: 'insensitive' as const } })) },
+      select: { id: true },
+    });
+    return alternate !== null;
+  }
+
   private async searchByReference(reference: string, vehicleScope: VehicleSearchScope): Promise<PartResult[]> {
     const cleanRef = reference.replace(/[^A-Z0-9]/gi, '').toUpperCase();
     const originalRef = reference.toUpperCase();

@@ -17,6 +17,7 @@ import { ChatOrchestratorService } from '../services/chat-orchestrator.service';
 import { SearchValidatorService } from '../services/search-validator.service';
 import { AIQueryNormalizerService } from '../services/ai-query-normalizer.service';
 import { SearchLogService } from '../services/search-log.service';
+import { PartInterpreterService } from '../services/part-interpreter.service';
 
 @Module({
   imports: [ConfigModule, ScheduleModule.forRoot()],
@@ -37,6 +38,7 @@ import { SearchLogService } from '../services/search-log.service';
     SearchValidatorService,
     AIQueryNormalizerService,
     SearchLogService,
+    PartInterpreterService,
   ],
   exports: [GeminiService, OpenAIService, AdvancedSearchService, SearchLogService],
 })

@@ -1,4 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import { setVehicleTypeLinks } from '../constants/vehicle-type-aliases';
 import { OpenAIService } from '../chat/openai.service';
 import { ChatOrchestratorService } from './chat-orchestrator.service';
 import { ResponseService } from './response.service';
@@ -6,6 +7,7 @@ import { COMPTOIR_REDIRECT_MESSAGE } from '../constants/business-rules.constants
 import type { ConstraintOutcome } from '../chat/part-constraints';
 import type { StructuredQueryInterpretation } from './ai-query-normalizer.service';
 
+setVehicleTypeLinks(new Map([['AXM310', ['AXM310-TYPE1', 'AXM310-TYPE2']]]));
 const interpretation = (over: Partial<StructuredQueryInterpretation> = {}): StructuredQueryInterpretation => ({
   normalized: 'retroviseur droite',
   intent: 'SEARCH',
@@ -234,7 +236,7 @@ describe('clarification answer dimension', () => {
     orchestrator.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
 
     const result = await orchestrator.processMessage('TETON RADIATEUR SUP + INF', {
-      vin: 'MA3AVC71S00359093',
+      vin: 'MA3AVC71S00000000',
       typeCode: 'AVB415-TYPE2',
     });
 
@@ -278,7 +280,7 @@ describe('clarification answer dimension', () => {
       isAnswer: jest.fn(() => false),
       buildQuestion,
     };
-    orchestrator.searchService = { searchWithDiagnostics };
+    orchestrator.searchService = { searchWithDiagnostics, isReferenceQuery: jest.fn(() => false) };
     orchestrator.extractPartName = jest.fn(() => 'embrayage');
     orchestrator.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
 
@@ -318,7 +320,7 @@ describe('clarification answer dimension', () => {
       isAnswer: jest.fn(() => false),
       buildQuestion,
     };
-    orchestrator.searchService = { searchWithDiagnostics };
+    orchestrator.searchService = { searchWithDiagnostics, isReferenceQuery: jest.fn(() => false) };
     orchestrator.extractPartName = jest.fn(() => 'embrayage');
     orchestrator.logger = { log: jest.fn(), warn: jest.fn(), error: jest.fn() };
 
@@ -373,6 +375,19 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
     expect(result.verification.aiAudit).toBe('ran');
     expect(completeJson.mock.calls[0][0]).toContain('cannot approve');
     expect(completeJson.mock.calls[0][1]).toContain('T1');
+  });
+
+  it('shows the only available article of a name, and one card without reference when there are several', async () => {
+    const { run } = setup();
+    const result = await run([
+      row({ reference: 'REF-1' }), row({ reference: 'REF-2', stock: { stockConsolide: 0 } }), row({ reference: 'REF-3', stock: null }),
+    ]);
+    expect(result.accepted).toBe(true);
+    expect(result.products.map((product: any) => product.reference)).toEqual(['REF-1']);
+    const several = await run([row({ reference: 'REF-1' }), row({ reference: 'REF-2', prixTtc: '60' })]);
+    expect(several.products.map((product: any) => product.reference)).toEqual([null]);
+    expect(several.response).toContain('de 45.500 à 60.000 TND');
+    expect(several.response).toContain('Le Comptoir confirme la référence exacte avec votre numéro de châssis');
   });
 
   it('returns both verified radiator-support levels when SUP and INF are requested together', async () => {
@@ -894,7 +909,24 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
     expect(exactReference.accepted).toBe(true);
   });
 
-  it('does not reject an exact reference because the vehicle fitment differs', async () => {
+  it.each([
+    ['both types', ['AXM310-TYPE1', 'AXM310-TYPE2'], true],
+    ['one type only', ['AXM310-TYPE1'], false],
+  ])('checks an exact reference against an ambiguous AXM310 vehicle: %s', async (_label, fitted, accepted) => {
+    const { run } = setup(JSON.stringify({ flags: [] }), ['AXM310', 'AXM310-TYPE1', 'AXM310-TYPE2']);
+    const result = await run([row({ fitments: fitted.map((typeCode) => ({ typeCode })) })], {
+      requireUnderstanding: false,
+      requireVehicleScope: false,
+      allowIdentityNotApplicable: true,
+      message: 'REF-1',
+      build: (shown) => new ResponseService().buildReferenceResponse('REF-1', shown[0], vehicle),
+    });
+
+    expect(result.accepted).toBe(accepted);
+    if (!accepted) expect(result.response).toContain('Comptoir');
+  });
+
+  it('never presents an exact reference whose fitment does not include the vehicle, for any model', async () => {
     const { run } = setup();
     const exactReference = await run([row({ fitments: [{ typeCode: 'OTHER-TYPE' }] })], {
       requireUnderstanding: false,
@@ -904,8 +936,8 @@ describe('answerFromVerifiedProducts: DB decides, AI only flags', () => {
       build: (shown) => new ResponseService().buildReferenceResponse('REF-1', shown[0], vehicle),
     });
 
-    expect(exactReference.accepted).toBe(true);
-    expect(exactReference.products.map((product: any) => product.reference)).toEqual(['REF-1']);
+    expect(exactReference.accepted).toBe(false);
+    expect(exactReference.products).toEqual([]);
   });
 });
 

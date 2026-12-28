@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
+import { applyTrustProxy } from './trust-proxy';
 
 // Fix BigInt JSON serialization globally
 if (typeof (BigInt.prototype as any).toJSON !== 'function') {
@@ -33,6 +34,9 @@ function buildAllowedOrigins(): string[] {
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Before anything reads req.ip: message limit, VIN lookups and card uploads all count by address.
+  applyTrustProxy(app, process.env.TRUST_PROXY);
 
   // whitelist + transform are required for the admin dashboard DTOs
   // (class-validator + class-transformer). Controllers that use plain inline

@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { GeminiService } from '../chat/gemini.service';
 import { COMPTOIR_REDIRECT_MESSAGE } from '../constants/business-rules.constants';
+import { DocumentImage, rotateDocument, uprightDocument } from './document-image';
+import { samePlate } from './plate-match';
 import { normalizeVinText, pickBestVehicleRow, vinLookupVariants } from '../chat/chat/vehicle-lookup';
 
 export interface UploadedDocument {
@@ -11,7 +13,11 @@ export interface UploadedDocument {
   size: number;
 }
 
-const OCR_SOURCE_LABEL = 'Gemini 2.5-flash';
+const OCR_SOURCE_LABEL = 'Gemini';
+/** Extra readings of the same document when its VIN is not found, in degrees clockwise. */
+const RETRY_ANGLES = [90, 270] as const;
+/** Failures another orientation can solve. The others (key, quota, network) are final. */
+const UNREADABLE_ERRORS = new Set(['OCR_FAILED', 'INVALID_BRAND']);
 const RATE_WINDOW_DAYS = 15;
 const RATE_WINDOW_MS = RATE_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 const VIN_LOOKUP_WINDOW_MS = 60_000;
@@ -19,12 +25,14 @@ const VIN_LOOKUP_PRUNE_THRESHOLD = 5_000;
 const DEFAULT_VIN_LOOKUPS_PER_MINUTE = 20;
 const VIN_PATTERN = /^[A-Z0-9]{17}$/;
 
-const GENERIC_ERROR = 'Erreur lors de la vérification. Veuillez réessayer.';
+const TYPE_VIN_HINT = 'Vous pouvez saisir le VIN (17 caractères) à la main, dans le champ prévu à cet effet.';
+const GENERIC_ERROR = `Erreur lors de la vérification. ${TYPE_VIN_HINT}`;
 const OCR_ERROR_MESSAGES = new Map<string, string>([
-  ['INVALID_BRAND', 'Seules les cartes grises Suzuki sont acceptées.'],
-  ['OCR_FAILED', 'Impossible de lire le document. Veuillez utiliser une image plus claire.'],
-  ['GEMINI_AUTH_FAILED', 'Le service de vérification est mal configuré. Contactez l’administrateur.'],
-  ['GEMINI_QUOTA_EXCEEDED', 'Le service de vérification est temporairement indisponible. Veuillez réessayer plus tard.'],
+  ['INVALID_BRAND', `Seules les cartes grises Suzuki sont acceptées. S'il s'agit bien d'une Suzuki : ${TYPE_VIN_HINT.charAt(0).toLowerCase()}${TYPE_VIN_HINT.slice(1)}`],
+  ['OCR_FAILED', `Impossible de lire le document. ${TYPE_VIN_HINT}`],
+  ['GEMINI_AUTH_FAILED', `La lecture des cartes grises est indisponible. ${TYPE_VIN_HINT}`],
+  ['GEMINI_QUOTA_EXCEEDED', `La lecture des cartes grises est temporairement indisponible. ${TYPE_VIN_HINT}`],
+  ['GEMINI_UNAVAILABLE', `La lecture des cartes grises est temporairement indisponible. ${TYPE_VIN_HINT}`],
 ]);
 
 const VEHICLE_SELECT = {
@@ -68,7 +76,8 @@ export class VerificationService {
   // ─────────────────────────────────────────────────────────────────
   // Manual VIN entry
   // ─────────────────────────────────────────────────────────────────
-  async verifyVin(rawVin: string, userIp?: string) {
+  /** `afterCard`: the customer confirms or corrects the VIN of a card whose plate could not be matched. */
+  async verifyVin(rawVin: string, userIp?: string, afterCard = false) {
     if (userIp && !this.allowVinLookup(userIp)) {
       return {
         success: false,
@@ -112,7 +121,8 @@ export class VerificationService {
         modeleDescription: vehicle.modeleDescription ?? '',
         // Same shape as the carte grise flow: the model code comes from the same DB row.
         typeCode,
-        immatriculation: vehicle.immatriculation ?? '',
+        // The plate on file may belong to somebody else: never shown after a card that does not match it.
+        immatriculation: afterCard ? '' : vehicle.immatriculation ?? '',
         vinValidated: true,
         source: 'VIN direct',
       },
@@ -137,27 +147,19 @@ export class VerificationService {
         };
       }
 
-      const imageBase64 = `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
-      const extracted = await this.gemini.extractVehicleInfo(imageBase64, file.mimetype);
-
-      const vehicleInfo: Record<string, any> = {
-        ...extracted,
-        source: OCR_SOURCE_LABEL,
-      };
-
-      await this.enrichFromVin(vehicleInfo);
+      const { plateConfirmed, ...vehicleInfo } = await this.readVehicle(file);
 
       if (!vehicleInfo.vin) {
         return {
           success: false,
-          message: `Le VIN n'a pas pu être lu sur la carte grise. ${COMPTOIR_REDIRECT_MESSAGE}.`,
+          message: `Le VIN n'a pas pu être lu sur la carte grise. ${TYPE_VIN_HINT} ${COMPTOIR_REDIRECT_MESSAGE}.`,
           uploadCount,
         };
       }
       if (!vehicleInfo.vinValidated) {
         return {
           success: false,
-          message: `Le VIN lu n'est pas enregistré dans la base véhicules. ${COMPTOIR_REDIRECT_MESSAGE}.`,
+          message: `Le VIN lu n'est pas enregistré dans la base véhicules. ${TYPE_VIN_HINT} ${COMPTOIR_REDIRECT_MESSAGE}.`,
           uploadCount,
           vehicleInfo,
         };
@@ -183,6 +185,17 @@ export class VerificationService {
           uploadCount,
           limitReached: true,
           limitType: 'carte_grise',
+        };
+      }
+
+      // One misread character can designate another real vehicle: without the plate as a second proof, the customer decides.
+      if (!plateConfirmed) {
+        this.logger.log('VIN found, plate missing or different: confirmation requested');
+        return {
+          success: false,
+          confirmVin: vehicleInfo.vin as string,
+          message: `Voici le VIN lu sur votre carte grise : ${vehicleInfo.vin}. Veuillez le comparer à votre document, puis le confirmer ou le corriger avant de continuer.`,
+          uploadCount,
         };
       }
 
@@ -218,6 +231,45 @@ export class VerificationService {
   // ─────────────────────────────────────────────────────────────────
 
   /**
+   * Reads the document as received, then turned, until a VIN is found in the
+   * vehicles table. A VIN is only ever accepted by that lookup, never guessed.
+   */
+  private async readVehicle(file: UploadedDocument): Promise<Record<string, any>> {
+    const document = await uprightDocument(file);
+    let unknown: Record<string, any> | null = null;
+    let failure: Error | null = null;
+
+    for (const angle of [0, ...RETRY_ANGLES] as const) {
+      const image: DocumentImage | null = angle === 0 ? document : await rotateDocument(document, angle);
+      if (!image) break;
+      try {
+        const vehicleInfo = await this.readOnce(image);
+        if (vehicleInfo.vinValidated) {
+          this.logger.log(`VIN found in the vehicles table (rotation ${angle}°)`);
+          return vehicleInfo;
+        }
+        this.logger.log(`${vehicleInfo.vin ? 'VIN not in the vehicles table' : 'No VIN read'} (rotation ${angle}°)`);
+        // A VIN that was read says more to the customer than no VIN at all.
+        if (!unknown?.vin) unknown = vehicleInfo;
+      } catch (error: any) {
+        // The first failure is the one reported; key, quota and network errors end the readings.
+        failure ??= error;
+        if (!UNREADABLE_ERRORS.has(error?.message)) break;
+      }
+    }
+    if (unknown) return unknown;
+    throw failure ?? new Error('OCR_FAILED');
+  }
+
+  private async readOnce(image: DocumentImage): Promise<Record<string, any>> {
+    const imageBase64 = `data:${image.mimetype};base64,${image.buffer.toString('base64')}`;
+    const extracted = await this.gemini.extractVehicleInfo(imageBase64, image.mimetype);
+    const vehicleInfo: Record<string, any> = { ...extracted, source: OCR_SOURCE_LABEL };
+    await this.enrichFromVin(vehicleInfo);
+    return vehicleInfo;
+  }
+
+  /**
    * One VIN lookup for both flows: case-insensitive, tolerant to the usual OCR
    * confusions, and deterministic when several rows share the VIN.
    */
@@ -239,7 +291,6 @@ export class VerificationService {
       // Not found: still allowed (new vehicle?), but the search will not get a real model code.
       vehicleInfo.vin = ocrVin;
       vehicleInfo.vinValidated = false;
-      this.logger.log('VIN read by OCR is not in the vehicles table');
       return;
     }
 
@@ -250,6 +301,7 @@ export class VerificationService {
     vehicleInfo.typeCode = dbVehicle.typeCode;
     vehicleInfo.vehicleNo = dbVehicle.vehicleNo;
     vehicleInfo.vinValidated = true;
+    vehicleInfo.plateConfirmed = samePlate(vehicleInfo.immatriculation, dbVehicle.immatriculation);
   }
 
   /** Per-IP throttle on manual VIN entry: the endpoint must not become a VIN → plate oracle. */

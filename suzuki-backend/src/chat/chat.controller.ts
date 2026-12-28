@@ -11,6 +11,7 @@ import { SynonymsService } from '../synonyms/synonyms.service';
 import { VehicleModelsService } from '../constants/vehicle-models.service';
 import { AdvancedSearchService } from './advanced-search.service';
 import type { SearchDebugInfo } from './advanced-search.service';
+import { debugAllowed } from '../debug/debug-access';
 import { MIN_AVAILABLE_STOCK, PUBLIC_PRICE_SOURCE, isQuantityAvailable } from '../constants/business-rules.constants';
 import { JwtAuthGuard } from '../admin/auth/jwt-auth.guard';
 import { RolesGuard } from '../admin/auth/roles.guard';
@@ -63,16 +64,33 @@ export interface EnrichedProductField {
   score?: number;
 }
 
-export interface EnrichedProcessMessageResponse extends ProcessMessageResponse {
-  productsDetail: EnrichedProductField[];
-  /** Search pipeline trace. Null in production unless CHAT_EXPOSE_DEBUG=true. */
-  searchDebug: SearchDebugInfo | null;
+/** All that a browser receives about a part. No quantity, no price before VAT, no VIN, no type code. */
+export interface PublicProduct {
+  displayName: string;
+  designation: string;
+  /** Null when several articles share the card. */
+  reference: string | null;
+  /** Public TTC price or range, never for an unavailable part. */
+  prix: string | null;
+  stock: { statut: string };
+}
+
+export interface PublicChatResponse {
+  response: string;
+  sessionId: string;
+  intent: string;
+  confidence: string;
+  suggestions?: string[];
+  products: PublicProduct[];
+  metadata: { productsFound: number; userMessageId?: string };
+  /** Developer's machine only, see debugAllowed(). */
+  debug?: ProcessMessageResponse & { productsDetail: EnrichedProductField[]; searchDebug: SearchDebugInfo | null };
 }
 
 @Controller('chat')
 export class ChatController {
   private readonly logger = new Logger(ChatController.name);
-  private readonly exposeSearchDebug: boolean;
+  private readonly exposeDebug: boolean;
 
   constructor(
     private readonly chatService: EnhancedChatService,
@@ -83,9 +101,8 @@ export class ChatController {
     config: ConfigService,
   ) {
     // getLastSearchDebug() is shared state (last search of ANY customer) and
-    // exposes internals: on by default in development only.
-    const flag = config.get<string>('CHAT_EXPOSE_DEBUG');
-    this.exposeSearchDebug = (flag ?? (config.get<string>('NODE_ENV') === 'production' ? 'false' : 'true')) === 'true';
+    // exposes internals: off everywhere unless asked for.
+    this.exposeDebug = debugAllowed(config);
   }
 
   // ─────────────────────────────────────────────────────────────────
@@ -95,7 +112,7 @@ export class ChatController {
   async chat(
     @Body() body: { message: string; vehicle?: any; sessionId?: string },
     @Req() req: Request,
-  ): Promise<EnrichedProcessMessageResponse> {
+  ): Promise<PublicChatResponse> {
     if (!body || typeof body.message !== 'string' || body.message.trim().length === 0) {
       throw new HttpException(
         { message: 'Body must include a non-empty `message` string', error: 'Bad Request', statusCode: 400 },
@@ -107,9 +124,20 @@ export class ChatController {
       const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
       const result = await this.chatService.processMessage(body.message, body.vehicle, body.sessionId, clientIp);
       return {
-        ...result,
-        productsDetail: (result.products || []).map((product: any) => this.enrichProduct(product)),
-        searchDebug: this.exposeSearchDebug ? this.advancedSearch.getLastSearchDebug() : null,
+        response: result.response,
+        sessionId: result.sessionId,
+        intent: result.intent,
+        confidence: result.confidence,
+        ...(result.suggestions ? { suggestions: result.suggestions } : {}),
+        products: (result.products || []).map((product: any) => this.publicProduct(product)),
+        metadata: { productsFound: result.metadata?.productsFound ?? 0, userMessageId: result.metadata?.userMessageId },
+        ...(this.exposeDebug ? {
+          debug: {
+            ...result,
+            productsDetail: (result.products || []).map((product: any) => this.enrichProduct(product)),
+            searchDebug: this.advancedSearch.getLastSearchDebug(),
+          },
+        } : {}),
       };
     } catch (err: any) {
       if (err instanceof HttpException) throw err; // 400s from the service keep their status
@@ -228,7 +256,7 @@ export class ChatController {
     const first = result.products?.[0] ? this.enrichProduct(result.products[0]) : null;
 
     return {
-      note: `Sample product for reference "${ref}". These fields are present in every /chat/message response under productsDetail[].`,
+      note: `Sample product for reference "${ref}". A customer only receives displayName, designation, reference, prix and stock.statut.`,
       fields: [
         'displayName      — French name (designation_2) or English fallback',
         'designation      — Raw English OEM name',
@@ -243,7 +271,7 @@ export class ChatController {
         'fournisseurCode  — Supplier code',
         'source           — Data source code (01_PROD / 02_CARPRO)',
         'sourceLabel      — Human-readable source (Suzuki OEM / CarPro Parts)',
-        'stock.statut     — Disponible | Indisponible',
+        'stock.statut     — Disponible | Indisponible | Disponibilité à confirmer avec le Comptoir',
         'stock.totalQuantity — Total quantity',
         'stock.stockDisponible — Source stock disponible',
         `stock.stockConsolide  — Consolidated stock; available only when >= ${MIN_AVAILABLE_STOCK}`,
@@ -334,6 +362,17 @@ export class ChatController {
       totalQuantity: Number(stock?.totalQuantity ?? stock?.total_quantity ?? 0),
       stockDisponible: Number(stock?.stockDisponible ?? stock?.stock_disponible ?? 0),
       stockConsolide,
+    };
+  }
+
+  private publicProduct(p: any): PublicProduct {
+    const statut = p.availability ?? this.formatStock(p.stock).statut;
+    return {
+      displayName: p.displayName?.trim() || (p.designation ?? '').trim(),
+      designation: (p.designation ?? '').trim(),
+      reference: p.reference || null,
+      prix: statut === 'Indisponible' ? null : p.price ?? null,
+      stock: { statut },
     };
   }
 

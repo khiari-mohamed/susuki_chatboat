@@ -9,6 +9,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<ChatWidget />} />
         <Route path="/debug" element={<DebugScanPage />} />
+        <Route path="*" element={<ChatWidget />} />
       </Routes>
     </BrowserRouter>
   );

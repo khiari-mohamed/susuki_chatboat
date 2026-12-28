@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { ConfigService } from '@nestjs/config';
+import sharp from 'sharp';
 import { GeminiService } from '../chat/gemini.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { VerificationService } from './verification.service';
@@ -67,7 +68,7 @@ describe('VerificationService', () => {
     });
   });
 
-  it('uses OpenAI OCR and reports the missing ERP model code at upload time', async () => {
+  it('reports the missing ERP model code at upload time', async () => {
     const { service, ocrExtract } = createService({ typeCode: '  ' });
 
     const result = await service.verifyDocument({
@@ -80,6 +81,84 @@ describe('VerificationService', () => {
     expect(result).toMatchObject({
       success: false,
       message: expect.stringContaining('code modèle associé'),
+    });
+  });
+
+  describe('new readings of the card', () => {
+    const otherVin = '1HGCM82633A004353';
+    const read = (vin: string | null) => ({ marque: 'SUZUKI', modele: 'CELERIO', immatriculation: '456 تونس 123' as string | null, vin });
+
+    it.each([['7 تونس 123'], [null]])('asks to confirm the VIN when the plate read is %s', async (immatriculation) => {
+      const { result } = await upload({ ...read(validVin), immatriculation });
+      expect(result).toMatchObject({ success: false, confirmVin: validVin, message: expect.stringContaining(validVin) });
+      expect(JSON.stringify(result)).not.toContain('123 TUN 456');
+    });
+
+    it('hides the plate on file once the VIN is confirmed after such a card', async () => {
+      const { service } = createService();
+      await expect(service.verifyVin(validVin)).resolves.toMatchObject({ vehicleInfo: { immatriculation: '123 TUN 456' } });
+      await expect(service.verifyVin(validVin, undefined, true)).resolves.toMatchObject({ success: true, vehicleInfo: { immatriculation: '' } });
+    });
+
+    /** The vehicles table only holds `validVin`. */
+    async function upload(...readings: (ReturnType<typeof read> | Error)[]) {
+      const { service, ocrExtract, vehicleFindMany } = createService();
+      const row = await vehicleFindMany() as object[];
+      vehicleFindMany.mockImplementation((async ({ where }: any) =>
+        where.OR.some((clause: any) => clause.vin.equals === validVin) ? row : []) as never);
+      ocrExtract.mockReset();
+      for (const reading of readings) {
+        if (reading instanceof Error) ocrExtract.mockRejectedValueOnce(reading as never);
+        else ocrExtract.mockResolvedValueOnce(reading as never);
+      }
+      const buffer = await sharp({ create: { width: 60, height: 30, channels: 3, background: 'red' } }).jpeg().toBuffer();
+      const result = await service.verifyDocument({ buffer, mimetype: 'image/jpeg', size: buffer.length });
+      const sizes = await Promise.all(ocrExtract.mock.calls.map(async ([image]: any[]) => {
+        const { width, height } = await sharp(Buffer.from(image.split(',')[1], 'base64')).metadata();
+        return `${width}x${height}`;
+      }));
+      return { result, sizes };
+    }
+
+    it('reads once when the VIN is found', async () => {
+      const { result, sizes } = await upload(read(validVin));
+      expect(result).toMatchObject({ success: true, vehicleInfo: { vin: validVin, typeCode: 'T1' } });
+      expect(sizes).toEqual(['60x30']);
+    });
+
+    it('turns the image when no VIN is read, then when the VIN is not in the table', async () => {
+      const { result, sizes } = await upload(read(null), read(otherVin), read(validVin));
+      expect(result).toMatchObject({ success: true, vehicleInfo: { vin: validVin } });
+      expect(sizes).toEqual(['60x30', '30x60', '30x60']);
+    });
+
+    it('turns the image when the document is unreadable', async () => {
+      const { result } = await upload(new Error('OCR_FAILED'), new Error('INVALID_BRAND'), read(validVin));
+      expect(result).toMatchObject({ success: true });
+    });
+
+    it('never accepts a VIN close to a known one', async () => {
+      const { result, sizes } = await upload(read(otherVin), read(otherVin), read(otherVin));
+      expect(sizes).toHaveLength(3);
+      expect(result).toMatchObject({ success: false, message: expect.stringContaining('saisir le VIN') });
+    });
+
+    it('does not read again when the service itself refuses', async () => {
+      const { sizes } = await upload(new Error('GEMINI_AUTH_FAILED'));
+      expect(sizes).toHaveLength(1);
+    });
+
+    it.each(['OCR_FAILED', 'INVALID_BRAND', 'GEMINI_AUTH_FAILED', 'GEMINI_QUOTA_EXCEEDED', 'GEMINI_UNAVAILABLE', 'timeout'])(
+      'offers to type the VIN after %s',
+      async (code) => {
+        const { result } = await upload(new Error(code), new Error(code), new Error(code));
+        expect(result).toMatchObject({ success: false, message: expect.stringContaining('saisir le VIN') });
+      },
+    );
+
+    it('offers to type the VIN when none could be read', async () => {
+      const { result } = await upload(read(null), read(null), read(null));
+      expect(result).toMatchObject({ success: false, message: expect.stringContaining('saisir le VIN') });
     });
   });
 });

@@ -3,6 +3,7 @@ import {
   MIN_AVAILABLE_STOCK,
   PUBLIC_PRICE_SOURCE,
 } from '../constants/business-rules.constants';
+import { fitsVehicleTypeCodes } from '../constants/vehicle-type-aliases';
 import {
   buildIdentityKeys,
   buildRequestedPartTokens,
@@ -228,8 +229,7 @@ function checkVehicle(product: any, scope: VehicleScopeInput, issues: string[]):
     return 'unverifiable';
   }
 
-  const compatible = new Set(scope.compatibleTypeCodes.map(normalizeTypeCode));
-  if (fitmentCodes.some((code) => compatible.has(code))) return 'confirmed';
+  if (fitsVehicleTypeCodes(fitmentCodes, scope.compatibleTypeCodes)) return 'confirmed';
   issues.push('vehicle: catalog fitment type codes do not match the resolved vehicle');
   return 'failed';
 }
@@ -292,6 +292,8 @@ export function publicPrice(product: any): number | null {
 
 // "125,500 TND", "1 250,5 DT", "99.90 TND"
 const PRINTED_PRICE = /(?<![\d.,-])((?:\d{1,3}(?:[\s\u00a0\u202f]\d{3})+|\d+)(?:[.,]\d+)?)\s*(?:TND|DT)\b/gi;
+/** "de 90,500 à 120,000 TND": the first price of a range has no currency. */
+const PRINTED_RANGE = /\bde\s+(\d+(?:[.,]\d+)?)\s+à\s+(?=\d+(?:[.,]\d+)?\s*(?:TND|DT)\b)/gi;
 const NEGATIVE_AVAILABILITY =
   /\bindisponibles?\b|\bnon\s+disponibles?\b|\bpas\s+(?:actuellement\s+)?disponibles?\b|\baucun(?:e)?s?\s+(?:resultats?|pieces?)\s+disponibles?\b|\brupture\b/g;
 const POSITIVE_AVAILABILITY = /\bdisponibles?\b/;
@@ -308,9 +310,10 @@ export function checkResponseAgainstCatalog(
   const issues: string[] = [];
   const text = response ?? '';
   const availableRows = shownProducts.filter(stockIsAvailable);
-  const availablePrices = availableRows.map(publicPrice).filter((price): price is number => price !== null);
+  // Several types possible: the price is public, the availability is left to the Comptoir.
+  const availablePrices = [...availableRows, ...shownProducts.filter((product) => product?.toConfirm)].map(publicPrice).filter((price): price is number => price !== null);
 
-  for (const match of text.matchAll(PRINTED_PRICE)) {
+  for (const match of [...text.matchAll(PRINTED_PRICE), ...text.matchAll(PRINTED_RANGE)]) {
     const price = Number(match[1].replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'));
     if (!availablePrices.some((dbPrice) => Math.abs(dbPrice - price) <= PRICE_TOLERANCE)) {
       issues.push(`stockPrice: printed price ${price} TND is not the public price of an available shown row`);

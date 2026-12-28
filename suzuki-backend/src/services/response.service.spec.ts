@@ -1,6 +1,14 @@
 import { describe, expect, it } from '@jest/globals';
 import { ResponseService } from './response.service';
 
+describe('ResponseService.buildDiagnosticRedirectResponse', () => {
+  it('gives the phones and no unconfirmed promise', () => {
+    const text = new ResponseService().buildDiagnosticRedirectResponse();
+    expect(text).toContain('70 603 518');
+    expect(text).not.toMatch(/7j|sur place/i);
+  });
+});
+
 describe('ResponseService.selectPrimaryProduct', () => {
   const service = new ResponseService();
 
